@@ -14,7 +14,7 @@ interface Props {
 }
 
 /** Feather-style 24px stroke icons, drawn inline so there is no icon font to link. */
-export function Icon({ name, size = 22, color = '#12261A', strokeWidth = 2 }: Props) {
+export function Icon({ name, size = 22, color = '#231B1B', strokeWidth = 2 }: Props) {
   const p = {
     stroke: color,
     strokeWidth,

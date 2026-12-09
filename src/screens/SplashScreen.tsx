@@ -1,58 +1,49 @@
 import React, { useEffect, useRef } from 'react';
 import { Animated, Easing, StatusBar, StyleSheet, Text, View } from 'react-native';
-import { Logo } from '../components/Logo';
-import { colors, fillAbs, fonts } from '../theme';
+import { Art } from '../components/Art';
+import { LogoTile, Wordmark } from '../components/Logo';
+import { Sky } from '../components/Sky';
+import { colors, fillAbs, type } from '../theme';
 
-/** Forest-green launch screen: the popper mark pops in, then the wordmark. */
+/** Launch: painted day sky, the balloon-clock tile pops in, then the wordmark. */
 export function SplashScreen({ onDone }: { onDone: () => void }) {
   const pop = useRef(new Animated.Value(0)).current;
-  const ring = useRef(new Animated.Value(0)).current;
   const word = useRef(new Animated.Value(0)).current;
   const out = useRef(new Animated.Value(1)).current;
 
   useEffect(() => {
     Animated.sequence([
-      Animated.parallel([
-        Animated.spring(pop, { toValue: 1, friction: 5, tension: 90, useNativeDriver: true }),
-        Animated.timing(ring, { toValue: 1, duration: 900, easing: Easing.out(Easing.cubic), useNativeDriver: true }),
-      ]),
-      Animated.timing(word, { toValue: 1, duration: 350, useNativeDriver: true }),
-      Animated.delay(550),
-      Animated.timing(out, { toValue: 0, duration: 300, useNativeDriver: true }),
+      Animated.spring(pop, { toValue: 1, friction: 5, tension: 90, useNativeDriver: true }),
+      Animated.timing(word, { toValue: 1, duration: 320, easing: Easing.out(Easing.cubic), useNativeDriver: true }),
+      Animated.delay(650),
+      Animated.timing(out, { toValue: 0, duration: 280, useNativeDriver: true }),
     ]).start(() => onDone());
-  }, [pop, ring, word, out, onDone]);
+  }, [pop, word, out, onDone]);
 
-  const ringScale = ring.interpolate({ inputRange: [0, 1], outputRange: [0.4, 2.6] });
-  const ringOpacity = ring.interpolate({ inputRange: [0, 0.2, 1], outputRange: [0, 0.5, 0] });
-  const spin = pop.interpolate({ inputRange: [0, 1], outputRange: ['-25deg', '0deg'] });
+  const spin = pop.interpolate({ inputRange: [0, 1], outputRange: ['-14deg', '0deg'] });
+  const rise = word.interpolate({ inputRange: [0, 1], outputRange: [12, 0] });
 
   return (
-    <Animated.View style={[styles.root, { opacity: out }]} testID="splash">
+    <Animated.View style={[fillAbs, { opacity: out }]} testID="splash">
       <StatusBar barStyle="light-content" />
-      <View style={styles.center}>
-        <Animated.View style={[styles.ring, { opacity: ringOpacity, transform: [{ scale: ringScale }] }]} />
+      <Sky kind="day" clouds={[{ top: 120, left: -60, width: 190 }, { top: 520, right: -50, width: 170 }]} style={styles.root}>
         <Animated.View style={{ transform: [{ scale: pop }, { rotate: spin }] }}>
-          <Logo size={132} />
+          <LogoTile size={120} still />
         </Animated.View>
-      </View>
-      <Animated.Text
-        style={[
-          styles.word,
-          { opacity: word, transform: [{ translateY: word.interpolate({ inputRange: [0, 1], outputRange: [10, 0] }) }] },
-        ]}>
-        bloop
-      </Animated.Text>
-      <Animated.View style={{ opacity: word }}>
-        <Text style={styles.tag}>never miss a midnight</Text>
-      </Animated.View>
+        <Animated.View style={{ opacity: word, transform: [{ translateY: rise }], marginTop: 22, alignItems: 'center' }}>
+          <Wordmark height={58} tone="cream" />
+          <Text style={styles.tag}>never miss a midnight</Text>
+        </Animated.View>
+        <View style={styles.peek} pointerEvents="none">
+          <Art name="mikan" width={120} />
+        </View>
+      </Sky>
     </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
-  root: { ...fillAbs, backgroundColor: colors.forest, alignItems: 'center', justifyContent: 'center' },
-  center: { width: 180, height: 180, alignItems: 'center', justifyContent: 'center' },
-  ring: { position: 'absolute', width: 120, height: 120, borderRadius: 60, backgroundColor: colors.lime },
-  word: { fontFamily: fonts.serif, fontSize: 66, letterSpacing: -1.5, color: colors.lime, marginTop: 6 },
-  tag: { fontFamily: fonts.sansSemiBold, color: colors.butter, fontSize: 13, letterSpacing: 2.6, textTransform: 'uppercase', marginTop: 6 },
+  root: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  tag: { ...type.h3, color: colors.paper, marginTop: 10 },
+  peek: { position: 'absolute', bottom: -18, alignSelf: 'center' },
 });

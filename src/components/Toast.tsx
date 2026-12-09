@@ -50,10 +50,10 @@ const styles = StyleSheet.create({
     position: 'absolute',
     alignSelf: 'center',
     maxWidth: '86%',
-    backgroundColor: colors.forest,
-    borderRadius: radius.pill,
+    backgroundColor: colors.ink,
+    borderRadius: radius.sm,
     paddingHorizontal: spacing.xl,
     paddingVertical: spacing.md,
   },
-  text: { ...type.h3, color: colors.lime, textAlign: 'center' },
+  text: { ...type.h3, color: colors.cream, textAlign: 'center' },
 });

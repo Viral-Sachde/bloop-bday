@@ -33,7 +33,7 @@ function Tabs() {
 
 const theme = {
   ...DefaultTheme,
-  colors: { ...DefaultTheme.colors, background: colors.cream, card: colors.cream, primary: colors.forest, text: colors.ink, border: colors.line },
+  colors: { ...DefaultTheme.colors, background: colors.cream, card: colors.cream, primary: colors.pink, text: colors.ink, border: colors.line },
 };
 
 export function RootNavigator({ onReady }: { onReady?: () => void }) {

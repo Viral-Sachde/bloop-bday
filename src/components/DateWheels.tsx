@@ -21,7 +21,7 @@ export function DateWheels({ month, day, year, onChange }: Props) {
     () => Array.from({ length: dayCount }, (_, i) => ({ value: i + 1, label: String(i + 1) })),
     [dayCount],
   );
-  const months = useMemo(() => MONTHS_SHORT.map((m, i) => ({ value: i + 1, label: m })), []);
+  const months = useMemo(() => MONTHS_SHORT.map((m, i) => ({ value: i + 1, label: m.toLowerCase() })), []);
   const years = useMemo(
     () => Array.from({ length: THIS_YEAR - 1920 + 1 }, (_, i) => ({ value: THIS_YEAR - i, label: String(THIS_YEAR - i) })),
     [],
@@ -43,7 +43,7 @@ export function DateWheels({ month, day, year, onChange }: Props) {
           />
         ) : (
           <View style={styles.noYear}>
-            <Text style={[type.small, { textAlign: 'center' }]}>Year{'\n'}unknown</Text>
+            <Text style={[type.small, { textAlign: 'center' }]}>year{'\n'}unknown</Text>
           </View>
         )}
       </View>
@@ -51,8 +51,8 @@ export function DateWheels({ month, day, year, onChange }: Props) {
         onPress={() => onChange({ month, day: safeDay, year: year === undefined ? THIS_YEAR - 25 : undefined })}
         style={styles.toggle}
         testID="toggle-year">
-        <Text style={[type.h3, { color: colors.forest, fontSize: 14 }]}>
-          {year === undefined ? 'I know their birth year' : "I don't know their birth year"}
+        <Text style={[type.h3, { color: colors.ink, fontSize: 14 }]}>
+          {year === undefined ? 'i know their birth year' : "i don't know their birth year"}
         </Text>
       </Tap>
     </View>

@@ -56,11 +56,11 @@
 	<false/>
 	<key>UIAppFonts</key>
 	<array>
-		<string>Fraunces-Medium.ttf</string>
-		<string>Manrope-Bold.ttf</string>
-		<string>Manrope-Medium.ttf</string>
-		<string>Manrope-Regular.ttf</string>
-		<string>Manrope-SemiBold.ttf</string>
+		<string>Geist-Regular.ttf</string>
+		<string>Geist-Black.ttf</string>
+		<string>Geist-Bold.ttf</string>
+		<string>Geist-Medium.ttf</string>
+		<string>Geist-SemiBold.ttf</string>
 	</array>
 </dict>
 </plist>

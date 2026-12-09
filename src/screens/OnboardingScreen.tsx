@@ -2,56 +2,42 @@ import { useNavigation } from '@react-navigation/native';
 import React, { useRef, useState } from 'react';
 import { Animated, Dimensions, FlatList, StatusBar, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Circle, Rect } from 'react-native-svg';
-import { Icon, IconName } from '../components/Icon';
-import { LogoTile } from '../components/Logo';
+import { Art, ArtName } from '../components/Art';
+import { LogoTile, Wordmark } from '../components/Logo';
+import { Sky } from '../components/Sky';
 import { Button } from '../components/ui';
 import { requestNotificationPermission } from '../services/notifications';
 import { useStore } from '../store';
-import { colors, radius, spacing, type } from '../theme';
+import { colors, radius, skies, spacing, type } from '../theme';
 
 const { width: W } = Dimensions.get('window');
 
-const SLIDES: Array<{ key: string; icon: IconName | 'logo'; title: string; body: string }> = [
+const SLIDES: Array<{ key: string; sky: keyof typeof skies; art: ArtName; artW: number; title: string; body: string }> = [
   {
     key: 'midnight',
-    icon: 'logo',
-    title: 'Never miss a midnight.',
-    body: 'Bloop pings you right before 12:00 AM, and again at the stroke of midnight, so your wish lands first.',
+    sky: 'day',
+    art: 'mikan-hat',
+    artW: 190,
+    title: 'never miss a midnight.',
+    body: 'bloop pings you at 11:55 pm and again at 12:00 am sharp, so your wish lands first.',
   },
   {
     key: 'circle',
-    icon: 'users',
-    title: 'Bring your circle in.',
-    body: 'Pull birthdays from your contacts, import a calendar file, or paste a list. Everything stays on your phone.',
+    sky: 'dusk',
+    art: 'gang',
+    artW: 210,
+    title: 'bring your circle in.',
+    body: 'pull birthdays from your contacts, import a calendar file, or paste a list. everything stays on your phone.',
   },
   {
     key: 'wish',
-    icon: 'gift',
-    title: 'Wishes and memories, ready.',
-    body: 'Pick a wish in the right tone, and see photos from past birthdays without digging through your gallery.',
+    sky: 'night',
+    art: 'wick-calm',
+    artW: 130,
+    title: 'the wish, already written.',
+    body: 'pick a wish in the right tone, and see photos from past birthdays without digging through your gallery.',
   },
 ];
-
-function Art({ icon }: { icon: IconName | 'logo' }) {
-  return (
-    <View style={styles.art}>
-      <Svg width={240} height={240} style={StyleSheet.absoluteFill}>
-        <Circle cx={120} cy={120} r={112} fill={colors.mint} />
-        <Circle cx={120} cy={120} r={78} fill={colors.lime} opacity={0.55} />
-        <Rect x={30} y={60} width={14} height={6} rx={3} fill={colors.butter} transform="rotate(-30 37 63)" />
-        <Rect x={198} y={176} width={14} height={6} rx={3} fill={colors.forest} transform="rotate(35 205 179)" />
-        <Circle cx={206} cy={58} r={6} fill={colors.butter} />
-        <Circle cx={36} cy={188} r={5} fill={colors.forest} />
-      </Svg>
-      {icon === 'logo' ? (
-        <LogoTile size={112} />
-      ) : (
-        <Icon name={icon} size={84} color={colors.forest} strokeWidth={1.6} />
-      )}
-    </View>
-  );
-}
 
 export function OnboardingScreen() {
   const nav = useNavigation();
@@ -75,51 +61,68 @@ export function OnboardingScreen() {
   };
 
   return (
-    <View style={[styles.root, { paddingTop: insets.top, paddingBottom: Math.max(insets.bottom, spacing.lg) }]} testID="onboarding">
-      <StatusBar barStyle="dark-content" />
-      <View style={styles.top}>
-        <Text style={styles.brand}>bloop</Text>
-        {!last ? (
-          <Text style={[type.h3, { color: colors.muted }]} onPress={() => finish(false)} accessibilityRole="button" testID="onboarding-skip">
-            Skip
-          </Text>
-        ) : null}
-      </View>
+    <View style={styles.root} testID="onboarding">
+      <StatusBar barStyle="light-content" />
       <Animated.FlatList
         ref={list}
         data={SLIDES}
         horizontal
         pagingEnabled
+        bounces={false}
         showsHorizontalScrollIndicator={false}
         keyExtractor={s => s.key}
         onScroll={Animated.event([{ nativeEvent: { contentOffset: { x: scrollX } } }], { useNativeDriver: true })}
         onMomentumScrollEnd={e => setIndex(Math.round(e.nativeEvent.contentOffset.x / W))}
         renderItem={({ item }) => (
-          <View style={styles.slide}>
-            <Art icon={item.icon} />
-            <Text style={[type.display, styles.title]}>{item.title}</Text>
-            <Text style={[type.body, styles.body]}>{item.body}</Text>
-          </View>
+          <Sky
+            kind={item.sky}
+            clouds={item.sky === 'night' ? [] : [{ top: insets.top + 90, left: -50, width: 170 }, { top: insets.top + 300, right: -40, width: 140 }]}
+            style={[styles.slide, { paddingTop: insets.top + 60, paddingBottom: insets.bottom + 190 }]}>
+            {item.sky === 'night' ? (
+              <>
+                <View style={[styles.spark, { top: insets.top + 110, left: 50 }]}><Art name="sparkle" width={16} /></View>
+                <View style={[styles.spark, { top: insets.top + 180, right: 60 }]}><Art name="sparkle" width={24} /></View>
+              </>
+            ) : null}
+            <View style={styles.artBox}>
+              <Art name={item.art} width={item.artW} />
+            </View>
+            <Text style={styles.title}>{item.title}</Text>
+            <Text style={styles.body}>{item.body}</Text>
+          </Sky>
         )}
       />
-      <View style={styles.dots}>
-        {SLIDES.map((s, i) => {
-          const range = [(i - 1) * W, i * W, (i + 1) * W];
-          const scaleX = scrollX.interpolate({ inputRange: range, outputRange: [0.31, 1, 0.31], extrapolate: 'clamp' });
-          const opacity = scrollX.interpolate({ inputRange: range, outputRange: [0.35, 1, 0.35], extrapolate: 'clamp' });
-          return <Animated.View key={s.key} style={[styles.dot, { opacity, transform: [{ scaleX }] }]} />;
-        })}
+
+      <View style={[styles.top, { top: insets.top }]} pointerEvents="box-none">
+        <View style={styles.brand}>
+          <LogoTile size={34} />
+          <Wordmark height={26} tone="cream" />
+        </View>
+        {!last ? (
+          <Text style={styles.skip} onPress={() => finish(false)} accessibilityRole="button" testID="onboarding-skip">
+            skip
+          </Text>
+        ) : null}
       </View>
-      <View style={styles.actions}>
+
+      <View style={[styles.bottom, { paddingBottom: Math.max(insets.bottom, spacing.lg) }]}>
+        <View style={styles.dots}>
+          {SLIDES.map((s, i) => {
+            const range = [(i - 1) * W, i * W, (i + 1) * W];
+            const scaleX = scrollX.interpolate({ inputRange: range, outputRange: [0.31, 1, 0.31], extrapolate: 'clamp' });
+            const opacity = scrollX.interpolate({ inputRange: range, outputRange: [0.4, 1, 0.4], extrapolate: 'clamp' });
+            return <Animated.View key={s.key} style={[styles.dot, { opacity, transform: [{ scaleX }] }]} />;
+          })}
+        </View>
         {last ? (
           <>
-            <Button label="Turn on midnight pings" icon="bell" onPress={() => finish(true)} testID="onboarding-notify" />
+            <Button label="turn on midnight pings" icon="bell" onPress={() => finish(true)} testID="onboarding-notify" />
             <View style={{ height: spacing.sm }} />
-            <Button label="Maybe later" kind="ghost" onPress={() => finish(false)} testID="onboarding-later" />
+            <Button label="maybe later" kind="outlineLight" onPress={() => finish(false)} testID="onboarding-later" />
           </>
         ) : (
           <Button
-            label="Continue"
+            label="continue"
             testID="onboarding-next"
             onPress={() => {
               const next = index + 1;
@@ -134,14 +137,16 @@ export function OnboardingScreen() {
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.cream },
-  top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: spacing.xl, height: 56 },
-  brand: { fontFamily: type.h1.fontFamily, fontSize: 34, color: colors.forest },
-  slide: { width: W, paddingHorizontal: spacing.xl, alignItems: 'center', justifyContent: 'center' },
-  art: { width: 240, height: 240, alignItems: 'center', justifyContent: 'center', marginBottom: spacing.xl },
-  title: { textAlign: 'center', color: colors.forest },
-  body: { textAlign: 'center', color: colors.muted, marginTop: spacing.md, maxWidth: 320 },
-  dots: { flexDirection: 'row', justifyContent: 'center', gap: 6, marginVertical: spacing.lg },
-  dot: { width: 26, height: 8, borderRadius: radius.pill, backgroundColor: colors.forest },
-  actions: { paddingHorizontal: spacing.xl },
+  root: { flex: 1, backgroundColor: colors.night },
+  slide: { width: W, flex: 1, paddingHorizontal: spacing.xl, justifyContent: 'center' },
+  spark: { position: 'absolute' },
+  artBox: { height: 270, alignItems: 'center', justifyContent: 'flex-end', marginBottom: spacing.xl },
+  title: { ...type.display, fontSize: 48, lineHeight: 48, color: colors.paper },
+  body: { ...type.body, fontSize: 17, lineHeight: 25, color: '#FFF1EE', marginTop: spacing.md, maxWidth: 340 },
+  top: { position: 'absolute', left: 0, right: 0, height: 60, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: spacing.xl },
+  brand: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  skip: { ...type.h3, color: colors.paper, padding: 10 },
+  bottom: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: spacing.xl },
+  dots: { flexDirection: 'row', gap: 6, marginBottom: spacing.lg },
+  dot: { width: 26, height: 6, borderRadius: radius.xs, backgroundColor: colors.paper },
 });

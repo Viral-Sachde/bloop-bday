@@ -9,14 +9,19 @@ import {
   View,
   ViewStyle,
 } from 'react-native';
-import { avatarPalette, colors, radius, spacing, type } from '../theme';
+import { colors, radius, spacing, type } from '../theme';
+import { Art, ArtName } from './Art';
 import { Icon, IconName } from './Icon';
 
-/** Pressable with a springy scale, so every tap feels alive. */
+export { Avatar } from './Art';
+
+/** Pressable with a quick press-in, so every tap feels physical. */
 export function Tap({
   children,
   style,
   onPress,
+  onLongPress,
+  delayLongPress,
   disabled,
   accessibilityLabel,
   testID,
@@ -25,6 +30,8 @@ export function Tap({
   children: React.ReactNode;
   style?: StyleProp<ViewStyle>;
   onPress?: () => void;
+  onLongPress?: () => void;
+  delayLongPress?: number;
   disabled?: boolean;
   accessibilityLabel?: string;
   testID?: string;
@@ -32,26 +39,44 @@ export function Tap({
 }) {
   const scale = useRef(new Animated.Value(1)).current;
   const to = (v: number) =>
-    Animated.spring(scale, { toValue: v, useNativeDriver: true, speed: 40, bounciness: 6 }).start();
+    Animated.spring(scale, { toValue: v, useNativeDriver: true, speed: 50, bounciness: 4 }).start();
+  // Sizing in a row (flex, alignSelf) has to live on the Pressable, which is the real child of the row.
+  const { flex, flexGrow, flexShrink, flexBasis, alignSelf, ...inner } = StyleSheet.flatten(style) ?? {};
+  const outer = { flex, flexGrow, flexShrink, flexBasis, alignSelf };
+  const grows = flex !== undefined || flexGrow !== undefined;
   return (
     <Pressable
+      style={outer}
       onPress={onPress}
+      onLongPress={onLongPress}
+      delayLongPress={delayLongPress}
       disabled={disabled}
       onPressIn={() => to(0.97)}
       onPressOut={() => to(1)}
       accessibilityRole="button"
+      accessibilityState={{ disabled: !!disabled }}
       accessibilityLabel={accessibilityLabel}
       testID={testID}
       hitSlop={hitSlop}>
-      <Animated.View style={[style, { transform: [{ scale }] }, disabled && { opacity: 0.45 }]}>
-        {children}
-      </Animated.View>
+      <Animated.View style={[inner, grows && { flexGrow: 1 }, { transform: [{ scale }] }]}>{children}</Animated.View>
     </Pressable>
   );
 }
 
-type ButtonKind = 'primary' | 'lime' | 'ghost' | 'danger' | 'outline';
+type ButtonKind = 'primary' | 'ink' | 'cream' | 'go' | 'ghost' | 'danger' | 'outline' | 'outlineLight';
 
+const BUTTONS: Record<ButtonKind, { bg: string; fg: string; border?: string }> = {
+  primary: { bg: colors.pink, fg: colors.paper },
+  ink: { bg: colors.ink, fg: colors.cream },
+  cream: { bg: colors.paper, fg: colors.ink },
+  go: { bg: colors.go, fg: colors.ink },
+  ghost: { bg: 'transparent', fg: colors.ink },
+  danger: { bg: colors.alarm, fg: colors.paper },
+  outline: { bg: 'transparent', fg: colors.ink, border: colors.ink },
+  outlineLight: { bg: 'transparent', fg: colors.paper, border: colors.paper },
+};
+
+/** Lowercase label, near-square corners. One pink button per screen or card. */
 export function Button({
   label,
   onPress,
@@ -59,6 +84,8 @@ export function Button({
   icon,
   disabled,
   style,
+  small,
+  iconOnly,
   testID,
 }: {
   label: string;
@@ -67,16 +94,12 @@ export function Button({
   icon?: IconName;
   disabled?: boolean;
   style?: StyleProp<ViewStyle>;
+  small?: boolean;
+  /** Square button showing just the icon; `label` is still read out by screen readers. */
+  iconOnly?: boolean;
   testID?: string;
 }) {
-  const palette: Record<ButtonKind, { bg: string; fg: string; border?: string }> = {
-    primary: { bg: colors.forest, fg: colors.lime },
-    lime: { bg: colors.lime, fg: colors.forest },
-    ghost: { bg: 'transparent', fg: colors.forest },
-    danger: { bg: colors.danger, fg: '#FFFFFF' },
-    outline: { bg: 'transparent', fg: colors.forest, border: colors.forest },
-  };
-  const c = palette[kind];
+  const c = disabled ? { bg: colors.sand, fg: colors.muteL } : BUTTONS[kind];
   return (
     <Tap
       onPress={onPress}
@@ -85,23 +108,31 @@ export function Button({
       accessibilityLabel={label}
       style={[
         styles.button,
-        { backgroundColor: c.bg, borderColor: c.border ?? 'transparent', borderWidth: c.border ? 1.5 : 0 },
+        small && styles.buttonSmall,
+        iconOnly && { paddingHorizontal: 0, aspectRatio: 1 },
+        { backgroundColor: c.bg, borderColor: 'border' in c && c.border ? c.border : 'transparent', borderWidth: 'border' in c && c.border ? 2 : 0 },
         style,
       ]}>
       <View style={styles.row}>
-        {icon ? <Icon name={icon} size={18} color={c.fg} /> : null}
-        <Text style={[type.button, { color: c.fg }, icon ? { marginLeft: 8 } : null]}>{label}</Text>
+        {icon ? <Icon name={icon} size={small ? 16 : 18} color={c.fg} strokeWidth={2.4} /> : null}
+        {iconOnly ? null : <Text style={[type.button, small && { fontSize: 15 }, { color: c.fg }, icon ? { marginLeft: 8 } : null]}>{label}</Text>}
       </View>
     </Tap>
   );
 }
 
+/**
+ * Toggle pill. Unselected: ink outline. Selected: ink fill.
+ * `art` puts a small character in front (occasions), `swatch` a colour square (relations).
+ */
 export function Chip({
   label,
   selected,
   onPress,
   onRemove,
-  emoji,
+  art,
+  swatch,
+  icon,
   style,
   testID,
 }: {
@@ -109,26 +140,29 @@ export function Chip({
   selected?: boolean;
   onPress?: () => void;
   onRemove?: () => void;
+  art?: ArtName;
+  swatch?: string;
+  icon?: IconName;
+  /** @deprecated emojis are not part of the brand; ignored. */
   emoji?: string;
   style?: StyleProp<ViewStyle>;
   testID?: string;
 }) {
+  const fg = selected ? colors.cream : colors.ink;
   return (
     <Tap
       onPress={onPress ?? onRemove}
       testID={testID}
       accessibilityLabel={label}
-      style={[
-        styles.chip,
-        selected ? { backgroundColor: colors.mint, borderColor: colors.forest } : null,
-        style,
-      ]}>
+      style={[styles.chip, selected && styles.chipOn, style]}>
       <View style={styles.row}>
-        {emoji ? <Text style={{ marginRight: 6, fontSize: 15 }}>{emoji}</Text> : null}
-        <Text style={[type.h3, { fontSize: 14, color: colors.forest }]}>{label}</Text>
+        {art ? <Art name={art} width={20} style={{ marginRight: 6, marginVertical: -4 }} /> : null}
+        {swatch ? <View style={[styles.swatch, { backgroundColor: swatch }]} /> : null}
+        {icon ? <View style={{ marginRight: 6 }}><Icon name={icon} size={15} color={fg} strokeWidth={2.4} /></View> : null}
+        <Text style={[styles.chipText, { color: fg }]}>{label}</Text>
         {onRemove ? (
           <View style={{ marginLeft: 8 }}>
-            <Icon name="x" size={14} color={colors.forest} strokeWidth={2.5} />
+            <Icon name="x" size={14} color={fg} strokeWidth={2.6} />
           </View>
         ) : null}
       </View>
@@ -136,50 +170,18 @@ export function Chip({
   );
 }
 
-export function initials(name: string): string {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return '?';
-  if (parts.length === 1) return parts[0].slice(0, 1).toUpperCase();
-  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
-}
-
-export function paletteFor(name: string) {
-  let h = 0;
-  for (let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0;
-  return avatarPalette[h % avatarPalette.length];
-}
-
-export function Avatar({ name, size = 48 }: { name: string; size?: number }) {
-  const pal = paletteFor(name);
-  return (
-    <View
-      style={{
-        width: size,
-        height: size,
-        borderRadius: size / 2,
-        backgroundColor: pal.bg,
-        alignItems: 'center',
-        justifyContent: 'center',
-      }}>
-      <Text style={{ fontFamily: type.h2.fontFamily, fontSize: size * 0.5, color: pal.fg }}>
-        {initials(name)}
-      </Text>
-    </View>
-  );
-}
-
 export function SectionLabel({ children, style }: { children: string; style?: StyleProp<TextStyle> }) {
-  return <Text style={[type.label, { marginBottom: spacing.sm }, style]}>{children}</Text>;
+  return <Text style={[styles.section, style]}>{children}</Text>;
 }
 
-export function Divider() {
-  return <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: colors.line }} />;
+export function Divider({ dark, space = 0 }: { dark?: boolean; space?: number }) {
+  return <View style={{ height: StyleSheet.hairlineWidth, marginVertical: space, backgroundColor: dark ? 'rgba(244,238,227,0.16)' : colors.line }} />;
 }
 
 export function IconButton({
   name,
   onPress,
-  color = colors.forest,
+  color = colors.ink,
   bg = colors.paper,
   size = 44,
   label,
@@ -198,30 +200,45 @@ export function IconButton({
       onPress={onPress}
       accessibilityLabel={label}
       testID={testID}
-      style={{
-        width: size,
-        height: size,
-        borderRadius: size / 2,
-        backgroundColor: bg,
-        alignItems: 'center',
-        justifyContent: 'center',
-      }}>
-      <Icon name={name} size={size * 0.46} color={color} />
+      hitSlop={4}
+      style={{ width: size, height: size, borderRadius: radius.sm, backgroundColor: bg, alignItems: 'center', justifyContent: 'center' }}>
+      <Icon name={name} size={size * 0.46} color={color} strokeWidth={2.4} />
     </Tap>
   );
 }
 
-/** Pill showing "3 days". */
-export function Pill({ label, tone = 'lime' }: { label: string; tone?: 'lime' | 'forest' | 'butter' | 'plain' }) {
-  const map = {
-    lime: { bg: colors.lime, fg: colors.forest },
-    forest: { bg: colors.forest, fg: colors.lime },
-    butter: { bg: colors.butter, fg: '#3A3410' },
-    plain: { bg: colors.creamDeep, fg: colors.forest },
-  }[tone];
+type PillTone = 'go' | 'butter' | 'pink' | 'alarm' | 'ink' | 'plain' | 'lilac';
+const PILLS: Record<PillTone, { bg: string; fg: string }> = {
+  go: { bg: colors.go, fg: colors.ink },
+  butter: { bg: colors.butter, fg: colors.ink },
+  pink: { bg: colors.pink, fg: colors.paper },
+  alarm: { bg: colors.alarm, fg: colors.paper },
+  ink: { bg: colors.ink, fg: colors.cream },
+  plain: { bg: colors.sand, fg: colors.ink },
+  lilac: { bg: colors.lilac, fg: colors.ink },
+};
+
+/** Small square status tag, like "tonight" or "3 days". */
+export function Pill({ label, tone = 'plain', style }: { label: string; tone?: PillTone; style?: StyleProp<ViewStyle> }) {
+  const c = PILLS[tone];
   return (
-    <View style={[styles.pill, { backgroundColor: map.bg }]}>
-      <Text style={[type.h3, { fontSize: 12, color: map.fg }]}>{label}</Text>
+    <View style={[styles.pill, { backgroundColor: c.bg }, style]}>
+      <Text style={[styles.pillText, { color: c.fg }]} numberOfLines={1}>
+        {label}
+      </Text>
+    </View>
+  );
+}
+
+/** "● midnight check": the live status line on cards. */
+export function Status({ label, tone = 'go', light }: { label: string; tone?: 'go' | 'alarm' | 'butter'; light?: boolean }) {
+  const dot = tone === 'go' ? colors.go : tone === 'alarm' ? colors.alarm : colors.butter;
+  return (
+    <View style={styles.status}>
+      <View style={[styles.statusDot, { backgroundColor: dot }]} />
+      <Text style={[type.label, { color: light ? colors.muteD : colors.muteL }]} numberOfLines={1}>
+        {label}
+      </Text>
     </View>
   );
 }
@@ -230,18 +247,26 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
   button: {
     minHeight: 54,
-    borderRadius: radius.pill,
+    borderRadius: radius.sm,
     paddingHorizontal: spacing.xl,
     alignItems: 'center',
     justifyContent: 'center',
   },
+  buttonSmall: { minHeight: 44, paddingHorizontal: spacing.lg },
   chip: {
+    minHeight: 44,
     borderRadius: radius.pill,
-    borderWidth: 1.5,
-    borderColor: colors.line,
-    backgroundColor: colors.paper,
-    paddingHorizontal: 14,
-    paddingVertical: 9,
+    borderWidth: 2,
+    borderColor: colors.ink,
+    paddingHorizontal: 15,
+    justifyContent: 'center',
   },
-  pill: { borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 4 },
+  chipOn: { backgroundColor: colors.ink },
+  chipText: { fontFamily: type.h3.fontFamily, fontSize: 15, letterSpacing: -0.2 },
+  swatch: { width: 12, height: 12, borderRadius: 2, marginRight: 7, borderWidth: StyleSheet.hairlineWidth * 2, borderColor: 'rgba(35,27,27,0.35)' },
+  section: { ...type.h3, fontSize: 15, color: colors.ink, marginBottom: spacing.sm },
+  pill: { borderRadius: radius.xs, paddingHorizontal: 10, minHeight: 28, justifyContent: 'center' },
+  pillText: { fontFamily: type.button.fontFamily, fontSize: 13, letterSpacing: -0.2 },
+  status: { flexDirection: 'row', alignItems: 'center', gap: 7 },
+  statusDot: { width: 9, height: 9, borderRadius: 5 },
 });

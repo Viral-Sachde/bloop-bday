@@ -2,24 +2,24 @@
   "migIndex": 1,
   "data": [
     {
-      "path": "assets/fonts/Fraunces-Medium.ttf",
-      "sha1": "1199fa9f6dc26fd742bb78a4da4a679040068aa7"
+      "path": "assets/fonts/Geist-Black.ttf",
+      "sha1": "f7a83a72cb23b724a6cb44ab447bb6e801887eee"
     },
     {
-      "path": "assets/fonts/Manrope-Bold.ttf",
-      "sha1": "bee0f5613709c5af450f21741a08216030ba4143"
+      "path": "assets/fonts/Geist-Bold.ttf",
+      "sha1": "0965ad5ef26fc5fc7300f446f181d8326aa33935"
     },
     {
-      "path": "assets/fonts/Manrope-Medium.ttf",
-      "sha1": "5ec9e25e923b355c486f4a8d919c9f31b2555988"
+      "path": "assets/fonts/Geist-Medium.ttf",
+      "sha1": "f17f11692840c9a7bfdc6057325ab0e98d648f42"
     },
     {
-      "path": "assets/fonts/Manrope-Regular.ttf",
-      "sha1": "72b719447a90397dac2a645af1d9843c15237ae3"
+      "path": "assets/fonts/Geist-Regular.ttf",
+      "sha1": "5d26a6be71f7d712fe963643e26be73e66a3627f"
     },
     {
-      "path": "assets/fonts/Manrope-SemiBold.ttf",
-      "sha1": "a05c85b66fe353a3cea3999b0ee4f2867a03edc8"
+      "path": "assets/fonts/Geist-SemiBold.ttf",
+      "sha1": "249a3b62f14da88fb9ac226d0d7b0d5124d3b847"
     }
   ]
 }

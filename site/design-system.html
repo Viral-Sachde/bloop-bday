@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bloop brand kit</title>
+<meta name="claude:search" content="Brand kit and design system for Bloop, a birthday reminder app. Shows colour tokens for skies and pop colours, the grain recipe, Geist type scale, the balloon-clock logo, the cartoon cast (a tangerine, a birthday candle, three balloons, a blue blob, an anniversary pair, a star), live components like hold-to-send buttons, chips, tabs, dot-matrix charts and list rows, plus voice rules.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='11.5' fill='%2322D36B'/%3E%3Cellipse cx='32' cy='27' rx='19' ry='21' fill='%23EE4FA8'/%3E%3Ccircle cx='32' cy='28' r='12' fill='%23FBF8F2'/%3E%3Cpath d='M32 28V19' stroke='%23231B1B' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..900&family=Pixelify+Sans:wght@500..700&display=swap">
+<link rel="stylesheet" href="bloop.css">
+<style>
+/* VOICE   a studio brand book, as loud as the product
+   IDEA    a sticker sheet: every token, character and part cut out on its own card
+   PICTURE the cast lined up on the day sky, at full size
+   COLOUR  the brand's own: skies, ink cards, pop pink, go green, alarm red
+   TYPE    Geist 800 + Geist, Pixelify Sans for device screens
+   LAYOUT  sticky section bar, then bands that alternate cream and colour */
+.bar { position: sticky; top: 0; z-index: 20; background: var(--ink); color: var(--cream); display: flex; align-items: center; gap: 22px; padding: 10px max(5vw, 16px); overflow-x: auto; }
+.bar a { text-decoration: none; font-weight: 600; font-size: 15px; white-space: nowrap; flex: none; min-height: 36px; display: inline-flex; align-items: center; }
+.bar .brand { font-size: 24px; margin-right: 8px; }
+.bar .brand .tile { width: 32px; height: 32px; }
+.cover { overflow: hidden; }
+.cover .lede { color: #FFF2EE; margin-top: 20px; }
+.cast { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 48px; align-items: end; }
+.cast figure { margin: 0; }
+.cast .pic { aspect-ratio: 1; display: grid; place-items: end center; padding: 14px; }
+.cast .pic svg { max-height: 100%; width: auto; height: 100%; }
+.cast figcaption { background: var(--ink); color: var(--cream); padding: 16px 18px; }
+.cast figcaption b { font-size: 22px; letter-spacing: -.03em; display: block; }
+.cast figcaption span { font-size: 15px; color: var(--mute-d); display: block; line-height: 1.4; margin-top: 4px; }
+.sec h2 { margin-bottom: 10px; }
+.sec .lede { color: var(--mute-l); }
+.grid { display: grid; gap: 16px; margin-top: 36px; }
+.g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.g4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.panel { border-radius: var(--r); padding: 28px; min-height: 200px; display: grid; place-items: center; position: relative; }
+.cap { font-size: 14px; color: var(--mute-l); margin-top: 10px; }
+.marks { display: flex; align-items: end; gap: 20px; flex-wrap: wrap; }
+.marks span { display: block; }
+.dont { position: relative; }
+.dont::after { content: "don't"; position: absolute; top: 10px; left: 10px; background: var(--alarm); color: var(--paper); font-weight: 700; font-size: 13px; padding: 2px 8px; border-radius: 2px; }
+.sw { border-radius: var(--r); overflow: hidden; background: var(--paper); border: 0; padding: 0; text-align: left; cursor: pointer; }
+.sw .c { height: 110px; }
+.sw .m { padding: 12px 14px; display: grid; gap: 2px; }
+.sw b { font-size: 17px; letter-spacing: -.02em; }
+.sw code { font: 600 14px/1.3 var(--sans); color: var(--mute-l); }
+.sw span { font-size: 14px; color: var(--mute-l); line-height: 1.35; }
+.skies { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
+.skies div { height: 170px; border-radius: var(--r); padding: 16px; color: var(--paper); font-weight: 700; display: flex; align-items: flex-end; }
+.spec { display: grid; gap: 0; margin-top: 30px; }
+.spec > div { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 20px; align-items: baseline; padding: 18px 0; border-top: 2px solid var(--ink); }
+.spec > div:last-child { border-bottom: 2px solid var(--ink); }
+.spec small { font-size: 14px; color: var(--mute-l); line-height: 1.4; }
+.spec small b { display: block; color: var(--ink); font-size: 16px; }
+.grainset .panel { min-height: 220px; color: var(--ink); font-weight: 700; place-items: end start; overflow: hidden; }
+.grainset .panel > span:last-child { position: relative; z-index: 4; background: var(--paper); padding: 4px 10px; border-radius: 2px; font-size: 15px; }
+.grainset .orb { position: absolute; width: 150px; top: 24px; left: 50%; margin-left: -75px; }
+.grain-lite::before { opacity: 0; }
+pre { background: var(--ink); color: var(--cream); padding: 20px; border-radius: var(--r); font: 14px/1.6 ui-monospace, Menlo, monospace; overflow-x: auto; margin: 0; }
+.copyrow { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 26px 0 10px; flex-wrap: wrap; }
+.comp { background: var(--paper); border-radius: var(--r); padding: 24px; display: grid; gap: 16px; align-content: start; }
+.comp h3 { font-size: 20px; letter-spacing: -.03em; }
+.comp .row { border-color: var(--sand); }
+.do, .no { padding: 18px 20px; border-radius: var(--r); }
+.do { background: #CDEFD9; } .no { background: #FBD3DD; }
+.do b, .no b { display: block; font-size: 14px; margin-bottom: 6px; }
+.do p, .no p { font-size: 20px; font-weight: 700; letter-spacing: -.03em; line-height: 1.2; }
+@media (max-width: 900px) { .cast, .g4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .g3, .skies { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 600px) { .g2 { grid-template-columns: minmax(0, 1fr); } .spec > div { grid-template-columns: minmax(0, 1fr); gap: 6px; } .cast figcaption b { font-size: 18px; } }
+</style>
+</head>
+<body>
+<nav class="bar" aria-label="Sections">
+  <a class="brand" href="index.html"><span class="tile t-go js-mark"></span><span class="js-wm"></span></a>
+  <a href="#logo">logo</a><a href="#colour">colour</a><a href="#grain">grain</a><a href="#type">type</a><a href="#cast">cast</a><a href="#parts">components</a><a href="#voice">voice</a><a href="#tokens">tokens</a><a href="index.html">landing page</a>
+</nav>
+
+<header class="band sky-day cover">
+  <div class="cloud" style="position:absolute;width:260px;top:20px;right:-40px"><span data-art="cloud"></span></div>
+  <div class="wrap">
+    <h1 class="t-poster">bloop brand kit</h1>
+    <p class="lede">grainy skies, warm ink cards, pop colours and a cast who care far too much about midnight. everything here is live: the same css and art files run the landing page.</p>
+    <div class="cast">
+      <figure><div class="pic" data-art="mikan" data-hat="1"></div><figcaption><b>mikan</b><span>the host. brand moments, success and the 'on time' state.</span></figcaption></figure>
+      <figure><div class="pic" data-art="wick"></div><figcaption><b>wick</b><span>the birthday candle. calm, it's every birthday avatar. panicking, it means late.</span></figcaption></figure>
+      <figure><div class="pic" data-art="gang"></div><figcaption><b>the gang</b><span>three balloons. celebration, sent, memories.</span></figcaption></figure>
+      <figure><div class="pic" data-art="mumble"></div><figcaption><b>mumble</b><span>the forgetful blob. empty lists and things to fix.</span></figcaption></figure>
+    </div>
+  </div>
+</header>
+
+<section class="band sec" id="logo">
+  <div class="wrap">
+    <h2 class="t-h1">logo</h2>
+    <p class="lede">the mark is a pink birthday balloon whose face is a clock stuck at 12:00, on a square of moving green with only its corners softly rounded (18% of the side). the wordmark repeats the idea quietly: the last o of bloop keeps its normal shape, with a pink hand at 12:00 inside it.</p>
+    <div class="grid g3">
+      <div class="panel" style="background:var(--paper)"><span class="js-wm" style="font-size:96px"></span></div>
+      <div class="panel" style="background:var(--ink);color:var(--paper)"><span class="js-wm" style="font-size:96px"></span></div>
+      <div class="panel sky-day"><span style="display:flex;align-items:center;gap:16px"><span class="tile t-go js-mark" style="width:84px;height:84px"></span><span class="js-wm" style="font-size:80px"></span></span></div>
+    </div>
+    <div class="grid g2">
+      <div class="comp"><h3>mark sizes</h3>
+        <div class="marks"><span class="js-mark t-go" style="width:128px;height:128px;display:grid;place-items:center"></span><span class="js-mark t-go" style="width:72px;height:72px;display:grid;place-items:center"></span><span class="js-mark t-go" style="width:48px;height:48px;display:grid;place-items:center"></span><span class="js-mark t-go" style="width:32px;height:32px;display:grid;place-items:center"></span><span class="js-mark t-go" style="width:20px;height:20px;display:grid;place-items:center"></span></div>
+        <p class="cap">below 24px, drop the ticks and the sparkle: the favicon keeps just the balloon, the face and one hand.</p></div>
+      <div class="comp"><h3>clear space</h3>
+        <div style="display:inline-grid;padding:28px;outline:2px dashed var(--pink);justify-self:start"><span class="js-wm" style="font-size:64px"></span></div>
+        <p class="cap">keep one clock-o's width clear on every side. never closer to a card edge than that.</p></div>
+    </div>
+    <div class="grid g3">
+      <div class="panel dont" style="background:var(--paper)"><span class="js-wm" style="font-size:72px;transform:scaleX(1.5)"></span></div>
+      <div class="panel dont" style="background:var(--paper)"><span style="font-size:72px;font-weight:800;letter-spacing:-.05em">Bloop</span></div>
+      <div class="panel dont" style="background:var(--pink);color:var(--alarm)"><span class="js-wm" style="font-size:72px"></span></div>
+    </div>
+    <p class="cap">no stretching, no capital B or a plain o, and no low-contrast colour on colour.</p>
+  </div>
+</section>
+
+<section class="band sec" id="colour" style="background:var(--paper)">
+  <div class="wrap">
+    <h2 class="t-h1">colour</h2>
+    <p class="lede">painted skies are the ground. cards sit on them in warm ink or cream. pink is for the one action, red for late. green is one colour, used small: crisp dots, chips and the logo tile. lit dots twinkle quickly; the logo tile shimmers between two close shades. tap a swatch to copy its hex.</p>
+    <div class="skies">
+      <div class="t-go" style="color:var(--ink)">go green · on time, live, the logo tile</div>
+      <div style="background:var(--sky-day)">day sky · hero, success</div>
+      <div style="background:var(--sky-night)">night sky · late, private</div>
+      <div style="background:var(--sky-meadow)">dusk to meadow · lists</div>
+    </div>
+    <div class="grid g4" id="swatches"></div>
+  </div>
+</section>
+
+<section class="band sec" id="grain">
+  <div class="wrap">
+    <h2 class="t-h1">grain</h2>
+    <p class="lede">everything is printed, never glossy. two layers do it: a fine speckle over the whole page, and an airbrushed, spray-dot edge on every illustrated shape. faces stay crisp on top.</p>
+    <div class="grid g3 grainset">
+      <div class="panel grain grain-lite" style="background:var(--tang)"><span class="orb" data-art="mikan"></span><span>film grain on a pop colour</span></div>
+      <div class="panel grain grain-lite" style="background:var(--night)"><span class="orb" data-art="mikan"></span><span>film grain on the night sky</span></div>
+      <div class="panel grain" style="background:var(--night)"><span class="orb" data-art="cloud" style="width:220px;margin-left:-110px;top:50px"></span><span>fuzz edge on clouds</span></div>
+    </div>
+    <div class="spec">
+      <div><small><b>film grain</b>"film, quiet whites"</small><span>gaussian film noise where the dark specks carry the texture and the white specks are turned well down, so colours never go milky. one 384px tile at 32% over everything, drawn one image pixel per screen pixel so it stays crisp. it jumps to a new offset 12 times a second, like film. no blend modes, so the app and the site match. same tile in both: <code>src/assets/grain/film-tame.png</code>.</span></div>
+      <div><small><b>spray edge</b>filter #spray</small><span>blur the shape 1.6, add noise to its alpha, then threshold. the edge breaks into dots like an airbrush stencil. use on bodies, hats, leaves and flames.</span></div>
+      <div><small><b>fuzz edge</b>filter #fuzz</small><span>the same recipe with a blur of 5, for clouds, trees and blush. never animate a filtered shape.</span></div>
+      <div><small><b>shading</b>radial gradients</small><span>light from the upper left: a pale highlight at 35%/30%, the body colour, then a deeper rim. add one soft white oval as a shine.</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="band sec" id="type" style="background:var(--paper)">
+  <div class="wrap">
+    <h2 class="t-h1">type</h2>
+    <p class="lede">geist does everything, set tight and heavy for display, the way anthropic's and byte's grotesks are. pixelify sans only lives on drawn device screens. everything is lowercase except people's names.</p>
+    <div class="spec">
+      <div><small><b>poster</b>800 · 60 to 136px · -0.06em</small><span class="t-poster" style="font-size:clamp(48px,7vw,96px)">never miss a midnight.</span></div>
+      <div><small><b>headline</b>800 · 40 to 72px · -0.045em</small><span class="t-h1">every date, in one list.</span></div>
+      <div><small><b>big number</b>800 · 76 to 120px · tabular</small><span class="big" style="font-size:clamp(56px,7vw,96px)">00:04:12</span></div>
+      <div><small><b>card title</b>700 · 24px · -0.03em</small><span style="font-size:24px;font-weight:700;letter-spacing:-.03em">aman turns 25</span></div>
+      <div><small><b>body</b>400 · 17px · 1.55</small><span>bloop pings you at 11:55 pm and again at 12:00 am sharp, with the wish already written.</span></div>
+      <div><small><b>label</b>400 · 14 to 15px · muted</small><span class="label" style="color:var(--mute-l)">wishes in the group chat · 11:50 pm to 12:20 am</span></div>
+      <div><small><b>device screen</b>pixelify sans 700</small><span style="font-family:var(--pixel);font-weight:700;font-size:32px;background:#1F3FBF;color:#FFF6E8;padding:6px 14px;justify-self:start;border-radius:4px">12:00 am</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="band sec sky-night" id="cast">
+  <div class="wrap">
+    <h2 class="t-h1">the cast</h2>
+    <p class="lede" style="color:#EDE4FF">characters peek over a card's top edge, half hidden behind it, one per card, reacting to its state.</p>
+    <div class="grid g2" style="margin-top:28px">
+      <div class="comp"><h3>avatars mean the occasion</h3>
+        <div class="row" style="border:0"><span class="tile t-sand" data-art="wick" data-calm="1"></span><div class="who"><b>calm candle</b><span>a birthday</span></div><span></span></div>
+        <div class="row"><span class="tile t-sand" data-art="pair"></span><div class="who"><b>the pair</b><span>an anniversary</span></div><span></span></div>
+        <div class="row"><span class="tile t-sand" data-art="star"></span><div class="who"><b>the star</b><span>a day you name yourself</span></div><span></span></div></div>
+      <div class="comp"><h3>tile colour means who they are</h3>
+        <div class="row" style="border:0"><span class="tile t-pink" data-art="wick" data-calm="1"></span><div class="who"><b>pink</b><span>friend</span></div><span></span></div>
+        <div class="row"><span class="tile t-peach" data-art="wick" data-calm="1"></span><div class="who"><b>peach</b><span>family</span></div><span></span></div>
+        <div class="row"><span class="tile t-red" data-art="pair"></span><div class="who"><b>coral</b><span>partner</span></div><span></span></div>
+        <div class="row"><span class="tile t-sky" data-art="star"></span><div class="who"><b>sky</b><span>work</span></div><span></span></div></div>
+    </div>
+    <p class="cap" style="color:#EDE4FF">mikan, the gang and mumble never stand for a person. they're for brand moments, celebrations and empty or broken states.</p>
+    <div class="grid g4">
+      <div class="panel t-pink"><span data-art="mikan" style="width:70%"></span></div>
+      <div class="panel t-peach"><span data-art="mikan" data-hat="1" style="width:70%"></span></div>
+      <div class="panel t-lilac"><span data-art="wick" style="width:52%"></span></div>
+      <div class="panel t-pink"><span data-art="wick" data-calm="1" style="width:52%"></span></div>
+      <div class="panel t-butter"><span data-art="gang" style="width:74%"></span></div>
+      <div class="panel t-sky"><span data-art="star" style="width:70%"></span></div>
+      <div class="panel t-red"><span data-art="pair" style="width:74%"></span></div>
+      <div class="panel" style="background:#BFD6FF;place-items:end center;gap:0;grid-auto-flow:column"><span data-art="tree" style="width:60px"></span><span data-art="flower" style="width:36px"></span><span data-art="sparkle" style="width:30px"></span></div>
+    </div>
+    <div class="grid g3" style="margin-top:16px">
+      <div class="panel" style="background:var(--sky-day);padding-top:110px;place-items:stretch">
+        <span class="peek" data-art="mikan" style="width:110px;top:14px;right:30px"></span>
+        <div class="card lift"><div class="card-hd"><span class="tile t-pink" data-art="gang"></span><span class="name">on time</span><span class="status">ok</span></div></div></div>
+      <div class="panel" style="background:var(--sky-night);padding-top:110px;place-items:stretch;outline:1px solid #ffffff30">
+        <span class="peek" data-art="wick" style="width:84px;top:-6px;right:30px"></span>
+        <div class="card lift"><div class="card-hd"><span class="tile t-sky" data-art="mumble"></span><span class="name">late</span><span class="status red">late</span></div></div></div>
+      <div class="panel t-butter" style="padding-top:110px;place-items:stretch">
+        <span class="peek" data-art="mumble" style="width:120px;top:16px;left:30px"></span>
+        <div class="card cream lift"><div class="card-hd"><span class="name">nothing coming up</span></div><p class="label" style="margin-top:6px">add someone, or paste a list.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="band sec" id="parts">
+  <div class="wrap">
+    <h2 class="t-h1">components</h2>
+    <p class="lede">flat, nearly square corners (3px), no shadows. every control is at least 44px tall. try the hold button.</p>
+    <div class="grid g2">
+      <div class="comp"><h3>buttons</h3>
+        <div class="pills"><a class="btn" href="#parts">get it for android</a><a class="btn ink" href="#parts">ink</a><a class="btn cream" href="#parts" style="box-shadow:inset 0 0 0 2px var(--sand)">cream</a></div>
+        <div class="pills"><button class="btn small line" type="button">outline</button><button class="btn small" type="button" disabled>disabled</button></div>
+        <button class="btn wide hold" type="button" data-done="sent · you were first"><span>hold to send</span></button>
+        <p class="cap">hold fills over 0.9s, then turns green. letting go early cancels it.</p></div>
+      <div class="comp"><h3>status, chips, tabs, pills</h3>
+        <div class="pills" style="align-items:center"><span class="status">midnight check</span><span class="status amber">on this day</span><span class="status red">late</span></div>
+        <div class="pills"><span class="chip">low</span><span class="chip red">run</span><span class="chip pink">hype</span><span class="chip butter">soon</span></div>
+        <div class="tabs" role="group" aria-label="Example range" style="justify-self:start"><button aria-pressed="false" type="button">1h</button><button aria-pressed="true" type="button">1d</button><button aria-pressed="false" type="button">1w</button></div>
+        <div class="pills"><button class="pill" aria-pressed="true" type="button">sweet</button><button class="pill" aria-pressed="false" type="button">funny</button><button class="pill" aria-pressed="false" type="button">formal</button></div></div>
+      <div class="card"><div class="card-hd"><span class="tile t-pink" data-art="gang"></span><span class="name">dark card</span><span class="status">live</span></div><hr class="rule">
+        <div class="label">dot matrix · cumulative, yours in colour</div>
+        <div class="matrix" id="mx" style="--rows:6;margin-top:12px" aria-hidden="true"></div><hr class="rule">
+        <div class="stats"><div class="stat"><span class="label">locked</span><b>100%</b></div><div class="stat"><span class="label">heads-up</span><b>11:55 pm</b></div><div class="stat"><span class="label">late</span><b class="red">0</b></div></div></div>
+      <div class="card cream"><div class="list-hd" style="display:flex;justify-content:space-between;align-items:center"><h3 style="font-size:26px">list rows</h3></div>
+        <div class="row"><span class="tile t-peach" data-art="mikan"></span><div class="who"><b>riya & kabir</b><span>anniversary · 5 years</span></div><div class="when"><b>sat 12 dec</b><span>in 3 days</span></div></div>
+        <div class="row"><span class="tile t-pink" data-art="gang"></span><div class="who"><b>aman</b><span>birthday · turns 25</span></div><div class="when"><b>tonight</b><span class="soon">ping 12:00 am</span></div></div>
+        <div class="field" style="margin-top:12px"><label for="ex">input</label><input class="input" id="ex" value="Aman 12 Oct"></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="band sec" id="voice" style="background:var(--butter)">
+  <div class="wrap">
+    <h2 class="t-h1">voice</h2>
+    <p class="lede" style="color:var(--ink)">short, lowercase, a little dramatic about midnight and never about anything else. say the time, say the person, say what to do.</p>
+    <div class="grid g3">
+      <div class="do"><b>say</b><p>hold to send</p></div><div class="no"><b>not</b><p>Click here to send your birthday message!</p></div><div class="do"><b>say</b><p>aman turns 25 tonight</p></div>
+      <div class="no"><b>not</b><p>Upcoming Event: Aman's Birthday</p></div><div class="do"><b>say</b><p>12:00 am, always with am or pm</p></div><div class="no"><b>not</b><p>00:00 or midnight-ish</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band sec" id="tokens" style="background:var(--paper)">
+  <div class="wrap">
+    <h2 class="t-h1">tokens</h2>
+    <p class="lede">the core variables from bloop.css. the react native app can take the same values into src/theme.ts.</p>
+    <div class="copyrow"><b>bloop.css · :root</b><button class="btn small ink" id="cp" type="button">copy</button></div>
+    <pre id="tok"></pre>
+  </div>
+</section>
+
+<footer class="band" style="background:var(--ink);color:var(--cream);padding-block:40px">
+  <div class="wrap" style="display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:center"><a class="brand" href="index.html" style="font-size:32px"><span class="tile t-go js-mark"></span><span class="js-wm"></span></a><a href="index.html" class="btn small">see the landing page</a></div>
+</footer>
+
+<script src="art.js"></script>
+<script>
+{
+  const B = window.Bloop;
+  B.paint();
+  document.querySelectorAll('.js-mark').forEach(e => e.innerHTML = B.art.mark());
+  document.querySelectorAll('.js-wm').forEach(e => e.innerHTML = B.art.wordmark());
+  const SW = [
+    ['pop pink', '#EE4FA8', 'the one action per card'], ['tangerine', '#F26B1D', 'mikan, step numbers'], ['go green', '#22D36B', 'on time, sent, your dot'], ['green light', '#5BE88F', 'shimmer highlight only'], ['alarm red', '#F2456E', 'late, missed, errors'],
+    ['butter', '#FFD23F', 'highlights, sparkles, import'], ['blob blue', '#2F6FE0', 'mumble, device bodies'], ['lilac', '#C9C0F2', 'avatar tile, wax'], ['grass', '#3DBA4E', 'meadow ground'], ['coral', '#FF8A8A', 'partner tile'],
+    ['sky', '#2F43D6', 'top of the day sky'], ['night', '#1E1A63', 'top of the night sky'], ['ink', '#231B1B', 'cards and all dark text'], ['cream', '#F4EEE3', 'light cards, page ground'],
+    ['paper', '#FBF8F2', 'inputs, bubbles'], ['sand', '#E6DED1', 'tabs, quiet lines'], ['muted on ink', '#ABA199', 'labels on dark cards'], ['muted on cream', '#6B5F59', 'labels on light cards'],
+  ];
+  const sw = document.getElementById('swatches');
+  sw.innerHTML = SW.map(([n, h, r]) => `<button class="sw" type="button" data-h="${h}"><div class="c" style="background:${h}"></div><div class="m"><b>${n}</b><code>${h}</code><span>${r}</span></div></button>`).join('');
+  sw.addEventListener('click', async e => {
+    const b = e.target.closest('.sw'); if (!b) return;
+    const c = b.querySelector('code');
+    try { await navigator.clipboard.writeText(b.dataset.h); c.textContent = 'copied'; } catch (_) { c.textContent = b.dataset.h; }
+    setTimeout(() => c.textContent = b.dataset.h, 1400);
+  });
+  let h = '';
+  for (let c = 0; c < 24; c++) { const v = c < 4 ? 0 : Math.min(6, 1 + Math.round((c - 4) * .3)); for (let r = 5; r >= 0; r--) h += `<i class="${c >= 4 && r === 0 ? 'go' : r < v ? 'on' : ''}" style="--c:${c}"></i>`; }
+  document.getElementById('mx').innerHTML = h;
+  B.twinkle(document.getElementById('mx'));
+  document.querySelectorAll('.hold').forEach(b => {
+    const l = b.querySelector('span'), base = l.textContent; let t = 0;
+    const go = () => { if (b.classList.contains('done')) return; b.classList.add('pressing'); t = setTimeout(() => { b.classList.remove('pressing'); b.classList.add('done'); l.textContent = b.dataset.done; setTimeout(() => { b.classList.remove('done'); l.textContent = base; }, 2400); }, 900); };
+    const stop = () => { clearTimeout(t); b.classList.remove('pressing'); };
+    b.addEventListener('pointerdown', e => { e.preventDefault(); go(); });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, stop));
+    b.addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); go(); } });
+    b.addEventListener('keyup', stop);
+  });
+  document.querySelectorAll('.tabs button, .pills .pill').forEach(b => b.addEventListener('click', () => b.parentElement.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b))));
+  const keys = ['sky', 'violet', 'dusk', 'peach', 'night', 'plum', 'magenta', 'pink', 'pink-deep', 'tang', 'go', 'go-hi', 'alarm', 'butter', 'blue', 'grass', 'lilac', 'ink', 'ink-2', 'cream', 'paper', 'sand', 'mute-d', 'mute-l', 'r'];
+  const cs = getComputedStyle(document.documentElement);
+  const txt = ':root {\n' + keys.map(k => `  --${k}: ${cs.getPropertyValue('--' + k).trim()};`).join('\n') + '\n  --sans: "Geist", system-ui, sans-serif;\n  --pixel: "Pixelify Sans", monospace;\n}';
+  document.getElementById('tok').textContent = txt;
+  const cp = document.getElementById('cp');
+  cp.addEventListener('click', async () => { try { await navigator.clipboard.writeText(txt); cp.textContent = 'copied'; } catch (_) { cp.textContent = 'select to copy'; } setTimeout(() => cp.textContent = 'copy', 1500); });
+}
+</script>
+</body>
+</html>

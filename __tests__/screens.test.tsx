@@ -25,6 +25,7 @@ import { EditorScreen } from '../src/screens/EditorScreen';
 import { CircleScreen } from '../src/screens/CircleScreen';
 import { HomeScreen } from '../src/screens/HomeScreen';
 import { PersonScreen } from '../src/screens/PersonScreen';
+import { Grain } from '../src/components/Grain';
 import { DEFAULT_SETTINGS, useStore } from '../src/store';
 
 const base = { kind: 'birthday' as const, relation: 'friend' as const, source: 'manual' as const };
@@ -59,8 +60,8 @@ describe('HomeScreen', () => {
     await render(<HomeScreen />);
     expect(screen.getByTestId('hero-card')).toBeTruthy();
     expect(screen.getByText(/Today Tia's birthday/)).toBeTruthy();
-    expect(screen.getByText('This week')).toBeTruthy();
-    expect(screen.getByText('Later')).toBeTruthy();
+    expect(screen.getByText('this week')).toBeTruthy();
+    expect(screen.getByText('later')).toBeTruthy();
     expect(screen.getByTestId('event-row-Soon Sana')).toBeTruthy();
     await fireEvent.press(screen.getByTestId('hero-wish'));
     expect(mockNavigate).toHaveBeenCalledWith('Person', expect.objectContaining({ openWishes: true }));
@@ -84,7 +85,7 @@ describe('EditorScreen', () => {
   test('refuses an empty name', async () => {
     await render(<EditorScreen />);
     await fireEvent.press(screen.getByTestId('editor-save'));
-    expect(screen.getByTestId('editor-error').props.children).toBe('Add a name first');
+    expect(screen.getByTestId('editor-error').props.children).toBe('add a name first');
     expect(useStore.getState().events).toHaveLength(0);
     expect(mockGoBack).not.toHaveBeenCalled();
   });
@@ -94,7 +95,7 @@ describe('EditorScreen', () => {
     await fireEvent.changeText(screen.getByTestId('editor-name'), 'Aman');
     await fireEvent.press(screen.getByTestId('kind-custom'));
     await fireEvent.press(screen.getByTestId('editor-save'));
-    expect(screen.getByTestId('editor-error').props.children).toMatch(/Name the occasion/);
+    expect(screen.getByTestId('editor-error').props.children).toMatch(/name the occasion/);
     await fireEvent.changeText(screen.getByTestId('editor-title'), 'Graduation');
     await fireEvent.press(screen.getByTestId('editor-save'));
     expect(useStore.getState().events[0]).toMatchObject({ name: 'Aman', kind: 'custom', title: 'Graduation' });
@@ -182,13 +183,13 @@ describe('PersonScreen', () => {
   test('shows default reminders, then a per-person override and reset', async () => {
     const e = setup();
     await render(<PersonScreen />);
-    expect(screen.getByText('Your defaults')).toBeTruthy();
-    expect(screen.getByText(/12:00 AM sharp/)).toBeTruthy();
-    expect(screen.getByText(/11:55 PM, the night before/)).toBeTruthy();
+    expect(screen.getByText('your defaults')).toBeTruthy();
+    expect(screen.getByText(/12:00 am sharp/)).toBeTruthy();
+    expect(screen.getByText(/11:55 pm, the night before/)).toBeTruthy();
 
     await act(async () => useStore.getState().updateEvent(e.id, { reminders: [{ id: 'c', daysBefore: 2, hour: 8, minute: 0 }] }));
-    expect(screen.getByText('Custom')).toBeTruthy();
-    expect(screen.getByText('8:00 AM, 2 days before')).toBeTruthy();
+    expect(screen.getByText('custom')).toBeTruthy();
+    expect(screen.getByText('8:00 am, 2 days before')).toBeTruthy();
     await fireEvent.press(screen.getByTestId('rule-reset'));
     expect(useStore.getState().events[0].reminders).toBeUndefined();
   });
@@ -236,6 +237,13 @@ describe('PersonScreen', () => {
   test('a removed person renders a safe fallback instead of crashing', async () => {
     mockParams = { id: 'does-not-exist' };
     await render(<PersonScreen />);
-    expect(screen.getByText('This person was removed.')).toBeTruthy();
+    expect(screen.getByText('this person was removed.')).toBeTruthy();
+  });
+});
+
+describe('Grain', () => {
+  test('one film grain layer sits over the app', async () => {
+    await render(<Grain />);
+    expect(screen.getByTestId('grain')).toBeTruthy();
   });
 });

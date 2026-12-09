@@ -23,20 +23,20 @@ export function ConfirmSheet({
   message,
   bullets,
   confirmLabel,
-  cancelLabel = 'No, nevermind',
+  cancelLabel = 'no, never mind',
   destructive,
   onConfirm,
   onCancel,
 }: Props) {
   return (
     <BottomSheet visible={visible} onClose={onCancel} testID="confirm-sheet">
-      <Text style={[type.h1, { fontSize: 26, lineHeight: 32 }]}>{title}</Text>
-      <Text style={[type.body, { marginTop: spacing.md, color: colors.muted }]}>{message}</Text>
+      <Text style={[type.h1, { fontSize: 30, lineHeight: 32 }]}>{title}</Text>
+      <Text style={[type.body, { marginTop: spacing.md, color: colors.muteL }]}>{message}</Text>
       {bullets?.length ? (
         <View style={{ marginTop: spacing.md }}>
           {bullets.map(b => (
             <View key={b} style={styles.bulletRow}>
-              <Text style={styles.dot}>•</Text>
+              <View style={styles.dot} />
               <Text style={[type.body, { flex: 1 }]}>{b}</Text>
             </View>
           ))}
@@ -58,5 +58,5 @@ export function ConfirmSheet({
 
 const styles = StyleSheet.create({
   bulletRow: { flexDirection: 'row', marginBottom: 4 },
-  dot: { ...type.body, width: 16, color: colors.forest },
+  dot: { width: 8, height: 8, borderRadius: 1, backgroundColor: colors.alarm, marginTop: 8, marginRight: 10 },
 });

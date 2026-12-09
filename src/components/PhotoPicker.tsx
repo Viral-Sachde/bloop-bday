@@ -18,7 +18,7 @@ interface Props {
 }
 
 /** In-app gallery grid. Reads straight from the camera roll so saved URIs stay valid. */
-export function PhotoPicker({ visible, onClose, onDone, title = 'Add photos' }: Props) {
+export function PhotoPicker({ visible, onClose, onDone, title = 'add photos' }: Props) {
   const insets = useSafeAreaInsets();
   const [photos, setPhotos] = useState<GalleryPhoto[]>([]);
   const [cursor, setCursor] = useState<string | undefined>();
@@ -66,21 +66,21 @@ export function PhotoPicker({ visible, onClose, onDone, title = 'Add photos' }: 
     setSelected(s => (s.includes(uri) ? s.filter(u => u !== uri) : [...s, uri]));
 
   return (
-    <Modal visible={visible} animationType="slide" onRequestClose={onClose} statusBarTranslucent>
+    <Modal visible={visible} animationType="slide" onRequestClose={onClose} statusBarTranslucent navigationBarTranslucent>
       <View style={[styles.root, { paddingTop: insets.top }]} testID="photo-picker">
         <View style={styles.header}>
-          <IconButton name="x" label="Close gallery" onPress={onClose} bg={colors.creamDeep} />
+          <IconButton name="x" label="Close gallery" onPress={onClose} bg={colors.sand} />
           <Text style={type.h2}>{title}</Text>
           <View style={{ width: 44 }} />
         </View>
         {denied ? (
           <View style={styles.center}>
-            <Icon name="lock" size={36} color={colors.forest} />
-            <Text style={[type.h2, { marginTop: spacing.md }]}>Gallery access is off</Text>
+            <Icon name="lock" size={36} color={colors.ink} />
+            <Text style={[type.h2, { marginTop: spacing.md }]}>gallery access is off</Text>
             <Text style={[type.small, { textAlign: 'center', marginVertical: spacing.md }]}>
-              Allow photo access so Bloop can show your pictures. Nothing leaves your phone.
+              allow photo access so bloop can show your pictures. nothing leaves your phone.
             </Text>
-            <Button label="Try again" onPress={() => loadMore(true)} />
+            <Button label="try again" onPress={() => loadMore(true)} />
           </View>
         ) : (
           <FlatList
@@ -89,11 +89,11 @@ export function PhotoPicker({ visible, onClose, onDone, title = 'Add photos' }: 
             keyExtractor={p => p.uri}
             onEndReachedThreshold={0.6}
             onEndReached={() => hasMore && loadMore(false)}
-            ListFooterComponent={loading ? <ActivityIndicator color={colors.forest} style={{ margin: 24 }} /> : undefined}
+            ListFooterComponent={loading ? <ActivityIndicator color={colors.ink} style={{ margin: 24 }} /> : undefined}
             ListEmptyComponent={
               !loading ? (
                 <View style={styles.center}>
-                  <Text style={type.small}>No photos found.</Text>
+                  <Text style={type.small}>no photos found.</Text>
                 </View>
               ) : undefined
             }
@@ -105,7 +105,7 @@ export function PhotoPicker({ visible, onClose, onDone, title = 'Add photos' }: 
                   {on ? (
                     <View style={styles.selectedOverlay}>
                       <View style={styles.tick}>
-                        <Icon name="check" size={16} color={colors.forest} strokeWidth={3} />
+                        <Icon name="check" size={16} color={colors.ink} strokeWidth={3} />
                       </View>
                     </View>
                   ) : null}
@@ -116,7 +116,7 @@ export function PhotoPicker({ visible, onClose, onDone, title = 'Add photos' }: 
         )}
         <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, spacing.lg) }]}>
           <Button
-            label={selected.length ? `Add ${selected.length} photo${selected.length > 1 ? 's' : ''}` : 'Select photos'}
+            label={selected.length ? `add ${selected.length} photo${selected.length > 1 ? 's' : ''}` : 'select photos'}
             disabled={!selected.length}
             testID="photo-picker-done"
             onPress={() => onDone(selected)}
@@ -141,9 +141,9 @@ const styles = StyleSheet.create({
     ...fillAbs,
     backgroundColor: 'rgba(30,77,43,0.45)',
     borderWidth: 3,
-    borderColor: colors.lime,
+    borderColor: colors.go,
     alignItems: 'flex-end',
     padding: 8,
   },
-  tick: { width: 26, height: 26, borderRadius: 13, backgroundColor: colors.lime, alignItems: 'center', justifyContent: 'center' },
+  tick: { width: 26, height: 26, borderRadius: 3, backgroundColor: colors.go, alignItems: 'center', justifyContent: 'center' },
 });

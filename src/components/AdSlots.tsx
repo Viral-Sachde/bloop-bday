@@ -10,27 +10,37 @@ import { colors, radius, spacing, type } from '../theme';
  * collapsed until Google actually fills it, so users never see an empty box.
  */
 
-/** Adaptive banner pinned above the tab bar. Renders nothing in the ad-free build. */
-export function BannerSlot() {
-  return ADS_ENABLED ? <Banner /> : null;
+/**
+ * Adaptive banner pinned to the very bottom of the screen, under the tab bar.
+ * `bottomInset` keeps it clear of the gesture bar; `onShown` tells the tab bar
+ * whether it is there. Renders nothing in the ad-free build.
+ */
+export function BannerSlot({ bottomInset = 0, onShown }: { bottomInset?: number; onShown?: (shown: boolean) => void }) {
+  return ADS_ENABLED ? <Banner bottomInset={bottomInset} onShown={onShown} /> : null;
 }
 
-function Banner() {
+function Banner({ bottomInset, onShown }: { bottomInset: number; onShown?: (shown: boolean) => void }) {
   const [state, setState] = useState<'loading' | 'loaded' | 'failed'>('loading');
   if (state === 'failed') return null;
   return (
-    <View style={[styles.banner, state === 'loading' && styles.collapsed]} testID="ad-banner">
+    <View style={[styles.banner, { paddingBottom: bottomInset }, state === 'loading' && styles.collapsed]} testID="ad-banner">
       <BannerAd
         unitId={AD_UNITS.banner}
         size={BannerAdSize.ANCHORED_ADAPTIVE_BANNER}
-        onAdLoaded={() => setState('loaded')}
-        onAdFailedToLoad={() => setState('failed')}
+        onAdLoaded={() => {
+          setState('loaded');
+          onShown?.(true);
+        }}
+        onAdFailedToLoad={() => {
+          setState('failed');
+          onShown?.(false);
+        }}
       />
     </View>
   );
 }
 
-/** Inline card-style ad dropped into long lists, clearly labelled. Renders nothing in the ad-free build. */
+/** Inline ad dropped into long lists, styled like a quiet card and clearly labelled. */
 export function InlineAdCard() {
   return ADS_ENABLED ? <InlineAd /> : null;
 }
@@ -40,7 +50,7 @@ function InlineAd() {
   if (state === 'failed') return null;
   return (
     <View style={[styles.card, state === 'loading' && styles.collapsed]} testID="ad-inline">
-      <Text style={[type.label, { marginBottom: spacing.sm }]}>Sponsored</Text>
+      <Text style={[type.label, { marginBottom: spacing.sm }]}>sponsored</Text>
       <View style={{ alignItems: 'center' }}>
         <BannerAd
           unitId={AD_UNITS.rectangle}
@@ -54,14 +64,12 @@ function InlineAd() {
 }
 
 const styles = StyleSheet.create({
-  banner: { alignItems: 'center', backgroundColor: colors.cream },
+  banner: { alignItems: 'center', backgroundColor: colors.cream, paddingTop: 6, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
   card: {
     backgroundColor: colors.paper,
-    borderRadius: radius.lg,
+    borderRadius: radius.sm,
     padding: spacing.lg,
     marginVertical: spacing.sm,
-    borderWidth: 1,
-    borderColor: colors.line,
   },
-  collapsed: { height: 0, padding: 0, marginVertical: 0, borderWidth: 0, overflow: 'hidden', opacity: 0 },
+  collapsed: { height: 0, padding: 0, paddingTop: 0, paddingBottom: 0, marginVertical: 0, borderTopWidth: 0, overflow: 'hidden', opacity: 0 },
 });

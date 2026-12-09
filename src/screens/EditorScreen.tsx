@@ -1,23 +1,24 @@
 import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
 import React, { useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StatusBar, StyleSheet, Text, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, ScrollView, StatusBar, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { DateWheels } from '../components/DateWheels';
 import { Icon } from '../components/Icon';
 import { showToast } from '../components/Toast';
-import { Button, Chip, IconButton, SectionLabel } from '../components/ui';
+import { Art, ArtName, Avatar } from '../components/Art';
+import { Button, Chip, IconButton, SectionLabel, Tap } from '../components/ui';
 import { formatFullDate, isValidDate } from '../lib/dates';
 import { RELATIONS } from '../lib/filters';
 import { RootStackParamList } from '../navigation/types';
 import { maybeShowInterstitial } from '../services/ads';
 import { useStore } from '../store';
-import { colors, radius, spacing, type } from '../theme';
+import { colors, radius, relationTile, spacing, type } from '../theme';
 import { EventKind, Relation } from '../types';
 
-const KIND_OPTIONS: Array<{ id: EventKind; label: string; emoji: string }> = [
-  { id: 'birthday', label: 'Birthday', emoji: '🎂' },
-  { id: 'anniversary', label: 'Anniversary', emoji: '💐' },
-  { id: 'custom', label: 'Something else', emoji: '🎈' },
+const KIND_OPTIONS: Array<{ id: EventKind; label: string; art: ArtName }> = [
+  { id: 'birthday', label: 'birthday', art: 'wick-calm' },
+  { id: 'anniversary', label: 'anniversary', art: 'pair' },
+  { id: 'custom', label: 'your own day', art: 'star' },
 ];
 
 export function EditorScreen() {
@@ -43,9 +44,9 @@ export function EditorScreen() {
 
   const save = () => {
     const trimmed = name.trim();
-    if (!trimmed) return setError('Add a name first');
-    if (kind === 'custom' && !title.trim()) return setError('Name the occasion, e.g. Graduation');
-    if (!isValidDate(date.month, date.day, date.year)) return setError('That date does not exist');
+    if (!trimmed) return setError('add a name first');
+    if (kind === 'custom' && !title.trim()) return setError('name the occasion, e.g. graduation');
+    if (!isValidDate(date.month, date.day, date.year)) return setError('that date does not exist');
     const payload = {
       name: trimmed,
       kind,
@@ -58,10 +59,10 @@ export function EditorScreen() {
     };
     if (existing) {
       updateEvent(existing.id, payload);
-      showToast('Saved');
+      showToast('saved');
     } else {
       addEvent({ ...payload, source: 'manual' });
-      showToast(`${trimmed} added. Midnight ping is set 🎉`);
+      showToast(`${trimmed} added. midnight ping is set`);
     }
     nav.goBack();
     // A natural pause: after a successful add.
@@ -69,19 +70,18 @@ export function EditorScreen() {
   };
 
   return (
-    <KeyboardAvoidingView style={styles.root} behavior={Platform.OS === 'ios' ? 'padding' : undefined} testID="editor">
+    <KeyboardAvoidingView style={styles.root} behavior="padding" testID="editor">
       <StatusBar barStyle="dark-content" />
       <View style={[styles.top, { paddingTop: insets.top + spacing.sm }]}>
-        <IconButton name="x" label="Close" onPress={() => nav.goBack()} bg={colors.creamDeep} testID="editor-close" />
-        <Text style={type.label}>{existing ? 'EDIT' : 'ADD SOMEONE'}</Text>
-        <View style={{ width: 44 }} />
+        <IconButton name="x" label="Close" onPress={() => nav.goBack()} bg={colors.paper} testID="editor-close" />
+        <Avatar kind={kind} relation={relation} size={44} />
       </View>
       <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-        <Text style={[type.h1, { color: colors.forest, marginBottom: spacing.lg }]}>
-          {existing ? 'Update the details' : 'Who is it?'}
+        <Text style={[type.display, { marginBottom: spacing.xl }]}>
+          {existing ? 'update the details.' : 'who is it?'}
         </Text>
 
-        <SectionLabel>Name</SectionLabel>
+        <SectionLabel>name</SectionLabel>
         <TextInput
           value={name}
           onChangeText={t => {
@@ -89,18 +89,26 @@ export function EditorScreen() {
             setError('');
           }}
           placeholder="e.g. Aman Gupta"
-          placeholderTextColor={colors.muted}
+          placeholderTextColor={colors.muteL}
           style={styles.input}
           testID="editor-name"
           autoCapitalize="words"
           returnKeyType="done"
         />
 
-        <SectionLabel style={{ marginTop: spacing.xl }}>Occasion</SectionLabel>
-        <View style={styles.wrap}>
-          {KIND_OPTIONS.map(k => (
-            <Chip key={k.id} label={k.label} emoji={k.emoji} selected={kind === k.id} onPress={() => setKind(k.id)} style={styles.gap} testID={`kind-${k.id}`} />
-          ))}
+        <SectionLabel style={{ marginTop: spacing.xl }}>occasion</SectionLabel>
+        <View style={styles.kinds}>
+          {KIND_OPTIONS.map(k => {
+            const on = kind === k.id;
+            return (
+              <Tap key={k.id} onPress={() => setKind(k.id)} style={[styles.kind, on && styles.kindOn]} testID={`kind-${k.id}`} accessibilityLabel={k.label}>
+                <View style={styles.kindArt}>
+                  <Art name={k.art} width={k.art === 'wick-calm' ? 30 : 42} />
+                </View>
+                <Text style={[styles.kindText, on && { color: colors.cream }]}>{k.label}</Text>
+              </Tap>
+            );
+          })}
         </View>
         {kind === 'custom' ? (
           <TextInput
@@ -109,43 +117,43 @@ export function EditorScreen() {
               setTitle(t);
               setError('');
             }}
-            placeholder="What's the occasion?"
-            placeholderTextColor={colors.muted}
+            placeholder="what's the occasion? e.g. graduation"
+            placeholderTextColor={colors.muteL}
             style={[styles.input, { marginTop: spacing.sm }]}
             testID="editor-title"
           />
         ) : null}
 
-        <SectionLabel style={{ marginTop: spacing.xl }}>Date</SectionLabel>
+        <SectionLabel style={{ marginTop: spacing.xl }}>date</SectionLabel>
         <View style={styles.dateCard}>
-          <Text style={[type.h2, { textAlign: 'center', color: colors.forest, marginBottom: spacing.sm }]} testID="editor-date-label">
-            {formatFullDate(date.month, date.day, date.year)}
+          <Text style={[type.h2, { textAlign: 'center', marginBottom: spacing.sm }]} testID="editor-date-label">
+            {formatFullDate(date.month, date.day, date.year).toLowerCase()}
           </Text>
           <DateWheels month={date.month} day={date.day} year={date.year} onChange={setDate} />
         </View>
 
-        <SectionLabel style={{ marginTop: spacing.xl }}>Who are they to you?</SectionLabel>
+        <SectionLabel style={{ marginTop: spacing.xl }}>who are they to you?</SectionLabel>
         <View style={styles.wrap}>
           {RELATIONS.map(r => (
-            <Chip key={r.id} label={r.label} emoji={r.emoji} selected={relation === r.id} onPress={() => setRelation(r.id)} style={styles.gap} testID={`rel-${r.id}`} />
+            <Chip key={r.id} label={r.label.toLowerCase()} swatch={relationTile[r.id]} selected={relation === r.id} onPress={() => setRelation(r.id)} style={styles.gap} testID={`rel-${r.id}`} />
           ))}
         </View>
 
-        <SectionLabel style={{ marginTop: spacing.xl }}>Phone (optional)</SectionLabel>
+        <SectionLabel style={{ marginTop: spacing.xl }}>phone (optional)</SectionLabel>
         <TextInput
           value={phone}
           onChangeText={setPhone}
-          placeholder="So WhatsApp opens their chat directly"
-          placeholderTextColor={colors.muted}
+          placeholder="so whatsapp opens their chat directly"
+          placeholderTextColor={colors.muteL}
           style={styles.input}
           keyboardType="phone-pad"
           testID="editor-phone"
         />
 
         <View style={styles.hint}>
-          <Icon name="bell" size={16} color={colors.forest} />
-          <Text style={[type.small, { flex: 1, marginLeft: spacing.sm, color: colors.forest }]}>
-            You'll get your default reminders. Change them per person later.
+          <Icon name="bell" size={16} color={colors.ink} strokeWidth={2.4} />
+          <Text style={[type.small, { flex: 1, marginLeft: spacing.sm, color: colors.ink }]}>
+            you'll get your default reminders: 11:55 pm the night before and 12:00 am sharp. change them per person later.
           </Text>
         </View>
 
@@ -156,7 +164,7 @@ export function EditorScreen() {
             {error}
           </Text>
         ) : null}
-        <Button label={existing ? 'Save changes' : 'Add to Bloop'} onPress={save} testID="editor-save" />
+        <Button label={existing ? 'save changes' : 'add to bloop'} onPress={save} testID="editor-save" />
       </View>
     </KeyboardAvoidingView>
   );
@@ -168,17 +176,23 @@ const styles = StyleSheet.create({
   body: { padding: spacing.xl, paddingBottom: 40 },
   input: {
     ...type.body,
+    fontSize: 17,
     backgroundColor: colors.paper,
-    borderRadius: radius.md,
+    borderRadius: radius.sm,
     paddingHorizontal: spacing.lg,
     height: 54,
-    borderWidth: 1.5,
-    borderColor: colors.line,
+    borderWidth: 2,
+    borderColor: colors.ink,
   },
   wrap: { flexDirection: 'row', flexWrap: 'wrap' },
   gap: { marginRight: spacing.sm, marginBottom: spacing.sm },
-  dateCard: { backgroundColor: colors.paper, borderRadius: radius.lg, padding: spacing.lg },
-  error: { color: colors.danger, textAlign: 'center', marginBottom: spacing.sm },
-  hint: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.mint, borderRadius: radius.md, padding: spacing.md, marginTop: spacing.xl },
+  kinds: { flexDirection: 'row', gap: spacing.sm },
+  kind: { flex: 1, borderWidth: 2, borderColor: colors.ink, borderRadius: radius.sm, paddingVertical: spacing.md, alignItems: 'center', backgroundColor: colors.paper },
+  kindOn: { backgroundColor: colors.ink },
+  kindArt: { height: 46, justifyContent: 'flex-end' },
+  kindText: { ...type.h3, fontSize: 14, marginTop: 6, color: colors.ink },
+  dateCard: { backgroundColor: colors.paper, borderRadius: radius.sm, padding: spacing.lg },
+  error: { color: colors.alarm, textAlign: 'center', marginBottom: spacing.sm },
+  hint: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.butter, borderRadius: radius.sm, padding: spacing.md, marginTop: spacing.xl },
   footer: { paddingHorizontal: spacing.xl, paddingTop: spacing.md, backgroundColor: colors.cream, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
 });

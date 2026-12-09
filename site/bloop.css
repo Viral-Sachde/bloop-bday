@@ -1,0 +1,209 @@
+/* Bloop brand tokens and components. Shared by the landing page and the brand kit.
+   VOICE  funky, warm, a little panicked about midnight; always lowercase
+   IDEA   a sticker-sheet of grainy airbrushed cards floating in painted skies
+   COLOUR skies (blue to peach, or night violet), warm-ink cards, pop pink actions, go green, alarm red
+   TYPE   Geist 800 tight for display, Geist for text, Pixelify Sans only on drawn device screens
+   SHAPE  near-square corners (3px), flat cards with no shadows, fine film grain over everything */
+
+:root {
+  color-scheme: light;
+  /* skies */
+  --sky: #2F43D6;
+  --violet: #6E56DA;
+  --dusk: #E27AA6;
+  --peach: #F8CBAA;
+  --night: #1E1A63;
+  --plum: #5B33A3;
+  --magenta: #B84CB3;
+  /* pops */
+  --pink: #EE4FA8;
+  --pink-deep: #C92F86;
+  --tang: #F26B1D;
+  --go: #22D36B;
+  --go-hi: #5BE88F;
+  --alarm: #F2456E;
+  --butter: #FFD23F;
+  --blue: #2F6FE0;
+  --grass: #3DBA4E;
+  --lilac: #C9C0F2;
+  /* neutrals */
+  --ink: #231B1B;
+  --ink-2: #3A302E;
+  --cream: #F4EEE3;
+  --paper: #FBF8F2;
+  --sand: #E6DED1;
+  --mute-d: #ABA199;   /* secondary text on ink */
+  --mute-l: #6B5F59;   /* secondary text on cream */
+  /* type */
+  --sans: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --pixel: "Pixelify Sans", ui-monospace, monospace;
+  --r: 3px;
+  /* gradients */
+  --sky-day: linear-gradient(180deg, #2B3FD4 0%, #4B4FDC 26%, #8A5FD3 50%, #D877B0 70%, #F5A9A6 84%, #F9D1AF 100%);
+  --sky-night: linear-gradient(180deg, #17154F 0%, #2A2280 34%, #5A34A6 66%, #A24AB4 88%, #C55DB3 100%);
+  --sky-meadow: linear-gradient(180deg, #2B3FD4 0%, #5A55DA 30%, #A968C4 52%, #EE8AA0 64%, #F7B7A0 70%);
+}
+
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-behavior: smooth; scroll-padding-top: 84px; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--cream); color: var(--ink); font: 400 17px/1.55 var(--sans); -webkit-font-smoothing: antialiased; overflow-x: clip; }
+img, svg { max-width: 100%; display: block; }
+a { color: inherit; }
+p { margin: 0; }
+h1, h2, h3, h4 { margin: 0; font-weight: 800; letter-spacing: -.045em; line-height: .98; text-wrap: balance; }
+button, input, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--butter); outline-offset: 3px; }
+
+/* The grain: "film, quiet whites". Film noise where the dark specks carry the texture and the
+   white ones barely show, so colours stay clear instead of going milky. One fixed layer over the
+   whole page, no blend modes, the same tile and strength as the app (src/assets/grain/film-tame.png).
+   The 384px tile is drawn one image pixel per screen pixel, so the specks stay crisp on any screen. */
+:root { --grain-tile: url("img/grain.png"); --grain-size: 384px; }
+@media (min-resolution: 2dppx) { :root { --grain-size: 192px; } }
+@media (min-resolution: 3dppx) { :root { --grain-size: 128px; } }
+body::after { content: ""; position: fixed; inset: -130px; pointer-events: none; z-index: 100; background-image: var(--grain-tile); background-size: var(--grain-size) var(--grain-size); image-rendering: pixelated; opacity: .32; animation: grain 1s steps(1) infinite; will-change: transform; }
+/* it re-rolls 12 times a second, like film */
+@keyframes grain { 0% { transform: translate(0, 0); } 8.33% { transform: translate(-37px, 23px); } 16.66% { transform: translate(51px, -64px); } 25% { transform: translate(-83px, 9px); } 33.33% { transform: translate(17px, 77px); } 41.66% { transform: translate(-58px, -41px); } 50% { transform: translate(92px, 33px); } 58.33% { transform: translate(-11px, -97px); } 66.66% { transform: translate(66px, 58px); } 75% { transform: translate(-101px, -14px); } 83.33% { transform: translate(29px, 109px); } 91.66% { transform: translate(-72px, 86px); } }
+@media (max-width: 600px) { .card-hd { flex-wrap: wrap; row-gap: 10px; } .card-hd .name { font-size: 21px; flex: 1; } .card-hd .status { margin-left: 70px; flex-basis: 100%; order: 3; font-size: 15px; margin-top: -6px; } .matrix i { scale: .58; } .matrix { gap: 4px; } }
+
+/* green is small and sharp: dots, chips, the logo tile */
+/* one green, shimmering between two close shades. never a rainbow of greens. */
+@keyframes greens { 0%, 100% { background-color: var(--go); } 50% { background-color: var(--go-hi); } }
+@keyframes slide { to { background-position: 300% 0; } }
+@keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.35); } }
+.t-go { background: var(--go); animation: greens 2.4s ease-in-out infinite; }
+.grain { position: relative; isolation: isolate; }
+.grain { overflow: hidden; }
+/* a second grain layer inside one box, for the brand kit's samples */
+.grain::before { content: ""; position: absolute; inset: -130px; pointer-events: none; z-index: 3; background-image: var(--grain-tile); background-size: var(--grain-size) var(--grain-size); image-rendering: pixelated; opacity: .32; animation: grain 1s steps(1) infinite; }
+
+/* layout */
+.band { position: relative; padding-block: clamp(56px, 8vw, 112px); padding-left: max(5vw, 18px, env(safe-area-inset-left, 0px)); padding-right: max(5vw, 18px, env(safe-area-inset-right, 0px)); }
+.wrap { max-width: 1240px; margin: 0 auto; position: relative; }
+.sky-day { background: var(--sky-day); color: var(--paper); }
+.sky-night { background: var(--sky-night); color: var(--paper); }
+
+/* type */
+h2 + .lede, h1 + .lede { margin-top: 20px; }
+.t-poster, .t-h1, .t-h2 { font-weight: 800; }
+.t-poster { font-size: clamp(60px, 9.4vw, 136px); line-height: .88; letter-spacing: -.06em; }
+.t-h1 { font-size: clamp(40px, 5.6vw, 72px); }
+.t-h2 { font-size: clamp(32px, 4vw, 52px); }
+.t-h3 { font-size: 24px; letter-spacing: -.03em; line-height: 1.1; }
+.lede { font-size: clamp(17px, 1.6vw, 20px); line-height: 1.45; max-width: 34em; }
+.small { font-size: 14px; }
+
+/* wordmark: the last o is the real glyph with a clock hand set at 12:00 inside its counter.
+   Geist o at 850: ink centre .32em across, .586em down a line-height-1 box. */
+.wm { font-weight: 850; letter-spacing: -.055em; line-height: 1; white-space: nowrap; display: inline-flex; align-items: baseline; }
+.wm .clk { position: relative; display: inline-block; font-style: normal; }
+.wm .clk::before { content: ""; position: absolute; left: .32em; top: .586em; width: .046em; height: .125em; margin: -.125em 0 0 -.023em; border-radius: .03em; background: var(--pink); }
+.wm .clk::after { content: ""; position: absolute; left: .32em; top: .586em; width: .075em; height: .075em; margin: -.0375em 0 0 -.0375em; border-radius: 50%; background: var(--pink); }
+.brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-size: 30px; }
+.brand .tile { width: 40px; height: 40px; }
+
+/* cards */
+.card { background: var(--ink); color: var(--cream); padding: clamp(22px, 3vw, 34px); border-radius: var(--r); position: relative; }
+.card.cream { background: var(--cream); color: var(--ink); }
+.card.paper { background: var(--paper); color: var(--ink); }
+.card-hd { display: flex; align-items: center; gap: 14px; }
+.card-hd .name { font-size: 24px; font-weight: 700; letter-spacing: -.03em; }
+.card-hd .status { margin-left: auto; }
+.label { font-size: 15px; color: var(--mute-d); letter-spacing: -.01em; }
+.cream .label, .paper .label { color: var(--mute-l); }
+.rule { height: 1px; background: color-mix(in srgb, currentColor 12%, transparent); margin: 18px 0; border: 0; }
+.big { font-size: clamp(76px, 9vw, 120px); font-weight: 800; letter-spacing: -.065em; line-height: .9; font-variant-numeric: tabular-nums; }
+
+/* avatar tile: square, flat colour, a character inside */
+.tile { width: 56px; height: 56px; flex: none; display: grid; place-items: center; overflow: hidden; border-radius: 2px; }
+.tile > svg { width: 92%; height: 92%; }
+/* the logo: a green square, only the corners softly rounded */
+.js-mark { border-radius: 18%; overflow: hidden; }
+.js-mark > svg { width: 86%; height: 86%; }
+/* tile colour = relation: pink friend, peach family, coral partner, sky work */
+.t-sand { background: var(--sand); } .t-pink { background: var(--pink); } .t-red { background: #FF8A8A; } .t-peach { background: #F9D9BF; } .t-mint { background: #CDEFD9; } .t-lilac { background: var(--lilac); } .t-butter { background: var(--butter); } .t-sky { background: #BFD6FF; }
+
+/* status dot + chips */
+.status { display: inline-flex; align-items: center; gap: 8px; font-size: 16px; color: var(--mute-d); white-space: nowrap; }
+.cream .status, .paper .status { color: var(--mute-l); }
+.status::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--go); animation: pulse 1.2s ease-in-out infinite; }
+.status.red::before, .status.amber::before { animation: pulse 1.6s ease-in-out infinite; }
+.status.red::before { background: var(--alarm); }
+.status.amber::before { background: var(--butter); }
+.chip { display: inline-flex; align-items: center; justify-content: center; min-width: 96px; height: 44px; padding: 0 16px; font-weight: 700; font-size: 19px; letter-spacing: -.02em; background: var(--go); color: var(--ink); border-radius: 2px; white-space: nowrap; }
+.chip.red { background: var(--alarm); color: var(--paper); }
+.chip.pink { background: var(--pink); color: var(--paper); }
+.chip.butter { background: var(--butter); }
+
+/* stats row */
+.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.stat .label { font-size: 14px; }
+.stat b { display: block; font-size: clamp(22px, 2.3vw, 30px); font-weight: 700; letter-spacing: -.04em; white-space: nowrap; }
+.stat b.red { color: var(--alarm); }
+
+/* dot matrix: built by script into .matrix with columns of spans */
+.matrix { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); grid-template-rows: repeat(var(--rows, 6), auto); gap: 5px; }
+.matrix i { display: block; aspect-ratio: 1; border-radius: 50%; background: color-mix(in srgb, currentColor 11%, transparent); scale: .64; }
+.matrix i.on { background: var(--cream); }
+.matrix i.go { background: var(--go); }
+/* some lit dots twinkle on their own, like the reference */
+@keyframes twinkle { 0%, 100% { opacity: 1; } 40% { opacity: 1; } 48% { opacity: .25; } 56% { opacity: 1; } }
+.matrix i.on.tw { animation: twinkle var(--tw, 2s) linear infinite var(--td, 0s); }
+.matrix i.go.tw { animation: twinkle var(--tw, 1s) linear infinite var(--td, 0s); }
+.matrix i.red { background: var(--alarm); }
+.cream .matrix i.on, .paper .matrix i.on { background: var(--ink); }
+
+/* buttons */
+.btn { --bg: var(--pink); --fg: var(--paper); display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 56px; padding: 0 26px; border: 0; border-radius: var(--r); background: var(--bg); color: var(--fg); font-weight: 700; font-size: 19px; letter-spacing: -.02em; text-decoration: none; cursor: pointer; position: relative; overflow: hidden; white-space: nowrap; transition: transform .12s, filter .12s; }
+.btn:hover { filter: brightness(1.06); }
+.btn:active { transform: translateY(1px); }
+.btn.ink { --bg: var(--ink); --fg: var(--cream); }
+.btn.cream { --bg: var(--paper); --fg: var(--ink); }
+.btn.line { --bg: transparent; --fg: currentColor; box-shadow: inset 0 0 0 2px currentColor; }
+.btn.small { min-height: 44px; padding: 0 18px; font-size: 16px; }
+.btn.wide { width: 100%; }
+.btn[disabled], .btn.off { --bg: #3D3331; --fg: #6E625D; cursor: not-allowed; filter: none; }
+/* hold to send: a fill that grows while pressed */
+.hold::before { content: ""; position: absolute; inset: 0; background: var(--pink-deep); transform: scaleX(0); transform-origin: left; transition: transform .25s ease-out; }
+.hold.pressing::before { transform: scaleX(1); transition: transform .9s linear; }
+.hold > span { position: relative; }
+.hold.done { --bg: var(--go); --fg: var(--ink); }
+.hold.done::before { transform: scaleX(0); transition: none; }
+
+/* tabs (segmented) */
+.tabs { display: inline-flex; gap: 4px; padding: 4px; background: var(--sand); border-radius: var(--r); }
+.tabs button { min-height: 40px; padding: 0 14px; border: 0; border-radius: 2px; background: transparent; font-weight: 700; font-size: 15px; cursor: pointer; color: var(--ink); }
+.tabs button[aria-pressed="true"] { background: var(--ink); color: var(--cream); }
+
+/* toggle chips (tones, relations) */
+.pills { display: flex; flex-wrap: wrap; gap: 8px; }
+.pill { min-height: 44px; padding: 0 16px; border: 2px solid var(--ink); border-radius: 999px; background: transparent; font-weight: 600; font-size: 16px; cursor: pointer; color: var(--ink); }
+.pill[aria-pressed="true"] { background: var(--ink); color: var(--cream); }
+
+/* inputs */
+.field { display: grid; gap: 6px; }
+.field label { font-size: 15px; font-weight: 600; }
+.input, .area { width: 100%; min-height: 52px; padding: 12px 14px; border: 2px solid var(--ink); border-radius: var(--r); background: var(--paper); font-size: 17px; }
+.area { min-height: 180px; resize: vertical; line-height: 1.5; font-variant-numeric: tabular-nums; }
+
+/* list row (coming up) */
+.row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 16px; padding: 16px 0; border-top: 1px solid color-mix(in srgb, var(--alarm) 22%, transparent); }
+.row:first-child { border-top: 0; }
+.row .who b { display: block; font-size: 22px; font-weight: 750; letter-spacing: -.035em; line-height: 1.15; }
+.row .who span { color: var(--mute-l); font-size: 15px; }
+.row .when { text-align: right; white-space: nowrap; }
+.row .when b { display: block; font-size: 20px; font-weight: 750; letter-spacing: -.03em; }
+.row .when span { font-size: 15px; font-weight: 700; color: #11823F; }
+.row .when span.soon { color: var(--pink-deep); }
+
+/* peeking characters sit behind a card's top edge */
+.peek { position: absolute; z-index: 0; pointer-events: none; }
+.peek + .card, .card.lift { z-index: 1; }
+
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation: none !important; } .hold.pressing::before { transition: transform .9s steps(1, end); } }
+
+/* LED board: big dot display, lit dots in moving greens */
+.led { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: clamp(2px, .5vw, 6px); }
+.led i { aspect-ratio: 1; border-radius: 50%; background: #3A302E; scale: .7; transition: background-color .2s; transition-delay: calc(var(--c, 0) * 10ms); }
+.led i.on { background: var(--go); }
+.led i.on.tw { animation: twinkle var(--tw, 1s) linear infinite var(--td, 0s); }

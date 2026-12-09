@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState, StyleSheet, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { Grain } from './src/components/Grain';
 import { ToastHost } from './src/components/Toast';
 import { navigationRef, RootNavigator } from './src/navigation';
 import { SplashScreen } from './src/screens/SplashScreen';
@@ -79,11 +80,12 @@ function App() {
         {hydrated ? <RootNavigator onReady={() => setNavReady(true)} /> : null}
         <ToastHost />
         {!splashDone ? <SplashScreen onDone={onDone} /> : null}
+        <Grain />
       </View>
     </SafeAreaProvider>
   );
 }
 
-const styles = StyleSheet.create({ root: { flex: 1, backgroundColor: colors.forest } });
+const styles = StyleSheet.create({ root: { flex: 1, backgroundColor: colors.cream } });
 
 export default App;

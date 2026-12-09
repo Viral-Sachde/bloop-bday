@@ -10,11 +10,11 @@ import { Wheel } from './Wheel';
 const HOURS = Array.from({ length: 12 }, (_, i) => ({ value: i + 1, label: String(i + 1) }));
 const MINUTES = Array.from({ length: 60 }, (_, i) => ({ value: i, label: String(i).padStart(2, '0') }));
 const MERIDIEM = [
-  { value: 'AM', label: 'AM' },
-  { value: 'PM', label: 'PM' },
+  { value: 'AM', label: 'am' },
+  { value: 'PM', label: 'pm' },
 ];
 const DAYS_BEFORE = [
-  { v: 0, label: 'On the day' },
+  { v: 0, label: 'on the day' },
   { v: 1, label: '1 day before' },
   { v: 2, label: '2 days' },
   { v: 3, label: '3 days' },
@@ -50,17 +50,17 @@ export function TimePickerSheet({ visible, initial, onClose, onSave }: Props) {
     <BottomSheet
       visible={visible}
       onClose={onClose}
-      title="REMIND ME"
+      title="remind me"
       tone="paper"
       testID="time-sheet"
       footer={
         <Button
-          label="Save reminder"
+          label="save reminder"
           testID="time-save"
           onPress={() => onSave(makeRule(daysBefore, hour24, minute))}
         />
       }>
-      <SectionLabel>When</SectionLabel>
+      <SectionLabel>when</SectionLabel>
       <View style={styles.chips}>
         {DAYS_BEFORE.map(d => (
           <Chip
@@ -72,7 +72,7 @@ export function TimePickerSheet({ visible, initial, onClose, onSave }: Props) {
           />
         ))}
       </View>
-      <SectionLabel style={{ marginTop: spacing.md }}>At</SectionLabel>
+      <SectionLabel style={{ marginTop: spacing.md }}>at</SectionLabel>
       <View style={styles.wheels}>
         <Wheel items={HOURS} value={hour12} onChange={setHour12} width={72} testID="wheel-hour" />
         <Text style={styles.colon}>:</Text>
@@ -80,7 +80,7 @@ export function TimePickerSheet({ visible, initial, onClose, onSave }: Props) {
         <Wheel items={MERIDIEM} value={meridiem} onChange={v => setMeridiem(v as 'AM' | 'PM')} width={72} testID="wheel-meridiem" />
       </View>
       <Text style={[type.small, { textAlign: 'center', marginTop: spacing.sm }]}>
-        Tip: 12:00 AM on the day is the stroke of midnight.
+        tip: 12:00 am on the day is the stroke of midnight.
       </Text>
     </BottomSheet>
   );
@@ -89,5 +89,5 @@ export function TimePickerSheet({ visible, initial, onClose, onSave }: Props) {
 const styles = StyleSheet.create({
   chips: { flexDirection: 'row', flexWrap: 'wrap' },
   wheels: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
-  colon: { ...type.h1, color: colors.forest, marginHorizontal: 2 },
+  colon: { ...type.h1, color: colors.ink, marginHorizontal: 2 },
 });

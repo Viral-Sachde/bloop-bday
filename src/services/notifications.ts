@@ -23,7 +23,7 @@ export async function ensureChannel(): Promise<void> {
     visibility: AndroidVisibility.PUBLIC,
     vibration: true,
     lights: true,
-    lightColor: '#E3F988',
+    lightColor: '#EE4FA8',
   });
 }
 
@@ -83,7 +83,7 @@ export async function rescheduleAll(
         android: {
           channelId: CHANNEL_ID,
           smallIcon: 'ic_stat_bloop',
-          color: '#1E4D2B',
+          color: '#EE4FA8',
           importance: AndroidImportance.HIGH,
           pressAction: { id: 'default', launchActivity: 'default' },
           actions: [{ title: 'Send wish', pressAction: { id: 'wish', launchActivity: 'default' } }],
@@ -115,7 +115,7 @@ export async function sendTestBloop(event: BloopEvent | undefined, inSeconds = 5
       android: {
         channelId: CHANNEL_ID,
         smallIcon: 'ic_stat_bloop',
-        color: '#1E4D2B',
+        color: '#EE4FA8',
         pressAction: { id: 'default', launchActivity: 'default' },
         actions: [{ title: 'Send wish', pressAction: { id: 'wish', launchActivity: 'default' } }],
       },

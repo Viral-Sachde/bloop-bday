@@ -11,11 +11,11 @@
 		13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB51A68108700A75B9A /* Images.xcassets */; };
 		761780ED2CA45674006654EE /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 761780EC2CA45674006654EE /* AppDelegate.swift */; };
 		81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */; };
-		75222079CD05476E80606446 /* Fraunces-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = C7D0818E15BB4D419A6574CA /* Fraunces-Medium.ttf */; };
-		A30BC88302354B5D86B90D04 /* Manrope-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 7B03DF540705462CB7542F04 /* Manrope-Bold.ttf */; };
-		C702917EDC5D4FFAB4E965A0 /* Manrope-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 36D48E7DBF1143B3ADE6A427 /* Manrope-Medium.ttf */; };
-		495A7C1A88B04F06B8906EA1 /* Manrope-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = D3C4F650770F4EDA8CF3C9AE /* Manrope-Regular.ttf */; };
-		0EE562576A874F3780C82546 /* Manrope-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = D0F74F048F954146BEF7FBCB /* Manrope-SemiBold.ttf */; };
+		5385D537E79346C4AA803AA4 /* Geist-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 9130FEB1A0EC4409B6F6BA88 /* Geist-Regular.ttf */; };
+		C95FB01916624AE9A856FC59 /* Geist-Black.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 4114026AAE004FABBADC4161 /* Geist-Black.ttf */; };
+		9834A416CE624C75AAE28F67 /* Geist-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = B321AEF38BA743AEAFC0A7F7 /* Geist-Bold.ttf */; };
+		814D66156A5447ABBD785938 /* Geist-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = C9CC9BEEF74B4DED96C1F445 /* Geist-Medium.ttf */; };
+		3142D71767FF4B1D9734D58E /* Geist-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 1E13B67D6F844A24BA1DE628 /* Geist-SemiBold.ttf */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -29,11 +29,11 @@
 		761780EC2CA45674006654EE /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AppDelegate.swift; path = Bloop/AppDelegate.swift; sourceTree = "<group>"; };
 		81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; name = LaunchScreen.storyboard; path = Bloop/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		ED297162215061F000B7C4FE /* JavaScriptCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = JavaScriptCore.framework; path = System/Library/Frameworks/JavaScriptCore.framework; sourceTree = SDKROOT; };
-		C7D0818E15BB4D419A6574CA /* Fraunces-Medium.ttf */ = {isa = PBXFileReference; name = "Fraunces-Medium.ttf"; path = "../assets/fonts/Fraunces-Medium.ttf"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
-		7B03DF540705462CB7542F04 /* Manrope-Bold.ttf */ = {isa = PBXFileReference; name = "Manrope-Bold.ttf"; path = "../assets/fonts/Manrope-Bold.ttf"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
-		36D48E7DBF1143B3ADE6A427 /* Manrope-Medium.ttf */ = {isa = PBXFileReference; name = "Manrope-Medium.ttf"; path = "../assets/fonts/Manrope-Medium.ttf"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
-		D3C4F650770F4EDA8CF3C9AE /* Manrope-Regular.ttf */ = {isa = PBXFileReference; name = "Manrope-Regular.ttf"; path = "../assets/fonts/Manrope-Regular.ttf"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
-		D0F74F048F954146BEF7FBCB /* Manrope-SemiBold.ttf */ = {isa = PBXFileReference; name = "Manrope-SemiBold.ttf"; path = "../assets/fonts/Manrope-SemiBold.ttf"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
+		9130FEB1A0EC4409B6F6BA88 /* Geist-Regular.ttf */ = {isa = PBXFileReference; name = "Geist-Regular.ttf"; path = "../assets/fonts/Geist-Regular.ttf"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
+		4114026AAE004FABBADC4161 /* Geist-Black.ttf */ = {isa = PBXFileReference; name = "Geist-Black.ttf"; path = "../assets/fonts/Geist-Black.ttf"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
+		B321AEF38BA743AEAFC0A7F7 /* Geist-Bold.ttf */ = {isa = PBXFileReference; name = "Geist-Bold.ttf"; path = "../assets/fonts/Geist-Bold.ttf"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
+		C9CC9BEEF74B4DED96C1F445 /* Geist-Medium.ttf */ = {isa = PBXFileReference; name = "Geist-Medium.ttf"; path = "../assets/fonts/Geist-Medium.ttf"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
+		1E13B67D6F844A24BA1DE628 /* Geist-SemiBold.ttf */ = {isa = PBXFileReference; name = "Geist-SemiBold.ttf"; path = "../assets/fonts/Geist-SemiBold.ttf"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -111,11 +111,11 @@
 		EA5E320D4FAB4771A20995AE /* Resources */ = {
 			isa = "PBXGroup";
 			children = (
-				C7D0818E15BB4D419A6574CA /* Fraunces-Medium.ttf */,
-				7B03DF540705462CB7542F04 /* Manrope-Bold.ttf */,
-				36D48E7DBF1143B3ADE6A427 /* Manrope-Medium.ttf */,
-				D3C4F650770F4EDA8CF3C9AE /* Manrope-Regular.ttf */,
-				D0F74F048F954146BEF7FBCB /* Manrope-SemiBold.ttf */,
+				9130FEB1A0EC4409B6F6BA88 /* Geist-Regular.ttf */,
+				4114026AAE004FABBADC4161 /* Geist-Black.ttf */,
+				B321AEF38BA743AEAFC0A7F7 /* Geist-Bold.ttf */,
+				C9CC9BEEF74B4DED96C1F445 /* Geist-Medium.ttf */,
+				1E13B67D6F844A24BA1DE628 /* Geist-SemiBold.ttf */,
 			);
 			name = Resources;
 			sourceTree = "<group>";
@@ -183,11 +183,11 @@
 			files = (
 				81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */,
 				13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */,
-				75222079CD05476E80606446 /* Fraunces-Medium.ttf in Resources */,
-				A30BC88302354B5D86B90D04 /* Manrope-Bold.ttf in Resources */,
-				C702917EDC5D4FFAB4E965A0 /* Manrope-Medium.ttf in Resources */,
-				495A7C1A88B04F06B8906EA1 /* Manrope-Regular.ttf in Resources */,
-				0EE562576A874F3780C82546 /* Manrope-SemiBold.ttf in Resources */,
+				5385D537E79346C4AA803AA4 /* Geist-Regular.ttf in Resources */,
+				C95FB01916624AE9A856FC59 /* Geist-Black.ttf in Resources */,
+				9834A416CE624C75AAE28F67 /* Geist-Bold.ttf in Resources */,
+				814D66156A5447ABBD785938 /* Geist-Medium.ttf in Resources */,
+				3142D71767FF4B1D9734D58E /* Geist-SemiBold.ttf in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

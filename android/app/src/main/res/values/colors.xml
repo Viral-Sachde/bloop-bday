@@ -1,3 +1,6 @@
 <resources>
-    <color name="bloop_forest">#1E4D2B</color>
+    <color name="bloop_green">#22D36B</color>
+    <color name="bloop_sky">#2F43D6</color>
+    <color name="bloop_cream">#F4EEE3</color>
+    <color name="bloop_ink">#231B1B</color>
 </resources>

@@ -19,7 +19,7 @@ Calendar reminders go off in the morning, and by then the group chat has already
 
 ## What it does
 
-- **Midnight pings:** a heads-up at 11:55 PM and a ping at 12:00 AM. Change the times for everyone, or per person.
+- **Midnight pings:** a heads-up at 11:55 pm and a ping at 12:00 am. Change the times for everyone, or per person.
 - **Any occasion:** birthdays, anniversaries, or a date you name yourself.
 - **Bring your circle in:** import from phone contacts, `.vcf` / `.ics` files, or paste a list like `Aman 12 Oct`.
 - **Wishes in your voice:** five tones (sweet, funny, short, hype, formal), tuned to whether they're your partner, family, a friend or a colleague. Send by WhatsApp, SMS, or copy and share.
@@ -44,7 +44,7 @@ No. Facebook removed friends' birthdays from its API in 2018, and Instagram and 
 On Android 12 and later, exact times need the "Alarms & reminders" permission. Bloop's Settings shows whether it's on and links straight to the toggle.
 
 **Is it free?**
-Yes, and there are no ads. Every wish, including the premium pack, is open to everyone.
+Yes. A small banner and the odd short video keep it free. The premium wish pack unlocks for 24 hours after one short video, and ads never touch your reminders.
 
 ---
 
@@ -84,11 +84,11 @@ scripts        icon generator
 qa             emulator end-to-end suite
 ```
 
-Brand: forest `#1E4D2B`, lime `#E3F988`, butter `#E4D96F`, on warm cream. Headings in Fraunces, UI in Manrope. Logo lives in `src/components/Logo.tsx`; regenerate app icons with `node scripts/make-icons.js`.
+Brand: painted skies (blue to violet to peach), ink `#231B1B` cards on cream `#F4EEE3`, pink `#EE4FA8` for the one action, small crisp green `#22D36B` dots, light moving grain over everything. Type is Geist, lowercase. The mark is a pink balloon whose face is a clock stuck at 12:00, on a green tile. Characters carry meaning: the candle is a birthday, the pair an anniversary, the star a day you name; the tile colour is who they are to you. Full kit: `site/design-system.html`. Art PNGs live in `src/assets/art`, rendered from `site/art.js`.
 
 ### Ads
 
-The app ships ad-free: `ADS_ENABLED` in `src/config.ts` is `false`, which turns off every ad slot and opens the premium wish pack. To bring ads back, set it to `true` and swap in real AdMob ids (below).
+Ads are on (`ADS_ENABLED = true` in `src/config.ts`): an adaptive banner above the tab bar, one inline card in the coming-up list, a capped interstitial after sending a wish, and a rewarded video that opens the premium wish pack for 24 hours. Set it to `false` for an ad-free build with the premium pack open to everyone.
 
 ### Release signing
 
@@ -100,6 +100,6 @@ cd android && ./gradlew assembleRelease -PreactNativeArchitectures=armeabi-v7a,a
 
 ### Before publishing to the Play Store
 
-1. **Ads (only if you turn them on):** every id in `src/services/ads.ts`, `AndroidManifest.xml`, `app.json` and `Info.plist` is a Google **test** id. Replace them with your AdMob ids and set up a UMP consent message for EU/UK users.
+1. **Ads:** every id in `src/services/ads.ts`, `AndroidManifest.xml`, `app.json` and `Info.plist` is a Google **test** id. Replace them with your AdMob ids and set up a UMP consent message for EU/UK users.
 2. **Exact alarms:** declare the `SCHEDULE_EXACT_ALARM` use in the Play Console.
 3. **iOS:** add `NSContactsUsageDescription` and `NSPhotoLibraryUsageDescription` to `Info.plist`.

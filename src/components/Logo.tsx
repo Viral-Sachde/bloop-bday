@@ -1,67 +1,42 @@
-import React from 'react';
-import { View } from 'react-native';
-import Svg, { Circle, Ellipse, G, Path } from 'react-native-svg';
+import React, { useEffect, useRef } from 'react';
+import { Animated, Easing, Image, View } from 'react-native';
 import { colors } from '../theme';
-
-interface Props {
-  size?: number;
-  /** The cone outline and the sparkle. */
-  color?: string;
-  /** The burst: streamer, dashes and dots. */
-  accent?: string;
-  /**
-   * Background colour behind the mark. The streamer gets a halo in this colour where it
-   * crosses the rim. Leave it out on busy or gradient backgrounds.
-   */
-  halo?: string;
-}
-
-const STROKE = 6;
-const STREAMER = 'M5 1C15 -4 18 -12 28 -8C37 -4.5 38 5 47 3.5C52 2.6 55 -1.5 57 -6';
-const SPARK = 'M0 -7C.9 -1.4 1.4 -.9 7 0C1.4 .9 .9 1.4 0 7C-.9 1.4 -1.4 .9 -7 0C-1.4 -.9 -.9 -1.4 0 -7Z';
+import { Art } from './Art';
 
 /**
- * The Bloop mark ("Line, duo"): a monoline party popper, lime cone and butter burst.
- * Drawn around the cone's mouth at (0, 0): the cone is tilted 45° to the lower left and
- * the burst fans out to the upper right. The viewBox is centred on the mark's visual bounds.
- * Defaults suit the forest background; on light screens pass forest tones.
+ * The Bloop logo: a pink birthday balloon whose face is a clock stuck at 12:00, on a
+ * green square tile with softly rounded corners (18% of the side). The wordmark's last "o" carries a small pink hand at 12.
  */
-export function Logo({ size = 96, color = colors.lime, accent = colors.butter, halo = colors.forest }: Props) {
-  const line = { fill: 'none', strokeWidth: STROKE, strokeLinecap: 'round', strokeLinejoin: 'round' } as const;
+export function LogoTile({ size = 56, still }: { size?: number; still?: boolean }) {
+  const t = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    if (still) return;
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(t, { toValue: 1, duration: 1200, easing: Easing.inOut(Easing.quad), useNativeDriver: false }),
+        Animated.timing(t, { toValue: 0, duration: 1200, easing: Easing.inOut(Easing.quad), useNativeDriver: false }),
+      ]),
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [t, still]);
+  const bg = t.interpolate({ inputRange: [0, 1], outputRange: [colors.go, colors.goHi] });
   return (
-    <Svg width={size} height={size} viewBox="-71.7 -69.25 136 136">
-      <G rotation={45}>
-        <Path d="M-23 0L0 60L23 0" stroke={color} {...line} />
-        <Ellipse rx={23} ry={7.5} stroke={color} {...line} />
-        <Path d="M-14.57 22A14.57 4.75 0 0 0 14.57 22" stroke={color} {...line} />
-        <Path d="M-7.67 40A7.67 2.5 0 0 0 7.67 40" stroke={color} {...line} />
-      </G>
-      <G rotation={-45}>
-        {halo ? <Path d={STREAMER} stroke={halo} {...line} strokeWidth={STROKE + 3.5} /> : null}
-        <Path d={STREAMER} stroke={accent} {...line} />
-      </G>
-      <Path d="M2.61 -29.89L3.49 -39.85" stroke={accent} {...line} />
-      <Path d="M29.89 -2.61L39.85 -3.49" stroke={accent} {...line} />
-      <Circle cx={22.37} cy={-50.25} r={4} fill={accent} />
-      <Circle cx={47.29} cy={-19.1} r={4} fill={accent} />
-      <Path d={SPARK} fill={color} transform="translate(-6.82 -55.58) scale(0.8)" />
-    </Svg>
+    <Animated.View
+      style={{ width: size, height: size, borderRadius: size * 0.18, overflow: 'hidden', backgroundColor: bg, alignItems: 'center', justifyContent: 'center' }}
+      accessibilityLabel="Bloop">
+      <Art name="mark" width={size * 0.86} />
+    </Animated.View>
   );
 }
 
-/** The mark on its forest tile, exactly like the app icon. Use this on light backgrounds. */
-export function LogoTile({ size = 96 }: { size?: number }) {
+const WORD = { ink: require('../assets/art/wordmark-ink.png'), cream: require('../assets/art/wordmark-cream.png') };
+const WORD_RATIO = 390 / 130;
+
+export function Wordmark({ height = 32, tone = 'ink' }: { height?: number; tone?: 'ink' | 'cream' }) {
   return (
-    <View
-      style={{
-        width: size,
-        height: size,
-        borderRadius: size * 0.24,
-        backgroundColor: colors.forest,
-        alignItems: 'center',
-        justifyContent: 'center',
-      }}>
-      <Logo size={size * 0.78} />
+    <View accessible accessibilityRole="header" accessibilityLabel="bloop">
+      <Image source={WORD[tone]} style={{ height, width: height * WORD_RATIO }} resizeMode="contain" />
     </View>
   );
 }

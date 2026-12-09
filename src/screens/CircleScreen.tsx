@@ -6,7 +6,7 @@ import { BottomSheet } from '../components/BottomSheet';
 import { EventRow } from '../components/EventRow';
 import { Icon } from '../components/Icon';
 import { StepSlider } from '../components/StepSlider';
-import { Button, Chip, IconButton, SectionLabel } from '../components/ui';
+import { Button, Chip, IconButton, Pill, SectionLabel } from '../components/ui';
 import {
   applyFilters,
   EMPTY_FILTERS,
@@ -18,14 +18,16 @@ import {
   toggle,
 } from '../lib/filters';
 import { useStore } from '../store';
-import { colors, radius, spacing, type } from '../theme';
+import { Art } from '../components/Art';
+import { ADS_ENABLED } from '../config';
+import { colors, radius, relationTile, spacing, type } from '../theme';
 
 const STEPS = [
   { value: 7, label: '7d' },
   { value: 30, label: '30d' },
   { value: 90, label: '90d' },
   { value: 180, label: '6mo' },
-  { value: NO_LIMIT, label: 'All' },
+  { value: NO_LIMIT, label: 'all' },
 ];
 
 export function CircleScreen() {
@@ -39,10 +41,10 @@ export function CircleScreen() {
 
   const list = useMemo(() => applyFilters(events, filters, query, new Date()), [events, filters, query]);
   const draftChips = [
-    ...draft.relations.map(r => ({ key: `r-${r}`, label: RELATIONS.find(x => x.id === r)!.label, clear: () => setDraft(d => ({ ...d, relations: d.relations.filter(x => x !== r) })) })),
-    ...draft.kinds.map(k => ({ key: `k-${k}`, label: KINDS.find(x => x.id === k)!.label, clear: () => setDraft(d => ({ ...d, kinds: d.kinds.filter(x => x !== k) })) })),
+    ...draft.relations.map(r => ({ key: `r-${r}`, label: RELATIONS.find(x => x.id === r)!.label.toLowerCase(), clear: () => setDraft(d => ({ ...d, relations: d.relations.filter(x => x !== r) })) })),
+    ...draft.kinds.map(k => ({ key: `k-${k}`, label: KINDS.find(x => x.id === k)!.label.toLowerCase(), clear: () => setDraft(d => ({ ...d, kinds: d.kinds.filter(x => x !== k) })) })),
     ...(draft.withinDays !== NO_LIMIT
-      ? [{ key: 'w', label: `Within ${STEPS.find(s => s.value === draft.withinDays)?.label}`, clear: () => setDraft(d => ({ ...d, withinDays: NO_LIMIT })) }]
+      ? [{ key: 'w', label: `within ${STEPS.find(s => s.value === draft.withinDays)?.label}`, clear: () => setDraft(d => ({ ...d, withinDays: NO_LIMIT })) }]
       : []),
   ];
 
@@ -55,17 +57,17 @@ export function CircleScreen() {
     <View style={[styles.root, { paddingTop: insets.top + spacing.md }]} testID="circle">
       <StatusBar barStyle="dark-content" />
       <View style={styles.header}>
-        <Text style={[type.h1, { color: colors.forest }]}>Circle</Text>
-        <Text style={type.small}>{events.length} {events.length === 1 ? 'person' : 'people'}</Text>
+        <Text style={type.h1}>circle</Text>
+        <Pill label={`${events.length} ${events.length === 1 ? 'person' : 'people'}`} tone="plain" />
       </View>
       <View style={styles.searchRow}>
         <View style={styles.search}>
-          <Icon name="search" size={18} color={colors.muted} />
+          <Icon name="search" size={18} color={colors.ink} strokeWidth={2.4} />
           <TextInput
             value={query}
             onChangeText={setQuery}
-            placeholder="Search your circle"
-            placeholderTextColor={colors.muted}
+            placeholder="search your circle"
+            placeholderTextColor={colors.muteL}
             style={styles.input}
             testID="circle-search"
             autoCorrect={false}
@@ -75,8 +77,8 @@ export function CircleScreen() {
           name="filter"
           label="Filters"
           onPress={openFilters}
-          bg={isFiltered(filters) ? colors.forest : colors.paper}
-          color={isFiltered(filters) ? colors.lime : colors.forest}
+          bg={isFiltered(filters) ? colors.ink : colors.paper}
+          color={isFiltered(filters) ? colors.cream : colors.ink}
           testID="circle-filter"
         />
       </View>
@@ -84,14 +86,16 @@ export function CircleScreen() {
       <FlatList
         data={list}
         keyExtractor={e => e.id}
-        contentContainerStyle={{ paddingHorizontal: spacing.xl, paddingBottom: 140, paddingTop: spacing.sm }}
+        contentContainerStyle={{ paddingHorizontal: spacing.xl, paddingBottom: ADS_ENABLED ? 220 : 140, paddingTop: spacing.sm }}
         renderItem={({ item }) => <EventRow event={item} onPress={() => nav.navigate('Person', { id: item.id })} />}
         ListEmptyComponent={
           <View style={styles.empty} testID="circle-empty">
-            <Text style={type.h2}>{events.length ? 'No one matches' : 'Nobody here yet'}</Text>
+            <Art name="mumble" width={120} />
+            <Text style={[type.h2, { marginTop: spacing.md }]}>{events.length ? 'no one matches' : 'nobody here yet'}</Text>
             <Text style={[type.small, { textAlign: 'center', marginTop: 6 }]}>
-              {events.length ? 'Try clearing a filter.' : 'Add someone to start your circle.'}
+              {events.length ? 'try clearing a filter.' : 'add someone to start your circle.'}
             </Text>
+            {events.length ? null : <Button label="add someone" icon="plus" onPress={() => nav.navigate('Editor')} style={{ marginTop: spacing.lg }} />}
           </View>
         }
         showsVerticalScrollIndicator={false}
@@ -100,15 +104,15 @@ export function CircleScreen() {
       <BottomSheet
         visible={open}
         onClose={() => setOpen(false)}
-        title="FILTERS"
+        title="filters"
         tone="paper"
         testID="filter-sheet"
         footer={
           <View style={styles.footerRow}>
-            <Button label="Clear all" kind="ghost" onPress={() => setDraft(EMPTY_FILTERS)} testID="filter-clear" />
+            <Button label="clear all" kind="ghost" onPress={() => setDraft(EMPTY_FILTERS)} testID="filter-clear" />
             <View style={{ flex: 1 }}>
               <Button
-                label="Apply"
+                label="apply"
                 testID="filter-apply"
                 onPress={() => {
                   setFilters(draft);
@@ -120,7 +124,7 @@ export function CircleScreen() {
         }>
         {draftChips.length > 0 ? (
           <View testID="filter-selected">
-            <SectionLabel>Selected</SectionLabel>
+            <SectionLabel>selected</SectionLabel>
             <View style={styles.wrap}>
               {draftChips.map(c => (
                 <Chip key={c.key} label={c.label} onRemove={c.clear} selected style={styles.gap} />
@@ -130,13 +134,13 @@ export function CircleScreen() {
           </View>
         ) : null}
 
-        <SectionLabel>Relationship</SectionLabel>
+        <SectionLabel>who they are to you</SectionLabel>
         <View style={styles.wrap}>
           {RELATIONS.map(r => (
             <Chip
               key={r.id}
-              label={r.label}
-              emoji={r.emoji}
+              label={r.label.toLowerCase()}
+              swatch={relationTile[r.id]}
               selected={draft.relations.includes(r.id)}
               onPress={() => setDraft(d => ({ ...d, relations: toggle(d.relations, r.id) }))}
               style={styles.gap}
@@ -146,13 +150,13 @@ export function CircleScreen() {
         </View>
         <View style={styles.rule} />
 
-        <SectionLabel>Occasion</SectionLabel>
+        <SectionLabel>occasion</SectionLabel>
         <View style={styles.wrap}>
           {KINDS.map(k => (
             <Chip
               key={k.id}
-              label={k.label}
-              emoji={k.emoji}
+              label={k.label.toLowerCase()}
+              art={k.id === 'birthday' ? 'wick-calm' : k.id === 'anniversary' ? 'pair' : 'star'}
               selected={draft.kinds.includes(k.id)}
               onPress={() => setDraft(d => ({ ...d, kinds: toggle(d.kinds, k.id) }))}
               style={styles.gap}
@@ -162,8 +166,8 @@ export function CircleScreen() {
         </View>
         <View style={styles.rule} />
 
-        <SectionLabel>Coming up within</SectionLabel>
-        <Text style={[type.small, { marginBottom: spacing.sm }]}>Only show people with a bloop in this window.</Text>
+        <SectionLabel>coming up within</SectionLabel>
+        <Text style={[type.small, { marginBottom: spacing.sm }]}>only show people with a bloop in this window.</Text>
         <StepSlider steps={STEPS} value={draft.withinDays} onChange={v => setDraft(d => ({ ...d, withinDays: v }))} testID="filter-within" />
       </BottomSheet>
     </View>
@@ -172,20 +176,22 @@ export function CircleScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.cream },
-  header: { paddingHorizontal: spacing.xl, flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' },
+  header: { paddingHorizontal: spacing.xl, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   searchRow: { flexDirection: 'row', gap: spacing.sm, paddingHorizontal: spacing.xl, marginTop: spacing.md, alignItems: 'center' },
   search: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: colors.paper,
-    borderRadius: radius.pill,
-    paddingHorizontal: spacing.lg,
-    height: 44,
+    borderRadius: radius.sm,
+    borderWidth: 2,
+    borderColor: colors.ink,
+    paddingHorizontal: spacing.md,
+    height: 48,
     gap: 8,
   },
   input: { flex: 1, ...type.body, paddingVertical: 0 },
-  empty: { alignItems: 'center', paddingTop: 80 },
+  empty: { alignItems: 'center', paddingTop: 56 },
   wrap: { flexDirection: 'row', flexWrap: 'wrap' },
   gap: { marginRight: spacing.sm, marginBottom: spacing.sm },
   rule: { height: StyleSheet.hairlineWidth, backgroundColor: colors.line, marginVertical: spacing.lg },

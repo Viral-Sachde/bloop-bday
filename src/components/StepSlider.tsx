@@ -11,7 +11,7 @@ interface Props<T extends number> {
 
 /**
  * The stepped slider from the filter sheet: a track with labelled stops and a
- * forest thumb. Tap a stop to move to it.
+ * pink thumb. Tap a stop to move to it.
  */
 export function StepSlider<T extends number>({ steps, value, onChange, testID }: Props<T>) {
   const [width, setWidth] = useState(0);
@@ -35,7 +35,7 @@ export function StepSlider<T extends number>({ steps, value, onChange, testID }:
                 style={styles.hit}
                 onPress={() => onChange(s.value)}
                 accessibilityRole="button"
-                accessibilityLabel={`Within ${s.label}`}
+                accessibilityLabel={`within ${s.label}`}
                 testID={`${testID}-step-${i}`}
               />
             ))}
@@ -44,7 +44,7 @@ export function StepSlider<T extends number>({ steps, value, onChange, testID }:
       </View>
       <View style={styles.labels}>
         {steps.map((s, i) => (
-          <Text key={s.value} style={[type.small, i === idx && { color: colors.forest, fontFamily: fonts.sansSemiBold }]}>
+          <Text key={s.value} style={[type.small, i === idx && { color: colors.ink, fontFamily: fonts.semi }]}>
             {s.label}
           </Text>
         ))}
@@ -55,9 +55,9 @@ export function StepSlider<T extends number>({ steps, value, onChange, testID }:
 
 const styles = StyleSheet.create({
   trackWrap: { height: 40, justifyContent: 'center' },
-  track: { height: 4, borderRadius: 2, backgroundColor: colors.line },
-  fill: { position: 'absolute', height: 4, borderRadius: 2, backgroundColor: colors.forest },
-  thumb: { position: 'absolute', backgroundColor: colors.forest, borderWidth: 4, borderColor: colors.lime },
+  track: { height: 4, borderRadius: 2, backgroundColor: colors.sand },
+  fill: { position: 'absolute', height: 4, borderRadius: 2, backgroundColor: colors.ink },
+  thumb: { position: 'absolute', backgroundColor: colors.pink, borderWidth: 4, borderColor: colors.paper },
   hitRow: { flex: 1, flexDirection: 'row' },
   hit: { flex: 1 },
   labels: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 2 },
