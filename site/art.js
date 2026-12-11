@@ -152,6 +152,56 @@
     ${dotEyes(52, 68, 62, 2.6)}${blush(45, 72, 5, 3)}${blush(75, 72, 5, 3)}
     <path d="M56 71 Q60 75 64 71" stroke="#2A1712" stroke-width="1.8" fill="none" stroke-linecap="round"/>`, 'Custom day star');
 
+
+  /* --- toy-box cast: each one animates through class hooks styled in site.css --- */
+  /* Snap: a phone that takes a screenshot. .a-flash pops, .a-pic slides out */
+  art.snap = () => svg('0 0 120 130', `
+    <g class="a-pic"><g filter="url(#spray)"><rect x="70" y="58" width="40" height="48" rx="3" fill="#FBF8F2"/><rect x="74" y="62" width="32" height="30" fill="#5A55DA"/><circle cx="84" cy="74" r="5" fill="#FFD23F"/><path d="M74 92 L86 80 L94 87 L100 82 L106 92Z" fill="#22D36B"/></g></g>
+    <g class="a-body"><g filter="url(#spray)"><rect x="24" y="14" width="56" height="100" rx="12" fill="#231B1B"/><rect x="30" y="24" width="44" height="80" rx="6" fill="url(#gBlue)"/></g>
+    ${dotEyes(45, 59, 56, 3)}${blush(40, 64, 5, 3)}${blush(64, 64, 5, 3)}
+    <path d="M47 66 Q52 72 57 66" stroke="#2A1712" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+    <rect x="44" y="18" width="16" height="3" rx="1.5" fill="#3A302E"/></g>
+    <g class="a-flash"><circle cx="52" cy="60" r="44" fill="#FFF8D8" opacity=".9" filter="url(#soft)"/><path d="M52 6 L56 22 L52 18 L48 22Z M96 60 L80 64 L84 60 L80 56Z M8 60 L24 56 L20 60 L24 64Z" fill="#FFD23F"/></g>`, 'Snap, a phone taking a screenshot');
+
+  /* Boomy: a speaker that throws notes. .a-cone thumps, .a-note floats */
+  art.boomy = () => svg('0 0 130 130', `
+    <g class="a-note n1"><path d="M96 40 v-22 l14 -4 v20" stroke="#231B1B" stroke-width="3" fill="none"/><ellipse cx="93" cy="41" rx="5" ry="4" fill="#EE4FA8"/><ellipse cx="107" cy="35" rx="5" ry="4" fill="#EE4FA8"/></g>
+    <g class="a-note n2"><path d="M18 34 v-18" stroke="#231B1B" stroke-width="3"/><path d="M18 16 q8 4 6 12" stroke="#231B1B" stroke-width="3" fill="none"/><ellipse cx="15" cy="35" rx="5" ry="4" fill="#22D36B"/></g>
+    <g class="a-note n3"><path d="M110 76 v-16" stroke="#231B1B" stroke-width="3"/><ellipse cx="107" cy="77" rx="5" ry="4" fill="#FFD23F"/></g>
+    <g filter="url(#spray)"><rect x="30" y="30" width="64" height="88" rx="16" fill="url(#gPink)"/></g>
+    <g class="a-cone"><g filter="url(#spray)"><circle cx="62" cy="88" r="20" fill="#231B1B"/><circle cx="62" cy="88" r="9" fill="#3A302E"/></g></g>
+    ${dotEyes(53, 71, 50, 2.8)}${blush(46, 58, 5, 3)}${blush(78, 58, 5, 3)}
+    <path d="M56 58 Q62 64 68 58" stroke="#2A1712" stroke-width="2.2" fill="none" stroke-linecap="round"/>`, 'Boomy, a speaker playing a tune');
+
+  /* Scrolly: a paper scroll that keeps unrolling. .a-paper grows, .a-lines draw */
+  art.scrolly = () => svg('0 0 120 140', `
+    <g class="a-paper"><g filter="url(#spray)"><rect x="30" y="34" width="60" height="96" fill="#FBF8F2"/></g>
+    <g class="a-lines" stroke-linecap="round" stroke-width="5"><path d="M40 92 h40" stroke="#FFD23F"/><path d="M40 104 h30" stroke="#EE4FA8"/><path d="M40 116 h36" stroke="#22D36B"/></g></g>
+    <g filter="url(#spray)"><rect x="22" y="22" width="76" height="30" rx="15" fill="#F2E6CF"/><circle cx="24" cy="37" r="9" fill="#E0C79C"/><circle cx="96" cy="37" r="9" fill="#E0C79C"/></g>
+    <g class="a-face">${dotEyes(52, 68, 64, 2.6)}${blush(46, 72, 5, 3)}${blush(74, 72, 5, 3)}<path d="M55 72 Q60 77 65 72" stroke="#2A1712" stroke-width="2" fill="none" stroke-linecap="round"/></g>`, 'Scrolly, an unrolling scroll');
+
+  /* Goldie: a goldfish in a bowl, the original forgetter. .a-fish swims, .a-bub rises, .a-q blinks */
+  art.goldie = () => svg('0 0 130 130', `
+    <g class="a-q"><g filter="url(#spray)"><circle cx="104" cy="22" r="15" fill="#FBF8F2"/><circle cx="90" cy="40" r="4" fill="#FBF8F2"/></g><text x="104" y="29" text-anchor="middle" font-family="Geist, sans-serif" font-weight="800" font-size="20" fill="#231B1B">?</text></g>
+    <g filter="url(#spray)"><path d="M22 46 Q14 70 24 94 Q40 120 64 120 Q88 120 104 94 Q114 70 106 46Z" fill="#BFD6FF" opacity=".75"/><path d="M26 66 Q64 58 102 66 Q110 80 102 96 Q88 116 64 116 Q40 116 26 96 Q18 80 26 66Z" fill="#6FA4F2" opacity=".55"/><rect x="18" y="40" width="92" height="9" rx="4.5" fill="#E8F0FF"/></g>
+    <g class="a-fish"><g filter="url(#spray)"><ellipse cx="64" cy="86" rx="17" ry="12" fill="url(#gOrange)"/><path d="M78 86 L94 76 L90 86 L94 96Z" fill="#F7821F"/><path d="M60 75 Q66 68 72 76Z" fill="#E0560F"/></g>
+    ${dotEyes(54, 54, 83, 2.4).split('</ellipse>')[0]}</g>
+    <g class="a-bub"><circle cx="50" cy="72" r="3" fill="none" stroke="#fff" stroke-width="1.6"/><circle cx="44" cy="62" r="2" fill="none" stroke="#fff" stroke-width="1.4"/></g>`, 'Goldie, a goldfish who forgot');
+
+  /* Champ: a trophy with a waving flag. .a-flag waves, .a-spark twinkles */
+  art.champ = () => svg('0 0 130 130', `
+    <g class="a-flag"><path d="M96 20 v66" stroke="#231B1B" stroke-width="3.5" stroke-linecap="round"/>
+    <g filter="url(#spray)"><path d="M98 20 Q110 16 122 22 L122 44 Q110 38 98 42Z" fill="#FBF8F2"/></g>
+    <path d="M98 20 h6 v6 h-6z M110 18 h6 v6 h-6z M104 26 h6 v6 h-6z M116 24 h6 v6 h-6z M98 32 h6 v6 h-6z M110 30 h6 v6 h-6z" fill="#231B1B"/></g>
+    <g filter="url(#spray)"><path d="M24 30 Q8 32 12 50 Q16 64 34 64" stroke="#F09A14" stroke-width="7" fill="none"/><path d="M84 30 Q100 32 96 50 Q92 64 74 64" stroke="#F09A14" stroke-width="7" fill="none"/>
+    <path d="M24 22 H84 Q86 66 54 76 Q22 66 24 22Z" fill="url(#gStar)"/><rect x="48" y="74" width="12" height="16" fill="#F09A14"/><rect x="32" y="88" width="44" height="14" rx="3" fill="#231B1B"/></g>
+    <text x="54" y="99" text-anchor="middle" font-family="Geist, sans-serif" font-weight="800" font-size="11" fill="#FFD23F">12:00</text>
+    ${dotEyes(46, 62, 42, 2.6)}${blush(40, 50, 5, 3)}${blush(68, 50, 5, 3)}
+    <path d="M47 50 Q54 58 61 50" stroke="#2A1712" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+    <path class="a-spark s1" d="M14 10 l2 6 6 2 -6 2 -2 6 -2 -6 -6 -2 6 -2z" fill="#FFD23F"/>
+    <path class="a-spark s2" d="M88 96 l1.6 5 5 1.6 -5 1.6 -1.6 5 -1.6 -5 -5 -1.6 5 -1.6z" fill="#22D36B"/>
+    <path class="a-spark s3" d="M6 78 l1.4 4 4 1.4 -4 1.4 -1.4 4 -1.4 -4 -4 -1.4 4 -1.4z" fill="#EE4FA8"/>`, 'Champ, a trophy for the first wish');
+
   function paint(root = document) {
     if (!document.getElementById('bloop-defs')) {
       const d = document.createElement('div');
