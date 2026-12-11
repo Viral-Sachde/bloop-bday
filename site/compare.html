@@ -123,8 +123,8 @@
 .steps3 .card p { margin-top: 8px; color: var(--mute-l); font-size: 16px; line-height: 1.45; }
 .steps3 .t { font: 800 15px/1 var(--sans); background: var(--ink); color: var(--paper); padding: 5px 7px; border-radius: 2px; }
 .steps3 .card a { color: var(--ink); font-weight: 700; }
-.total { margin-top: 28px; display: inline-flex; gap: 14px; align-items: center; background: var(--ink); color: var(--cream); padding: 14px 20px; border-radius: var(--r); font-weight: 700; font-size: 18px; }
-.total b { font: 800 32px/1 var(--sans); letter-spacing: -.04em; color: var(--go); }
+.total { margin-top: 28px; display: inline-flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; background: var(--ink); color: var(--cream); padding: 14px 20px; border-radius: var(--r); font-weight: 700; font-size: 18px; }
+.total b { flex: none; font: 800 32px/1 var(--sans); letter-spacing: -.04em; color: var(--go); }
 
 .vs-key { display: none; font-size: 13px; color: var(--mute-d); margin-top: 6px; }
 @media (max-width: 1000px) {
@@ -155,6 +155,7 @@
   .vs li .cell span { display: none; }
   .steps3 { grid-template-columns: 1fr; }
   .total { display: flex; }
+  .total .after { flex-basis: 100%; }
 }
 </style>
 <link rel="stylesheet" href="/mobile.css">
@@ -233,7 +234,7 @@
       <article class="card cream sticker" data-reveal style="--d:.08s"><span class="t">~20s</span><h3>set the night.</h3><p>keep 11:55 pm and midnight, or move the heads-up earlier for the early sleepers. pick a sound. <a href="/features#remember">try the sounds</a></p></article>
       <article class="card cream sticker" data-reveal style="--d:.16s"><span class="t">~10s</span><h3>go to sleep.</h3><p>seriously. bloop works offline and needs no account, so there's nothing else to set up.</p></article>
     </div>
-    <div class="total">total <b>~60s</b> then never "happy belated" again</div>
+    <div class="total"><span>total</span> <b>~60s</b> <span class="after">then never "happy belated" again</span></div>
   </div>
 </section>
 </main>
