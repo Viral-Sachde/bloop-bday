@@ -132,28 +132,39 @@ export function parseBulk(text: string): ParsedPerson[] {
 
 const NAME_JUNK = /^[\s,:\-–—|@]+|[\s,:\-–—|@]+$/g;
 
-function parseBulkLine(line: string): ParsedPerson | null {
-  const monthNames = '(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)';
+export interface FoundDate {
+  month: number;
+  day: number;
+  year?: number;
+  /** The exact text that held the date, so callers can cut it out to get the name. */
+  matched: string;
+}
+
+const MONTH_NAMES =
+  '(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)';
+
+/** First date in a line: 2001-04-30, 12 Oct [1998], Oct 12 [1998], 12/10[/1998]. */
+export function findDate(line: string): FoundDate | null {
   let m: RegExpExecArray | null;
 
   // ISO 2001-04-30
   m = /(\d{4})-(\d{1,2})-(\d{1,2})/.exec(line);
-  if (m && isValidDate(+m[2], +m[3], +m[1])) return done(line, m[0], +m[2], +m[3], +m[1]);
+  if (m && isValidDate(+m[2], +m[3], +m[1])) return { month: +m[2], day: +m[3], year: +m[1], matched: m[0] };
 
   // 12 Oct [1998]
-  m = new RegExp(`(\\d{1,2})(?:st|nd|rd|th)?\\s+${monthNames}\\b(?:[\\s,]+(\\d{4}))?`, 'i').exec(line);
+  m = new RegExp(`(\\d{1,2})(?:st|nd|rd|th)?\\s+(?:of\\s+)?${MONTH_NAMES}\\b\\.?(?:[\\s,]+(\\d{4}))?`, 'i').exec(line);
   if (m) {
     const month = MONTH_LOOKUP[m[2].toLowerCase()];
     const year = m[3] ? +m[3] : undefined;
-    if (month && isValidDate(month, +m[1], year)) return done(line, m[0], month, +m[1], year);
+    if (month && isValidDate(month, +m[1], year)) return { month, day: +m[1], year, matched: m[0] };
   }
 
   // Oct 12 [1998]
-  m = new RegExp(`\\b${monthNames}\\s+(\\d{1,2})(?:st|nd|rd|th)?\\b(?:[\\s,]+(\\d{4}))?`, 'i').exec(line);
+  m = new RegExp(`\\b${MONTH_NAMES}\\b\\.?\\s+(\\d{1,2})(?:st|nd|rd|th)?\\b(?:[\\s,]+(\\d{4}))?`, 'i').exec(line);
   if (m) {
     const month = MONTH_LOOKUP[m[1].toLowerCase()];
     const year = m[3] ? +m[3] : undefined;
-    if (month && isValidDate(month, +m[2], year)) return done(line, m[0], month, +m[2], year);
+    if (month && isValidDate(month, +m[2], year)) return { month, day: +m[2], year, matched: m[0] };
   }
 
   // 12/10, 12-10-1998, 12.10
@@ -169,9 +180,14 @@ function parseBulkLine(line: string): ParsedPerson | null {
       day = b;
       month = a;
     }
-    if (isValidDate(month, day, year)) return done(line, m[0], month, day, year);
+    if (isValidDate(month, day, year)) return { month, day, year, matched: m[0] };
   }
   return null;
+}
+
+function parseBulkLine(line: string): ParsedPerson | null {
+  const found = findDate(line);
+  return found ? done(line, found.matched, found.month, found.day, found.year) : null;
 }
 
 function done(line: string, matched: string, month: number, day: number, year?: number): ParsedPerson | null {

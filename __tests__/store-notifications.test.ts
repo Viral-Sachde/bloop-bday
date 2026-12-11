@@ -121,3 +121,16 @@ describe('helpers', () => {
     expect(new Date(to)).toEqual(new Date(2026, 9, 13));
   });
 });
+
+describe('reminder sound', () => {
+  test('a chosen sound gets its own channel, and reminders use it', async () => {
+    const d = new Date();
+    d.setDate(d.getDate() + 3);
+    const ev: any = { id: 'x', name: 'Mili', kind: 'birthday', relation: 'friend', source: 'manual', photos: [], createdAt: 0, month: d.getMonth() + 1, day: d.getDate() };
+    (notifee.createChannel as jest.Mock).mockClear();
+    (notifee.createTriggerNotification as jest.Mock).mockClear();
+    await rescheduleAll([ev], { defaultRules: [{ id: 'r', daysBefore: 1, hour: 9, minute: 0 }], notificationsEnabled: true, sound: 'bloop_chime' });
+    expect(notifee.createChannel).toHaveBeenCalledWith(expect.objectContaining({ id: 'bloop-birthdays-chime', sound: 'bloop_chime' }));
+    expect((notifee.createTriggerNotification as jest.Mock).mock.calls[0][0].android.channelId).toBe('bloop-birthdays-chime');
+  });
+});

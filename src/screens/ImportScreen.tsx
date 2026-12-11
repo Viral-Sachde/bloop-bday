@@ -1,6 +1,6 @@
-import { useNavigation } from '@react-navigation/native';
+import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
 import { errorCodes, isErrorWithCode, pick, types } from '@react-native-documents/picker';
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, ScrollView, StatusBar, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BottomSheet } from '../components/BottomSheet';
@@ -12,6 +12,8 @@ import { formatMonthDay } from '../lib/dates';
 import { dedupeKey, parseBulk, parseICS, parseVCard, ParsedPerson } from '../lib/importers';
 import { loadContactBirthdays, requestContactsPermission } from '../services/contacts';
 import { maybeShowInterstitial } from '../services/ads';
+import { clipboardScreenshot, readScreenshots } from '../services/ocr';
+import { RootStackParamList } from '../navigation/types';
 import { useStore } from '../store';
 import { colors, radius, spacing, type } from '../theme';
 import { Source } from '../types';
@@ -38,8 +40,11 @@ function Tile({ icon, tint, title, body, onPress, id, disabled }: { icon: IconNa
 
 export function ImportScreen() {
   const nav = useNavigation();
+  const route = useRoute<RouteProp<RootStackParamList, 'Import'>>();
   const insets = useSafeAreaInsets();
   const events = useStore(s => s.events);
+  const [shotsOpen, setShotsOpen] = useState(false);
+  const [reading, setReading] = useState(false);
   const [candidates, setCandidates] = useState<Candidate[] | null>(null);
   const [source, setSource] = useState<Source>('contacts');
   const [selected, setSelected] = useState<Set<string>>(new Set());
@@ -104,6 +109,58 @@ export function ImportScreen() {
     }
   };
 
+  const fromScreenshots = async (uris: string[]) => {
+    if (!uris.length) return;
+    setShotsOpen(false);
+    setBusy(true);
+    setReading(true);
+    try {
+      const list = await readScreenshots(uris);
+      if (!list.length) {
+        showToast('no birthdays found. try a sharper screenshot of the list');
+        return;
+      }
+      present(list, 'screenshot');
+    } catch {
+      showToast('could not read that screenshot');
+    } finally {
+      setReading(false);
+      setBusy(false);
+    }
+  };
+
+  const pickScreenshots = async () => {
+    try {
+      const files = await pick({ type: [types.images], allowMultiSelection: true });
+      await fromScreenshots(files.map(f => f.uri));
+    } catch (e) {
+      if (!(isErrorWithCode(e) && e.code === errorCodes.OPERATION_CANCELED)) showToast('could not open that image');
+    }
+  };
+
+  const pasteScreenshot = async () => {
+    const uri = await clipboardScreenshot();
+    if (!uri) {
+      showToast('no screenshot on the clipboard. copy one first, or pick it from your gallery');
+      return;
+    }
+    await fromScreenshots([uri]);
+  };
+
+  // Screenshots shared into bloop from another app arrive as a route param.
+  const handled = useRef<string[] | undefined>(undefined);
+  useEffect(() => {
+    const shots = route.params?.screenshots;
+    if (shots?.length && handled.current !== shots) {
+      handled.current = shots;
+      fromScreenshots(shots);
+    } else if (route.params?.mode === 'screenshot' && !handled.current) {
+      handled.current = [];
+      setShotsOpen(true);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [route.params?.screenshots, route.params?.mode]);
+
   const fromPaste = () => {
     const list = parseBulk(pasteText);
     if (!list.length) {
@@ -165,6 +222,13 @@ export function ImportScreen() {
           <Text style={[type.body, { color: colors.muteL, marginTop: spacing.sm, marginBottom: spacing.xl }]}>
             birthdays are read on your phone and stay on your phone.
           </Text>
+          {reading ? (
+            <View style={styles.reading} testID="import-reading">
+              <Icon name="image" size={18} color={colors.ink} strokeWidth={2.4} />
+              <Text style={[type.h3, { flex: 1 }]}>reading your screenshot…</Text>
+            </View>
+          ) : null}
+          <Tile disabled={busy} id="import-screenshot" icon="image" tint={colors.go} title="from a screenshot" body="snapchat birthdays, facebook, a group chat. we read the names and dates" onPress={() => setShotsOpen(true)} />
           <Tile disabled={busy} id="import-contacts" icon="users" tint={colors.butter} title="phone contacts" body="everyone with a birthday saved (google, whatsapp, icloud)" onPress={fromContacts} />
           <Tile disabled={busy} id="import-file" icon="calendar" tint="#BFD6FF" title="a calendar or contacts file" body=".ics or .vcf, e.g. a google calendar export" onPress={fromFile} />
           <Tile disabled={busy} id="import-paste" icon="edit" tint={colors.pink} title="paste a list" body="Aman 12 Oct, Riya 3/7, Neha March 9" onPress={() => setPasteOpen(true)} />
@@ -238,6 +302,25 @@ export function ImportScreen() {
       </BottomSheet>
 
       <BottomSheet
+        visible={shotsOpen}
+        onClose={() => setShotsOpen(false)}
+        title="from a screenshot"
+        testID="screenshot-sheet">
+        <Text style={[type.body, { color: colors.muteL, marginBottom: spacing.lg }]}>
+          screenshot a list of birthdays (snapchat: profile, then birthdays) and bloop reads the names and dates. it all happens on your phone.
+        </Text>
+        <Button label="pick screenshots" icon="image" onPress={pickScreenshots} testID="screenshot-pick" />
+        <View style={{ height: spacing.sm }} />
+        <Button label="paste a copied screenshot" icon="clipboard" kind="outline" onPress={pasteScreenshot} testID="screenshot-paste" />
+        <View style={styles.tip}>
+          <Icon name="share" size={16} color={colors.ink} strokeWidth={2.4} />
+          <Text style={[type.small, { flex: 1, color: colors.ink }]}>
+            tip: from your gallery or the screenshot preview, tap share and pick bloop. it lands right here.
+          </Text>
+        </View>
+      </BottomSheet>
+
+      <BottomSheet
         visible={socialOpen}
         onClose={() => setSocialOpen(false)}
         title="social apps"
@@ -251,6 +334,7 @@ export function ImportScreen() {
         <Text style={[type.h3, { marginTop: spacing.lg, marginBottom: spacing.sm }]}>what works</Text>
         {[
           'contacts: if a friend\'s birthday is in your phone\'s contacts, bloop picks it up.',
+          'screenshots: screenshot snapchat\'s birthday list (or facebook\'s) and bloop reads the names and dates, right on your phone.',
           'paste a list: spot a birthday on facebook, instagram or snapchat? type "Name 12 Oct" and paste a whole list at once.',
           'calendar files: export birthdays from google calendar (.ics) and import the file.',
         ].map(t => (
@@ -277,5 +361,7 @@ const styles = StyleSheet.create({
   checkOn: { backgroundColor: colors.go, borderColor: colors.go },
   footer: { paddingHorizontal: spacing.xl, paddingTop: spacing.md, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line, backgroundColor: colors.cream },
   paste: { ...type.body, backgroundColor: colors.cream, borderRadius: radius.sm, padding: spacing.lg, minHeight: 150, borderWidth: 2, borderColor: colors.ink },
+  reading: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, backgroundColor: colors.butter, borderRadius: radius.sm, padding: spacing.lg, marginBottom: spacing.sm },
+  tip: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, backgroundColor: colors.cream, borderRadius: radius.sm, padding: spacing.md, marginTop: spacing.lg },
   bullet: { width: 8, height: 8, borderRadius: 1, backgroundColor: colors.go, marginTop: 8, marginRight: 10 },
 });

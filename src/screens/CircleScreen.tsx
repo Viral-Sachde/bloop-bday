@@ -19,7 +19,6 @@ import {
 } from '../lib/filters';
 import { useStore } from '../store';
 import { Art } from '../components/Art';
-import { ADS_ENABLED } from '../config';
 import { colors, radius, relationTile, spacing, type } from '../theme';
 
 const STEPS = [
@@ -57,8 +56,14 @@ export function CircleScreen() {
     <View style={[styles.root, { paddingTop: insets.top + spacing.md }]} testID="circle">
       <StatusBar barStyle="dark-content" />
       <View style={styles.header}>
-        <Text style={type.h1}>circle</Text>
-        <Pill label={`${events.length} ${events.length === 1 ? 'person' : 'people'}`} tone="plain" />
+        <View style={styles.titleRow}>
+          <Text style={type.h1}>circle</Text>
+          <Pill label={`${events.length} ${events.length === 1 ? 'person' : 'people'}`} tone="plain" />
+        </View>
+        <View style={{ flexDirection: 'row', gap: spacing.sm }}>
+          <IconButton name="upload" label="Import birthdays" onPress={() => nav.navigate('Import')} testID="circle-import" />
+          <IconButton name="plus" label="Add person" bg={colors.pink} color={colors.paper} onPress={() => nav.navigate('Editor')} testID="circle-add" />
+        </View>
       </View>
       <View style={styles.searchRow}>
         <View style={styles.search}>
@@ -86,7 +91,7 @@ export function CircleScreen() {
       <FlatList
         data={list}
         keyExtractor={e => e.id}
-        contentContainerStyle={{ paddingHorizontal: spacing.xl, paddingBottom: ADS_ENABLED ? 220 : 140, paddingTop: spacing.sm }}
+        contentContainerStyle={{ paddingHorizontal: spacing.xl, paddingBottom: spacing.xl, paddingTop: spacing.sm }}
         renderItem={({ item }) => <EventRow event={item} onPress={() => nav.navigate('Person', { id: item.id })} />}
         ListEmptyComponent={
           <View style={styles.empty} testID="circle-empty">
@@ -177,6 +182,7 @@ export function CircleScreen() {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.cream },
   header: { paddingHorizontal: spacing.xl, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  titleRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   searchRow: { flexDirection: 'row', gap: spacing.sm, paddingHorizontal: spacing.xl, marginTop: spacing.md, alignItems: 'center' },
   search: {
     flex: 1,

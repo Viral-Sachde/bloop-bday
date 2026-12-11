@@ -22,7 +22,11 @@ Calendar reminders go off in the morning, and by then the group chat has already
 - **Midnight pings:** a heads-up at 11:55 pm and a ping at 12:00 am. Change the times for everyone, or per person.
 - **Any occasion:** birthdays, anniversaries, or a date you name yourself.
 - **Bring your circle in:** import from phone contacts, `.vcf` / `.ics` files, or paste a list like `Aman 12 Oct`.
+- **Screenshot it:** screenshot Snapchat's birthday list (or Facebook's, or a group chat) and Bloop reads the names and dates, on your phone. Pick the screenshot, paste a copied one, or share it straight to Bloop.
 - **Wishes in your voice:** five tones (sweet, funny, short, hype, formal), tuned to whether they're your partner, family, a friend or a colleague. Send by WhatsApp, SMS, or copy and share.
+- **Wish cards:** put the wish on their photo and send it to a WhatsApp chat or status, an Instagram story or DM. Add their Instagram username to open their DMs directly.
+- **Your sound:** pick what a reminder sounds like: phone default, chime, pop, twinkle, party or ring ring.
+- **Swipe around:** swipe between coming up, circle and settings. Swipe right from home to add someone.
 - **Memories:** pin photos to a person, and see photos you took on that date in past years.
 - **Private:** no account, no server. Everything stays on your phone.
 
@@ -37,8 +41,8 @@ Requires Android 7.0 or later. An iPhone version is in the works.
 
 ## FAQ
 
-**Can it import birthdays from Facebook or Instagram?**
-No. Facebook removed friends' birthdays from its API in 2018, and Instagram and Snapchat never offered them. Use contacts, calendar files, or paste a list.
+**Can it import birthdays from Facebook, Instagram or Snapchat?**
+Not directly: none of them let other apps read friends' birthdays. Screenshot the birthday list instead (Snapchat shows one on your profile) and Bloop reads it. The text is read on your phone and nothing is uploaded.
 
 **My reminder didn't arrive at exactly 12:00.**
 On Android 12 and later, exact times need the "Alarms & reminders" permission. Bloop's Settings shows whether it's on and links straight to the toggle.
@@ -75,9 +79,9 @@ npm run qa:android  # end-to-end on a running emulator (see qa/README.md)
 
 ```
 src/lib        pure logic: dates, reminder planning, wishes, importers, filters
-src/services   native edges: notifications (notifee), contacts, gallery, share, ads
+src/services   native edges: notifications (notifee), contacts, gallery, share, ads, ocr (ML Kit), native (BloopNative)
 src/store.ts   zustand + AsyncStorage persistence
-src/screens    Splash, Onboarding, Home, Circle, Person, Editor, Import, Settings
+src/screens    Splash, Onboarding, Add, Home, Circle, Person, Editor, Import, Settings
 src/components UI kit: sheets, wheels, chips, icons, logo
 landing        marketing site (static, deployed on Vercel)
 scripts        icon generator

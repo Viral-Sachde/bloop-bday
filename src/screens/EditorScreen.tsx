@@ -21,16 +21,51 @@ const KIND_OPTIONS: Array<{ id: EventKind; label: string; art: ArtName }> = [
   { id: 'custom', label: 'your own day', art: 'star' },
 ];
 
+/** Pulls a username out of "@mili", "instagram.com/mili/" or a pasted profile link. */
+export function cleanHandle(raw: string): string {
+  const t = raw.trim();
+  const url = /instagram\.com\/([A-Za-z0-9._]+)/i.exec(t);
+  return (url ? url[1] : t).replace(/^@+/, '').replace(/[^A-Za-z0-9._]/g, '').slice(0, 30);
+}
+
 export function EditorScreen() {
   const nav = useNavigation();
   const route = useRoute<RouteProp<RootStackParamList, 'Editor'>>();
+  return (
+    <EditorForm
+      editingId={route.params?.id}
+      prefillName={route.params?.prefill?.name}
+      onClose={() => nav.goBack()}
+      onSaved={() => nav.goBack()}
+    />
+  );
+}
+
+/**
+ * The add / edit form. Used as the Editor modal and, embedded, as the add page you
+ * reach by swiping right from home (`embedded`: no close X, a header slot instead).
+ */
+export function EditorForm({
+  editingId,
+  prefillName,
+  onClose,
+  onSaved,
+  embedded,
+  header,
+}: {
+  editingId?: string;
+  prefillName?: string;
+  onClose: () => void;
+  onSaved: () => void;
+  embedded?: boolean;
+  header?: React.ReactNode;
+}) {
   const insets = useSafeAreaInsets();
-  const editingId = route.params?.id;
   const existing = useStore(s => s.events.find(e => e.id === editingId));
   const { addEvent, updateEvent } = useStore.getState();
 
   const today = new Date();
-  const [name, setName] = useState(existing?.name ?? route.params?.prefill?.name ?? '');
+  const [name, setName] = useState(existing?.name ?? prefillName ?? '');
   const [kind, setKind] = useState<EventKind>(existing?.kind ?? 'birthday');
   const [title, setTitle] = useState(existing?.title ?? '');
   const [date, setDate] = useState<{ month: number; day: number; year?: number }>({
@@ -40,6 +75,7 @@ export function EditorScreen() {
   });
   const [relation, setRelation] = useState<Relation>(existing?.relation ?? 'friend');
   const [phone, setPhone] = useState(existing?.phone ?? '');
+  const [instagram, setInstagram] = useState(existing?.instagram ?? '');
   const [error, setError] = useState('');
 
   const save = () => {
@@ -56,6 +92,7 @@ export function EditorScreen() {
       year: date.year,
       relation,
       phone: phone.trim() || undefined,
+      instagram: cleanHandle(instagram) || undefined,
     };
     if (existing) {
       updateEvent(existing.id, payload);
@@ -64,7 +101,7 @@ export function EditorScreen() {
       addEvent({ ...payload, source: 'manual' });
       showToast(`${trimmed} added. midnight ping is set`);
     }
-    nav.goBack();
+    onSaved();
     // A natural pause: after a successful add.
     if (!existing) setTimeout(() => maybeShowInterstitial(), 600);
   };
@@ -73,7 +110,11 @@ export function EditorScreen() {
     <KeyboardAvoidingView style={styles.root} behavior="padding" testID="editor">
       <StatusBar barStyle="dark-content" />
       <View style={[styles.top, { paddingTop: insets.top + spacing.sm }]}>
-        <IconButton name="x" label="Close" onPress={() => nav.goBack()} bg={colors.paper} testID="editor-close" />
+        {embedded ? (
+          <View style={{ flex: 1 }}>{header}</View>
+        ) : (
+          <IconButton name="x" label="Close" onPress={onClose} bg={colors.paper} testID="editor-close" />
+        )}
         <Avatar kind={kind} relation={relation} size={44} />
       </View>
       <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
@@ -150,6 +191,21 @@ export function EditorScreen() {
           testID="editor-phone"
         />
 
+        <SectionLabel style={{ marginTop: spacing.xl }}>instagram (optional)</SectionLabel>
+        <View style={styles.handleRow}>
+          <Text style={styles.at}>@</Text>
+          <TextInput
+            value={instagram}
+            onChangeText={setInstagram}
+            placeholder="their username, for dms and stories"
+            placeholderTextColor={colors.muteL}
+            style={styles.handleInput}
+            autoCapitalize="none"
+            autoCorrect={false}
+            testID="editor-instagram"
+          />
+        </View>
+
         <View style={styles.hint}>
           <Icon name="bell" size={16} color={colors.ink} strokeWidth={2.4} />
           <Text style={[type.small, { flex: 1, marginLeft: spacing.sm, color: colors.ink }]}>
@@ -158,7 +214,7 @@ export function EditorScreen() {
         </View>
 
       </ScrollView>
-      <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, spacing.lg) }]}>
+      <View style={[styles.footer, { paddingBottom: embedded ? spacing.md : Math.max(insets.bottom, spacing.lg) }]}>
         {error ? (
           <Text style={[type.h3, styles.error]} testID="editor-error" accessibilityLiveRegion="polite">
             {error}
@@ -172,7 +228,10 @@ export function EditorScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.cream },
-  top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: spacing.lg },
+  top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: spacing.lg, gap: spacing.md },
+  handleRow: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.paper, borderRadius: radius.sm, height: 54, borderWidth: 2, borderColor: colors.ink, paddingLeft: spacing.lg },
+  at: { ...type.h3, color: colors.muteL, marginRight: 2 },
+  handleInput: { ...type.body, fontSize: 17, flex: 1, height: '100%', paddingRight: spacing.lg, paddingVertical: 0 },
   body: { padding: spacing.xl, paddingBottom: 40 },
   input: {
     ...type.body,

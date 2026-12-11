@@ -12,6 +12,7 @@ export const DEFAULT_SETTINGS: Settings = {
   defaultRules: DEFAULT_RULES,
   defaultTone: 'sweet',
   premiumWishesUntil: 0,
+  sound: 'default',
 };
 
 interface Persisted {

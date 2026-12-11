@@ -6,9 +6,11 @@ import { ConfirmSheet } from '../components/ConfirmSheet';
 import { Icon } from '../components/Icon';
 import { TimePickerSheet } from '../components/TimePickerSheet';
 import { showToast } from '../components/Toast';
-import { Button, Chip, SectionLabel, Tap } from '../components/ui';
+import { Button, Chip, IconButton, SectionLabel, Tap } from '../components/ui';
 import { DEFAULT_RULES, describeRule } from '../lib/reminders';
 import { TONES } from '../lib/wishes';
+import { SOUNDS } from '../lib/sounds';
+import { hasNative, previewSound } from '../services/native';
 import {
   hasExactAlarmPermission,
   hasNotificationPermission,
@@ -88,8 +90,11 @@ export function SettingsScreen() {
   return (
     <View style={styles.root} testID="settings">
       <StatusBar barStyle="dark-content" />
-      <ScrollView contentContainerStyle={{ paddingTop: insets.top + spacing.md, paddingHorizontal: spacing.xl, paddingBottom: ADS_ENABLED ? 220 : 140 }} showsVerticalScrollIndicator={false}>
-        <Text style={[type.h1, { marginBottom: spacing.xl }]}>settings</Text>
+      <ScrollView contentContainerStyle={{ paddingTop: insets.top + spacing.md, paddingHorizontal: spacing.xl, paddingBottom: spacing.xl }} showsVerticalScrollIndicator={false}>
+        <View style={styles.header}>
+          <Text style={type.h1}>settings</Text>
+          <IconButton name="plus" label="Add person" bg={colors.pink} color={colors.paper} onPress={() => nav.navigate('Editor')} testID="settings-add" />
+        </View>
 
         <SectionLabel>reminders</SectionLabel>
         <View style={styles.card}>
@@ -136,6 +141,27 @@ export function SettingsScreen() {
           <Chip label="reset" onPress={() => setDefaultRules(DEFAULT_RULES)} style={{ marginLeft: spacing.sm }} testID="default-rule-reset" />
         </View>
 
+        <SectionLabel style={{ marginTop: spacing.xxl }}>sound</SectionLabel>
+        <Text style={[type.small, { marginBottom: spacing.sm }]}>
+          what a bloop sounds like. tap one to hear it.
+        </Text>
+        <View style={styles.wrap} testID="sound-picker">
+          {SOUNDS.map(snd => (
+            <Chip
+              key={snd.id}
+              label={snd.label}
+              icon={settings.sound === snd.id ? 'check' : 'volume'}
+              selected={settings.sound === snd.id}
+              onPress={() => {
+                updateSettings({ sound: snd.id });
+                if (hasNative) previewSound(snd.id);
+              }}
+              style={{ marginRight: spacing.sm, marginBottom: spacing.sm }}
+              testID={`sound-${snd.id}`}
+            />
+          ))}
+        </View>
+
         <SectionLabel style={{ marginTop: spacing.xxl }}>permissions</SectionLabel>
         <View style={styles.card}>
           <Row
@@ -180,7 +206,7 @@ export function SettingsScreen() {
               showToast('turn on notifications first');
               return;
             }
-            await sendTestBloop(events[0]);
+            await sendTestBloop(events[0], 5, settings.sound);
             showToast('test bloop on its way. lock your phone!');
           }}
         />
@@ -195,7 +221,7 @@ export function SettingsScreen() {
           <LogoTile size={44} />
           <Wordmark height={26} />
           <Text style={[type.small, { textAlign: 'center', marginTop: 4 }]}>
-            version 1.2 · made for midnight people{ADS_ENABLED ? '\nfree, kept running by a few ads' : ''}
+            version 1.3 · made for midnight people{ADS_ENABLED ? '\nfree, kept running by a few ads' : ''}
           </Text>
         </View>
       </ScrollView>
@@ -224,6 +250,8 @@ export function SettingsScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.cream },
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: spacing.xl },
+  wrap: { flexDirection: 'row', flexWrap: 'wrap' },
   card: { backgroundColor: colors.paper, borderRadius: radius.sm, paddingHorizontal: spacing.lg },
   row: { flexDirection: 'row', alignItems: 'center', paddingVertical: spacing.lg, gap: spacing.md, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.line },
   status: { borderRadius: radius.xs, paddingHorizontal: 10, minHeight: 26, justifyContent: 'center' },

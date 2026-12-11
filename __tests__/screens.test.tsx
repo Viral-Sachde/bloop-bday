@@ -26,6 +26,10 @@ import { CircleScreen } from '../src/screens/CircleScreen';
 import { HomeScreen } from '../src/screens/HomeScreen';
 import { PersonScreen } from '../src/screens/PersonScreen';
 import { Grain } from '../src/components/Grain';
+import { SettingsScreen } from '../src/screens/SettingsScreen';
+import { AddScreen } from '../src/screens/AddScreen';
+import { cleanHandle } from '../src/screens/EditorScreen';
+import { TabBar } from '../src/navigation/TabBar';
 import { DEFAULT_SETTINGS, useStore } from '../src/store';
 
 const base = { kind: 'birthday' as const, relation: 'friend' as const, source: 'manual' as const };
@@ -245,5 +249,68 @@ describe('Grain', () => {
   test('one film grain layer sits over the app', async () => {
     await render(<Grain />);
     expect(screen.getByTestId('grain')).toBeTruthy();
+  });
+});
+
+describe('new in 1.3', () => {
+  const person = () => useStore.getState().addEvent({ ...base, name: 'Mili', phone: '+91 98765 43210', instagram: 'mili.s', ...daysFromNow(5) });
+
+  test('editor saves an instagram handle from a pasted profile link', async () => {
+    await render(<EditorScreen />);
+    await fireEvent.changeText(screen.getByTestId('editor-name'), 'Riya');
+    await fireEvent.changeText(screen.getByTestId('editor-instagram'), 'https://www.instagram.com/riya_k/');
+    await fireEvent.press(screen.getByTestId('editor-save'));
+    expect(useStore.getState().events[0].instagram).toBe('riya_k');
+    expect(cleanHandle('@@aman.g ')).toBe('aman.g');
+  });
+
+  test('add page (swipe right from home) adds and goes home', async () => {
+    await render(<AddScreen />);
+    expect(screen.getByTestId('add-page')).toBeTruthy();
+    expect(screen.queryByTestId('editor-close')).toBeNull();
+    await fireEvent.changeText(screen.getByTestId('editor-name'), 'Dev');
+    await fireEvent.press(screen.getByTestId('editor-save'));
+    expect(useStore.getState().events.map(e => e.name)).toEqual(['Dev']);
+    expect(mockNavigate).toHaveBeenCalledWith('Tabs', { screen: 'Home' });
+    await fireEvent.press(screen.getByTestId('add-screenshot'));
+    expect(mockNavigate).toHaveBeenCalledWith('Import', { mode: 'screenshot' });
+  });
+
+  test('circle and settings both have the add button', async () => {
+    await render(<CircleScreen />);
+    await fireEvent.press(screen.getByTestId('circle-add'));
+    expect(mockNavigate).toHaveBeenCalledWith('Editor');
+    mockNavigate.mockClear();
+    await render(<SettingsScreen />);
+    await fireEvent.press(screen.getByTestId('settings-add'));
+    expect(mockNavigate).toHaveBeenCalledWith('Editor');
+  });
+
+  test('settings: pick the reminder sound', async () => {
+    await render(<SettingsScreen />);
+    expect(useStore.getState().settings.sound).toBe('default');
+    await fireEvent.press(screen.getByTestId('sound-bloop_chime'));
+    expect(useStore.getState().settings.sound).toBe('bloop_chime');
+  });
+
+  test('wish buttons: copy, whatsapp, and the send sheet with every channel', async () => {
+    mockParams = { id: person().id };
+    await render(<PersonScreen />);
+    expect(screen.getByTestId('person-instagram')).toBeTruthy();
+    await fireEvent.press(screen.getAllByTestId('wish-send')[0]);
+    await waitFor(() => expect(screen.getByTestId('send-sheet')).toBeTruthy());
+    expect(screen.getByTestId('wish-card')).toBeTruthy();
+    for (const id of ['wa-chat', 'wa-status', 'ig-story', 'ig-dm', 'sms', 'more']) {
+      expect(screen.getByTestId(`send-${id}`)).toBeTruthy();
+    }
+  });
+
+  test('tab bar shows three tabs and hides the add page', async () => {
+    const navigation = { emit: jest.fn(() => ({ defaultPrevented: false })), navigate: jest.fn() };
+    const state = { index: 1, routes: ['Add', 'Home', 'Circle', 'Settings'].map(name => ({ key: name, name })) };
+    await render(<TabBar state={state as any} navigation={navigation as any} />);
+    expect(screen.queryByTestId('tab-Add')).toBeNull();
+    await fireEvent.press(screen.getByTestId('tab-Circle'));
+    expect(navigation.navigate).toHaveBeenCalledWith('Circle');
   });
 });

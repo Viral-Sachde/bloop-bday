@@ -1,10 +1,11 @@
 import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Image, Modal, Pressable, ScrollView, StatusBar, StyleSheet, Text, View } from 'react-native';
+import { Image, Linking, Modal, Pressable, ScrollView, StatusBar, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ConfirmSheet } from '../components/ConfirmSheet';
 import { Icon } from '../components/Icon';
 import { PhotoPicker } from '../components/PhotoPicker';
+import { SendSheet } from '../components/SendSheet';
 import { showToast } from '../components/Toast';
 import { TimePickerSheet } from '../components/TimePickerSheet';
 import { Art, Avatar } from '../components/Art';
@@ -25,9 +26,9 @@ import { RootStackParamList } from '../navigation/types';
 import { maybeShowInterstitial, showRewardedVideo } from '../services/ads';
 import { ADS_ENABLED } from '../config';
 import { findMemoryPhotos, GalleryPhoto, requestGalleryPermission } from '../services/gallery';
-import { copyText, sendSms, sendViaWhatsApp, shareText } from '../services/share';
+import { copyText, sendViaWhatsApp } from '../services/share';
 import { useStore } from '../store';
-import { colors, lc, skies, spacing, type } from '../theme';
+import { colors, lc, radius, skies, spacing, type } from '../theme';
 import { ReminderRule, Tone } from '../types';
 
 export function PersonScreen() {
@@ -46,6 +47,7 @@ export function PersonScreen() {
   const [memories, setMemories] = useState<GalleryPhoto[] | null>(null);
   const [memoriesLoading, setMemoriesLoading] = useState(false);
   const [unlocking, setUnlocking] = useState(false);
+  const [sending, setSending] = useState<string | null>(null);
   const scroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const wishesY = useRef(0);
   const heroH = useRef(0);
@@ -121,13 +123,13 @@ export function PersonScreen() {
 
   const wishActions = (w: Wish) => (
     <View style={styles.wishActions}>
-      <Button small kind="ink" icon="copy" label="copy" style={{ flex: 1 }} onPress={() => { copyText(w.text); showToast('copied'); }} testID="wish-copy" />
+      <Button small kind="outline" icon="copy" iconOnly label="copy" onPress={() => { copyText(w.text); showToast('copied'); }} testID="wish-copy" />
       <Button
         small
         kind="go"
         icon="message"
         label="whatsapp"
-        style={{ flex: 1.4 }}
+        style={{ flex: 1 }}
         onPress={async () => {
           const via = await sendViaWhatsApp(w.text, event.phone);
           if (via === 'share') showToast('whatsapp not found, opened share');
@@ -135,10 +137,7 @@ export function PersonScreen() {
         }}
         testID="wish-whatsapp"
       />
-      {event.phone ? (
-        <Button small kind="outline" label="sms" style={{ paddingHorizontal: 14 }} onPress={() => sendSms(w.text, event.phone!).catch(() => showToast('could not open messages'))} testID="wish-sms" />
-      ) : null}
-      <Button small kind="outline" icon="share" iconOnly label="share" onPress={() => shareText(w.text)} testID="wish-share" />
+      <Button small kind="ink" icon="send" label="photo + more" style={{ flex: 1 }} onPress={() => setSending(w.text)} testID="wish-send" />
     </View>
   );
 
@@ -166,6 +165,16 @@ export function PersonScreen() {
               {age ? <Pill label={`turns ${age}`} tone="butter" /> : null}
               {event.kind === 'birthday' ? <Pill label={zodiac(event.month, event.day).toLowerCase()} tone="lilac" /> : null}
             </View>
+            {event.instagram ? (
+              <Tap
+                onPress={() => Linking.openURL(`https://instagram.com/${event.instagram}`).catch(() => showToast('could not open instagram'))}
+                style={styles.igChip}
+                accessibilityLabel={`Open @${event.instagram} on Instagram`}
+                testID="person-instagram">
+                <Icon name="instagram" size={15} color={colors.paper} strokeWidth={2.4} />
+                <Text style={styles.igText}>@{event.instagram}</Text>
+              </Tap>
+            ) : null}
           </View>
         </Sky>
 
@@ -318,6 +327,8 @@ export function PersonScreen() {
         onCancel={() => setConfirmRemove(false)}
       />
 
+      <SendSheet visible={sending !== null} onClose={() => setSending(null)} event={event} wish={sending ?? ''} />
+
       <PhotoPicker
         visible={picker}
         onClose={() => setPicker(false)}
@@ -359,6 +370,8 @@ const styles = StyleSheet.create({
   heroBar: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: spacing.md },
   name: { fontFamily: type.h1.fontFamily, fontSize: 42, lineHeight: 46, letterSpacing: -2, color: colors.paper, marginTop: spacing.lg, textAlign: 'center' },
   sub: { ...type.body, color: '#E9E0FF', marginTop: 4, textAlign: 'center' },
+  igChip: { flexDirection: 'row', alignItems: 'center', alignSelf: 'center', gap: 6, marginTop: spacing.md, paddingHorizontal: 12, minHeight: 32, borderRadius: radius.pill, backgroundColor: 'rgba(255,255,255,0.16)' },
+  igText: { ...type.h3, fontSize: 14, color: colors.paper },
   heroPills: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8, marginTop: spacing.lg },
   body: { padding: spacing.xl },
   dark: { backgroundColor: colors.ink, borderRadius: 3, padding: spacing.xl },

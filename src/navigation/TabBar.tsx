@@ -1,4 +1,4 @@
-import { BottomTabBarProps } from '@react-navigation/bottom-tabs';
+import type { MaterialTopTabBarProps } from '@react-navigation/material-top-tabs';
 import React, { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -13,16 +13,21 @@ const ICONS: Record<string, { icon: IconName; label: string }> = {
   Settings: { icon: 'sliders', label: 'settings' },
 };
 
-/** Floating ink bar with near-square corners; the ad banner sits under it, at the very bottom. */
-export function TabBar({ state, navigation }: BottomTabBarProps) {
+/**
+ * Ink bar with near-square corners in its own strip under the pages, so it never sits
+ * on top of a card. The ad banner goes under it, at the very bottom. The add page
+ * (swipe right from home) has no tab of its own.
+ */
+export function TabBar({ state, navigation }: Pick<MaterialTopTabBarProps, 'state' | 'navigation'>) {
   const insets = useSafeAreaInsets();
   const [banner, setBanner] = useState(false);
   return (
-    <View style={styles.wrap} pointerEvents="box-none">
-      <View style={[styles.bar, shadow, { marginBottom: banner ? spacing.sm : Math.max(insets.bottom, spacing.md) }]}>
+    <View style={styles.wrap}>
+      <View style={[styles.bar, shadow, { marginBottom: banner ? spacing.sm : Math.max(insets.bottom, spacing.sm) }]}>
         {state.routes.map((route, index) => {
-          const focused = state.index === index;
           const meta = ICONS[route.name];
+          if (!meta) return null;
+          const focused = state.index === index;
           return (
             <Tap
               key={route.key}
@@ -47,17 +52,16 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
 }
 
 const styles = StyleSheet.create({
-  wrap: { position: 'absolute', left: 0, right: 0, bottom: 0 },
+  wrap: { backgroundColor: colors.cream, paddingTop: spacing.sm },
   bar: {
     flexDirection: 'row',
     alignSelf: 'center',
     backgroundColor: colors.ink,
     borderRadius: radius.md,
-    padding: 6,
+    padding: 5,
     gap: 4,
-    marginTop: spacing.sm,
   },
-  item: { height: 48, minWidth: 56, borderRadius: radius.sm, paddingHorizontal: 18, alignItems: 'center', justifyContent: 'center' },
+  item: { height: 44, minWidth: 54, borderRadius: radius.sm, paddingHorizontal: 18, alignItems: 'center', justifyContent: 'center' },
   itemOn: { backgroundColor: colors.paper },
   itemInner: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   label: { ...type.h3, fontSize: 15, color: colors.ink },

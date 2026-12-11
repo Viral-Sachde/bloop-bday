@@ -10,3 +10,10 @@
  * android/app/src/main/AndroidManifest.xml (app id). Until then Google test ads show.
  */
 export const ADS_ENABLED = true;
+
+/**
+ * Instagram asks apps that open its story composer to name a Facebook App ID
+ * (developers.facebook.com, free). Leave it empty and Bloop still shares to
+ * Instagram, falling back to Instagram's own "share to" picker (story, feed, chats).
+ */
+export const FACEBOOK_APP_ID = '';

@@ -1,7 +1,9 @@
 export type EventKind = 'birthday' | 'anniversary' | 'custom';
 export type Relation = 'friend' | 'family' | 'partner' | 'work' | 'other';
 export type Tone = 'sweet' | 'funny' | 'short' | 'hype' | 'formal';
-export type Source = 'manual' | 'contacts' | 'file' | 'paste';
+export type Source = 'manual' | 'contacts' | 'file' | 'paste' | 'screenshot';
+/** Reminder sound. 'default' is the phone's own notification sound; the rest live in res/raw. */
+export type SoundId = 'default' | 'bloop_chime' | 'bloop_pop' | 'bloop_twinkle' | 'bloop_party' | 'bloop_ring';
 
 /** Reminder: fire `daysBefore` days before the event, at hour:minute (24h, local time). */
 export interface ReminderRule {
@@ -22,6 +24,8 @@ export interface BloopEvent {
   year?: number; // birth / start year, optional
   relation: Relation;
   phone?: string;
+  /** Instagram username without the @, for DMs and their profile. */
+  instagram?: string;
   notes?: string;
   source: Source;
   contactId?: string;
@@ -39,4 +43,6 @@ export interface Settings {
   defaultTone: Tone;
   /** epoch ms until which the premium wish pack (rewarded-video unlock) stays open */
   premiumWishesUntil: number;
+  /** What a reminder sounds like. */
+  sound: SoundId;
 }

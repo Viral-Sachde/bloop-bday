@@ -1,9 +1,10 @@
-import { BottomTabBarProps, createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { createMaterialTopTabNavigator, MaterialTopTabBarProps } from '@react-navigation/material-top-tabs';
 import { createNavigationContainerRef, NavigationContainer, DefaultTheme } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import React from 'react';
 import { useStore } from '../store';
 import { colors } from '../theme';
+import { AddScreen } from '../screens/AddScreen';
 import { CircleScreen } from '../screens/CircleScreen';
 import { EditorScreen } from '../screens/EditorScreen';
 import { HomeScreen } from '../screens/HomeScreen';
@@ -17,13 +18,25 @@ import { RootStackParamList, TabParamList } from './types';
 export const navigationRef = createNavigationContainerRef<RootStackParamList>();
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
-const Tab = createBottomTabNavigator<TabParamList>();
+const Tab = createMaterialTopTabNavigator<TabParamList>();
 
-const renderTabBar = (props: BottomTabBarProps) => <TabBar {...props} />;
+const renderTabBar = (props: MaterialTopTabBarProps) => <TabBar {...props} />;
 
+/**
+ * Swipeable pages: add | coming up | circle | settings. Home opens first, so a swipe
+ * right from Home lands on the quick-add page and a swipe left goes to the circle.
+ * The bar sits under the pages (not over them), so it never covers content.
+ */
 function Tabs() {
   return (
-    <Tab.Navigator tabBar={renderTabBar} screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: colors.cream } }}>
+    <Tab.Navigator
+      initialRouteName="Home"
+      tabBar={renderTabBar}
+      tabBarPosition="bottom"
+      backBehavior="initialRoute"
+      keyboardDismissMode="on-drag"
+      screenOptions={{ swipeEnabled: true, animationEnabled: true, sceneStyle: { backgroundColor: colors.cream } }}>
+      <Tab.Screen name="Add" component={AddScreen} />
       <Tab.Screen name="Home" component={HomeScreen} />
       <Tab.Screen name="Circle" component={CircleScreen} />
       <Tab.Screen name="Settings" component={SettingsScreen} />

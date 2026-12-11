@@ -6,6 +6,7 @@ import { ToastHost } from './src/components/Toast';
 import { navigationRef, RootNavigator } from './src/navigation';
 import { SplashScreen } from './src/screens/SplashScreen';
 import { initAds, preloadInterstitial } from './src/services/ads';
+import { consumeSharedImages } from './src/services/native';
 import {
   ensureChannel,
   getLaunchEventId,
@@ -19,6 +20,7 @@ function useReminderSync(ready: boolean) {
   const events = useStore(s => s.events);
   const rules = useStore(s => s.settings.defaultRules);
   const enabled = useStore(s => s.settings.notificationsEnabled);
+  const sound = useStore(s => s.settings.sound);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Rebuild alarms whenever the circle or the rules change (debounced).
@@ -26,12 +28,12 @@ function useReminderSync(ready: boolean) {
     if (!ready) return;
     if (timer.current) clearTimeout(timer.current);
     timer.current = setTimeout(() => {
-      rescheduleAll(events, { defaultRules: rules, notificationsEnabled: enabled }).catch(() => {});
+      rescheduleAll(events, { defaultRules: rules, notificationsEnabled: enabled, sound }).catch(() => {});
     }, 400);
     return () => {
       if (timer.current) clearTimeout(timer.current);
     };
-  }, [ready, events, rules, enabled]);
+  }, [ready, events, rules, enabled, sound]);
 
   // And again whenever the app comes back to the foreground: tops up next year's alarms.
   useEffect(() => {
@@ -71,6 +73,19 @@ function App() {
     if (!hydrated || !navReady) return;
     getLaunchEventId().then(id => id && openPerson(id)).catch(() => {});
   }, [hydrated, navReady, openPerson]);
+
+  // Screenshots shared into bloop ("share -> bloop") open the import review, read and ready.
+  useEffect(() => {
+    if (!hydrated || !navReady) return;
+    const check = async () => {
+      const uris = await consumeSharedImages();
+      if (!uris.length || !navigationRef.isReady()) return;
+      navigationRef.navigate('Import', { screenshots: uris });
+    };
+    check();
+    const sub = AppState.addEventListener('change', st => st === 'active' && check());
+    return () => sub.remove();
+  }, [hydrated, navReady]);
 
   const onDone = useCallback(() => setSplashDone(true), []);
 

@@ -4,7 +4,8 @@ import Svg, { Circle, Line, Path, Polygon, Polyline, Rect } from 'react-native-s
 export type IconName =
   | 'plus' | 'x' | 'chevron-right' | 'chevron-left' | 'search' | 'bell' | 'gift' | 'users'
   | 'sliders' | 'image' | 'share' | 'copy' | 'trash' | 'edit' | 'check' | 'calendar'
-  | 'clock' | 'upload' | 'message' | 'star' | 'play' | 'lock' | 'filter' | 'home';
+  | 'clock' | 'upload' | 'message' | 'star' | 'play' | 'lock' | 'filter' | 'home'
+  | 'volume' | 'instagram' | 'send' | 'clipboard' | 'status' | 'camera';
 
 interface Props {
   name: IconName;
@@ -186,6 +187,58 @@ export function Icon({ name, size = 22, color = '#231B1B', strokeWidth = 2 }: Pr
         <>
           <Path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" {...p} />
           <Polyline points="9 22 9 12 15 12 15 22" {...p} />
+        </>
+      );
+      break;
+    case 'volume':
+      body = (
+        <>
+          <Polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" {...p} />
+          <Path d="M15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14" {...p} />
+        </>
+      );
+      break;
+    case 'instagram':
+      body = (
+        <>
+          <Rect x={3} y={3} width={18} height={18} rx={5} {...p} />
+          <Circle cx={12} cy={12} r={4} {...p} />
+          <Line x1={17.5} y1={6.5} x2={17.51} y2={6.5} {...p} />
+        </>
+      );
+      break;
+    case 'camera':
+      body = (
+        <>
+          <Path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" {...p} />
+          <Circle cx={12} cy={13} r={4} {...p} />
+        </>
+      );
+      break;
+    case 'send':
+      body = (
+        <>
+          <Line x1={22} y1={2} x2={11} y2={13} {...p} />
+          <Polygon points="22 2 15 22 11 13 2 9 22 2" {...p} />
+        </>
+      );
+      break;
+    case 'clipboard':
+      body = (
+        <>
+          <Path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" {...p} />
+          <Rect x={8} y={2} width={8} height={4} rx={1} {...p} />
+        </>
+      );
+      break;
+    case 'status':
+      body = (
+        <>
+          <Path d="M12 2a10 10 0 0 1 10 10" {...p} />
+          <Path d="M22 12a10 10 0 0 1-10 10" {...p} strokeDasharray="2 3" />
+          <Path d="M12 22A10 10 0 0 1 2 12" {...p} strokeDasharray="2 3" />
+          <Path d="M2 12A10 10 0 0 1 12 2" {...p} strokeDasharray="2 3" />
+          <Circle cx={12} cy={12} r={4} {...p} />
         </>
       );
       break;

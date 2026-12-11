@@ -13,7 +13,6 @@ import { Button, Divider, IconButton, Pill, Status } from '../components/ui';
 import { daysUntil, formatClock } from '../lib/dates';
 import { eventNoun, possessive, rulesFor } from '../lib/reminders';
 import { useStore } from '../store';
-import { ADS_ENABLED } from '../config';
 import { colors, skies, spacing, type } from '../theme';
 import { BloopEvent, ReminderRule } from '../types';
 
@@ -117,14 +116,14 @@ export function HomeScreen() {
   return (
     <View style={styles.root} testID="home">
       <StatusBar barStyle="light-content" />
-      <ScrollView contentContainerStyle={{ paddingBottom: ADS_ENABLED ? 230 : 150 }} showsVerticalScrollIndicator={false}>
+      <ScrollView contentContainerStyle={{ paddingBottom: spacing.xl }} showsVerticalScrollIndicator={false}>
         <Sky
           kind="day"
           clouds={[
-            { top: insets.top + 128, right: -64, width: 170 },
-            { top: insets.top + 300, left: -70, width: 150 },
+            { top: insets.top + 96, right: -64, width: 160 },
+            { top: insets.top + 250, left: -70, width: 140 },
           ]}
-          style={{ paddingTop: insets.top + spacing.md, paddingHorizontal: spacing.xl, paddingBottom: spacing.xxl }}>
+          style={{ paddingTop: insets.top + spacing.md, paddingHorizontal: spacing.xl, paddingBottom: spacing.lg }}>
           <View style={styles.header}>
             <View style={styles.brand}>
               <LogoTile size={38} />
@@ -140,7 +139,7 @@ export function HomeScreen() {
           {next ? (
             <View style={styles.stage}>
               <View style={styles.peek} pointerEvents="none">
-                <Art name="mikan" width={112} />
+                <Art name="mikan" width={84} />
               </View>
               <View style={styles.card} testID="hero-card" accessibilityLabel={`Next up ${next.name}`}>
                 <View style={styles.cardHd}>
@@ -157,43 +156,45 @@ export function HomeScreen() {
                   />
                 </View>
                 <Divider dark space={spacing.md} />
-                <Text style={styles.label}>{nextDays === 1 ? 'ping in' : nextDays === 0 ? 'the day is here' : 'in'}</Text>
                 <View style={styles.bigRow}>
-                  {nextDays === 1 ? (
-                    <Text style={[type.big, { fontSize: 54, lineHeight: 58 }]} testID="hero-countdown">{countdown}</Text>
-                  ) : nextDays === 0 ? (
-                    <Text style={type.big}>today</Text>
-                  ) : (
-                    <Text style={type.big}>
-                      {nextDays}
-                      <Text style={styles.bigUnit}> days</Text>
-                    </Text>
-                  )}
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.label}>{nextDays === 1 ? 'ping in' : nextDays === 0 ? 'the day is here' : 'in'}</Text>
+                    {nextDays === 1 ? (
+                      <Text style={[styles.big, { fontSize: 40, lineHeight: 46 }]} testID="hero-countdown" numberOfLines={1} adjustsFontSizeToFit>{countdown}</Text>
+                    ) : nextDays === 0 ? (
+                      <Text style={styles.big}>today</Text>
+                    ) : (
+                      <Text style={styles.big} numberOfLines={1}>
+                        {nextDays}
+                        <Text style={styles.bigUnit}> {nextDays === 1 ? 'day' : 'days'}</Text>
+                      </Text>
+                    )}
+                  </View>
+                  <Pill label={nextDays <= 1 ? 'wish ready' : 'all set'} tone={nextDays <= 1 ? 'go' : 'butter'} style={{ marginBottom: 6 }} />
                 </View>
-                <Pill label={nextDays <= 1 ? 'wish ready' : 'all set'} tone={nextDays <= 1 ? 'go' : 'butter'} style={{ alignSelf: 'flex-start', marginTop: 10 }} />
 
-                <Text style={[styles.label, { marginTop: spacing.lg }]}>your next 30 days</Text>
-                <View style={{ marginTop: 10 }}>
-                  <DotMatrix cols={dots} rows={4} dot={6} gap={4} />
+                <Text style={[styles.label, { marginTop: spacing.md }]}>your next 30 days</Text>
+                <View style={{ marginTop: 6 }}>
+                  <DotMatrix cols={dots} rows={2} dot={6} gap={3} />
                 </View>
-                <Divider dark space={spacing.lg} />
+                <Divider dark space={spacing.md} />
                 <View style={styles.stats}>
                   {stats.map(s => (
                     <View key={s.label} style={styles.stat}>
-                      <Text style={styles.statLabel}>{s.label}</Text>
-                      <Text style={type.stat}>{s.value}</Text>
+                      <Text style={styles.statLabel} numberOfLines={1}>{s.label}</Text>
+                      <Text style={styles.statValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>{s.value}</Text>
                     </View>
                   ))}
                   <View style={styles.stat}>
-                    <Text style={styles.statLabel}>tone</Text>
-                    <Text style={type.stat}>{tone}</Text>
+                    <Text style={styles.statLabel} numberOfLines={1}>tone</Text>
+                    <Text style={styles.statValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>{tone}</Text>
                   </View>
                 </View>
                 <Button
                   label="pick a wish"
                   icon="gift"
                   onPress={() => nav.navigate('Person', { id: next.id, openWishes: true })}
-                  style={{ marginTop: spacing.lg }}
+                  style={{ marginTop: spacing.md }}
                   testID="hero-wish"
                 />
               </View>
@@ -243,18 +244,20 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.cream },
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   brand: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  greet: { ...type.h3, color: '#FFF1EE', marginTop: spacing.lg },
-  stage: { paddingTop: 92, marginTop: spacing.xs },
-  peek: { position: 'absolute', top: 10, right: 30 },
-  card: { backgroundColor: colors.ink, borderRadius: 3, padding: spacing.xl },
+  greet: { ...type.h3, color: '#FFF1EE', marginTop: spacing.sm },
+  stage: { paddingTop: 66 },
+  peek: { position: 'absolute', top: 2, right: 30 },
+  card: { backgroundColor: colors.ink, borderRadius: 3, padding: spacing.lg },
   emptyCard: { backgroundColor: colors.paper },
   cardHd: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   cardName: { flex: 1, fontFamily: type.h2.fontFamily, fontSize: 22, lineHeight: 26, letterSpacing: -0.8, color: colors.cream },
   label: { ...type.label, color: colors.muteD },
-  bigRow: { flexDirection: 'row', alignItems: 'flex-end', marginTop: 2 },
-  bigUnit: { fontSize: 26, letterSpacing: -1, color: colors.muteD },
+  bigRow: { flexDirection: 'row', alignItems: 'flex-end', gap: spacing.md },
+  big: { ...type.big, fontSize: 52, lineHeight: 56 },
+  bigUnit: { fontSize: 24, letterSpacing: -1, color: colors.muteD },
   stats: { flexDirection: 'row', gap: spacing.md },
   stat: { flex: 1 },
   statLabel: { ...type.label, fontSize: 13, color: colors.muteD },
+  statValue: { ...type.stat, fontSize: 18, lineHeight: 23 },
   groupTitle: { ...type.h2, marginBottom: spacing.md },
 });

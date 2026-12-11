@@ -109,13 +109,21 @@ export function Button({
       style={[
         styles.button,
         small && styles.buttonSmall,
-        iconOnly && { paddingHorizontal: 0, aspectRatio: 1 },
+        iconOnly && { paddingHorizontal: 0, width: small ? 44 : 54 },
         { backgroundColor: c.bg, borderColor: 'border' in c && c.border ? c.border : 'transparent', borderWidth: 'border' in c && c.border ? 2 : 0 },
         style,
       ]}>
       <View style={styles.row}>
         {icon ? <Icon name={icon} size={small ? 16 : 18} color={c.fg} strokeWidth={2.4} /> : null}
-        {iconOnly ? null : <Text style={[type.button, small && { fontSize: 15 }, { color: c.fg }, icon ? { marginLeft: 8 } : null]}>{label}</Text>}
+        {iconOnly ? null : (
+          <Text
+            style={[type.button, small && { fontSize: 15 }, { color: c.fg, flexShrink: 1 }, icon ? { marginLeft: small ? 6 : 8 } : null]}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.75}>
+            {label}
+          </Text>
+        )}
       </View>
     </Tap>
   );
@@ -252,7 +260,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  buttonSmall: { minHeight: 44, paddingHorizontal: spacing.lg },
+  buttonSmall: { minHeight: 44, paddingHorizontal: spacing.md },
   chip: {
     minHeight: 44,
     borderRadius: radius.pill,

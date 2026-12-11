@@ -8,16 +8,20 @@ import notifee, {
 } from '@notifee/react-native';
 import { Platform } from 'react-native';
 import { notificationCopy, planAll } from '../lib/reminders';
+import { BASE_CHANNEL, channelFor, soundLabel } from '../lib/sounds';
 import { loadPersisted } from '../store';
-import { BloopEvent, Settings } from '../types';
+import { BloopEvent, Settings, SoundId } from '../types';
 
-export const CHANNEL_ID = 'bloop-birthdays';
+export const CHANNEL_ID = BASE_CHANNEL;
 
-export async function ensureChannel(): Promise<void> {
-  if (Platform.OS !== 'android') return;
+/** Creates (idempotently) the channel for this sound and returns its id. */
+export async function ensureChannel(sound: SoundId = 'default'): Promise<string> {
+  const id = channelFor(sound);
+  if (Platform.OS !== 'android') return id;
   await notifee.createChannel({
-    id: CHANNEL_ID,
-    name: 'Birthday reminders',
+    id,
+    name: sound === 'default' ? 'Birthday reminders' : `Birthday reminders (${soundLabel(sound)})`,
+    ...(sound === 'default' ? {} : { sound }),
     description: 'Midnight and heads-up pings for the people in your circle',
     importance: AndroidImportance.HIGH,
     visibility: AndroidVisibility.PUBLIC,
@@ -25,6 +29,7 @@ export async function ensureChannel(): Promise<void> {
     lights: true,
     lightColor: '#EE4FA8',
   });
+  return id;
 }
 
 export async function requestNotificationPermission(): Promise<boolean> {
@@ -55,12 +60,12 @@ export async function openExactAlarmSettings(): Promise<void> {
  */
 export async function rescheduleAll(
   events: BloopEvent[],
-  settings: Pick<Settings, 'defaultRules' | 'notificationsEnabled'>,
+  settings: Pick<Settings, 'defaultRules' | 'notificationsEnabled'> & { sound?: SoundId },
   now: Date = new Date(),
 ): Promise<number> {
   await notifee.cancelTriggerNotifications();
   if (!settings.notificationsEnabled) return 0;
-  await ensureChannel();
+  const channelId = await ensureChannel(settings.sound ?? 'default');
 
   const byId = new Map(events.map(e => [e.id, e]));
   const plan = planAll(events, settings.defaultRules, now);
@@ -81,7 +86,7 @@ export async function rescheduleAll(
         body: copy.body,
         data: { eventId: event.id },
         android: {
-          channelId: CHANNEL_ID,
+          channelId,
           smallIcon: 'ic_stat_bloop',
           color: '#EE4FA8',
           importance: AndroidImportance.HIGH,
@@ -103,8 +108,8 @@ export async function rescheduleFromStorage(): Promise<void> {
 }
 
 /** A real, immediate notification so people (and QA) can see exactly what a bloop looks like. */
-export async function sendTestBloop(event: BloopEvent | undefined, inSeconds = 5): Promise<void> {
-  await ensureChannel();
+export async function sendTestBloop(event: BloopEvent | undefined, inSeconds = 5, sound: SoundId = 'default'): Promise<void> {
+  const channelId = await ensureChannel(sound);
   const name = event?.name ?? 'Someone special';
   await notifee.createTriggerNotification(
     {
@@ -113,7 +118,7 @@ export async function sendTestBloop(event: BloopEvent | undefined, inSeconds = 5
       body: '12:00 AM sharp. Be the first to wish.',
       data: event ? { eventId: event.id } : {},
       android: {
-        channelId: CHANNEL_ID,
+        channelId,
         smallIcon: 'ic_stat_bloop',
         color: '#EE4FA8',
         pressAction: { id: 'default', launchActivity: 'default' },
