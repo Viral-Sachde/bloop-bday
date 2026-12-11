@@ -1,0 +1,74 @@
+/* Loaded last on every page: fixes that must win over page styles. */
+
+/* overscroll below the footer shows footer ink, not a pale strip */
+html { background: var(--ink); }
+body { min-height: 100vh; }
+
+@media (max-width: 600px) {
+  /* decorations never sit on top of words */
+  .meadow > .cloud, .priv > .star, .board > .star, .b-keep .star { display: none; }
+  .pal-io { display: none; }
+
+  /* hero countdown stays inside its card */
+  #cd { font-size: clamp(46px, 16.5vw, 72px); }
+
+  .card { padding: 20px 18px; }
+  .stats { grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 10px; }
+  .stat .label { font-size: 13px; white-space: nowrap; }
+  .stat b, .duel .stats b { font-size: clamp(15px, 4.8vw, 19px); }
+
+  /* list rows: smaller avatar so names and dates get the room */
+  .row { gap: 12px; }
+  #upcoming .row .tile, .parsed .row .tile { width: 40px; height: 40px; }
+  #upcoming .row .who b { font-size: 17px; }
+  #upcoming .row .who span, #upcoming .row .when span { font-size: 13px; }
+  #upcoming .row .when b { font-size: 15px; }
+
+  /* contact card fields show in full */
+  .vc-row { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .vc-row input { padding: 4px 0 8px; }
+
+  /* section number sits above its title instead of beside it */
+  .sheet-hd { grid-template-columns: minmax(0, 1fr); gap: 14px; align-items: start; }
+
+  .occ { gap: 6px; }
+  .occ button { min-width: 0; font-size: 12px; padding-inline: 2px; }
+  .stepper output { font-size: clamp(24px, 8vw, 34px); white-space: nowrap; }
+  .tabs button { white-space: nowrap; padding-inline: 10px; }
+  .send .btn { flex: 1 1 auto; }
+}
+
+/* "read it" was cream on cream */
+.card.cream .js-shot > .btn, .card.paper .js-shot > .btn, .io .js-shot > .btn { --bg: var(--ink); --fg: var(--cream); }
+
+/* race: no ghost labels before a runner arrives, waiting places stay readable */
+.mk2:not(.hit) { opacity: 0; }
+.board li { opacity: .6; }
+.board li.in { opacity: 1; }
+
+.step .num b { white-space: nowrap; }
+@media (max-width: 860px) {
+  .skybox .moon { display: none; }
+  .step .scene .scal .f { padding-block: 6px; }
+  .step .scene .scal .grp { margin-block: 5px; }
+  .step .scene .scal .huh { font-size: 12px; padding: 9px; bottom: 10px; }
+}
+@media (max-width: 600px) {
+  .feat .tabs { display: flex; max-width: 100%; }
+  .feat .tabs button { flex: 1; min-width: 0; padding-inline: 4px; }
+}
+
+/* calendar game on phones and small tablets: 7px bars could not be read or tapped, so it becomes a scrolling agenda */
+@media (max-width: 860px) {
+  .cal .dow, .cal .day.dim { display: none; }
+  .cal .month { grid-template-columns: minmax(0, 1fr); max-height: 380px; overflow-y: auto; overscroll-behavior: contain; align-content: start; }
+  .cal .day { min-height: 0; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 4px; padding: 6px; }
+  .cal .day .d { width: 24px; flex: none; padding: 0; }
+  .cal .ev, .cal .ev.found, .cal .ev.more { font-size: 12px; height: auto; min-height: 36px; display: inline-flex; align-items: center; padding: 0 8px; max-width: 100%; }
+}
+
+/* small pink and red labels: darker fill so the text passes contrast */
+.btn.small:not(.cream):not(.line):not(.ink):not(.off), .chip.red, .io-dir.out { --bg: var(--pink-deep); }
+.chip.red, .io-dir.out { background: var(--pink-deep); }
+/* reserve the hero dot chart's height before the script draws it */
+#mx-hero { aspect-ratio: 31 / 6.9; }

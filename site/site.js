@@ -104,7 +104,7 @@
   const fitAll = () => {
     const W = innerWidth, H = innerHeight;
     const min = W >= 900 ? .58 : W >= 700 ? .7 : 1;
-    document.querySelectorAll('body > header.band, main > section.band, body > section.band, body > section.duel').forEach(sec => {
+    document.querySelectorAll('body > header.band, main > section.band, body > section.band, body > section.duel, main > section.duel').forEach(sec => {
       if (sec.hasAttribute('data-nofit')) return;
       // Sections without a .wrap (a full-bleed split) scale as a whole.
       const wrap = sec.querySelector(':scope > .wrap') || sec;

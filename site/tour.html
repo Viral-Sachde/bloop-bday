@@ -3,23 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>How Bloop works · the scroll tour</title>
-<meta name="description" content="Learn Bloop in one scroll: why the phone calendar fails birthdays (12 am or 12 pm?), then add someone, read a screenshot, get the 11:55 pm heads-up and the 12:00 am ping, and land first.">
+<title>How Bloop works: a birthday reminder in one scroll</title>
+<meta name="description" content="See why calendar birthday reminders are fiddly to set up, then add someone, get the 11:55 pm heads-up and the 12:00 am ping, and wish first.">
 <link rel="canonical" href="https://bloop-bday.vercel.app/tour">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Bloop">
 <meta property="og:locale" content="en_US">
 <meta property="og:url" content="https://bloop-bday.vercel.app/tour">
-<meta property="og:title" content="How Bloop works · the scroll tour">
-<meta property="og:description" content="Learn Bloop in one scroll: why the phone calendar fails birthdays (12 am or 12 pm?), then add someone, read a screenshot, get the 11:55 pm heads-up and the 12:00 am ping, and land first.">
+<meta property="og:title" content="How Bloop works: a birthday reminder in one scroll">
+<meta property="og:description" content="See why calendar birthday reminders are fiddly to set up, then add someone, get the 11:55 pm heads-up and the 12:00 am ping, and wish first.">
 <meta property="og:image" content="https://bloop-bday.vercel.app/og/tour.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="How Bloop works · the scroll tour">
+<meta property="og:image:alt" content="How Bloop works: a birthday reminder in one scroll">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="How Bloop works · the scroll tour">
-<meta name="twitter:description" content="Learn Bloop in one scroll: why the phone calendar fails birthdays (12 am or 12 pm?), then add someone, read a screenshot, get the 11:55 pm heads-up and the 12:00 am ping, and land first.">
+<meta name="twitter:title" content="How Bloop works: a birthday reminder in one scroll">
+<meta name="twitter:description" content="See why calendar birthday reminders are fiddly to set up, then add someone, get the 11:55 pm heads-up and the 12:00 am ping, and wish first.">
 <meta name="twitter:image" content="https://bloop-bday.vercel.app/og/tour.jpg">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/icon-32.png" sizes="32x32" type="image/png">
@@ -28,14 +28,14 @@
 <meta name="theme-color" content="#17154F">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..900&family=Pixelify+Sans:wght@500..700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..900&display=swap">
 <link rel="stylesheet" href="bloop.css">
 <link rel="stylesheet" href="site.css">
 <style>
 /* VOICE   a bedtime story told by the clock: calm at 9 pm, frantic at 11:55, triumphant at 12:01
    IDEA    scroll is time. the sky darkens, the clock hands move, the phone plays each scene
    PICTURE a sticky drawn phone beside a big clock, chapters sliding past like sticky notes
-   LAYOUT  laptop: chapters left, phone + clock right. phone: phone pinned on top, chapters below */
+   LAYOUT  laptop: chapters left, phone + clock right. phone: clock bar on top, each chapter owns its screen */
 
 .intro { padding-bottom: clamp(70px, 10vw, 140px); background: linear-gradient(180deg, #5A34A6 0%, #3D40D2 55%, #2B3FD4 100%); }
 .intro .hint { display: inline-flex; align-items: center; gap: 12px; margin-top: 34px; font-weight: 700; color: var(--paper); }
@@ -263,35 +263,28 @@
   .prog { grid-area: prog; position: static; transform: none; align-self: start; grid-auto-flow: column; justify-content: center; margin-top: 26px; }
   .device.tall { width: min(300px, 22vw, calc((100svh - 60px) / 2.15)); }
 }
+.tbar { display: none; }
+.step .scene { display: none; }
 @media (max-width: 860px) {
-  .sgrid { grid-template-columns: minmax(0, 1fr); }
-  .rail { order: -1; position: sticky; top: 0; z-index: 2; height: 0; }
-  .pin { height: auto; padding-top: max(10px, env(safe-area-inset-top, 0px)); display: block; }
-  .pinwrap { justify-items: center; }
-  .device.tall { width: min(200px, 48vw); border-radius: 26px; padding: 8px; }
-  .device.tall .screen { border-radius: 19px; }
-  .device.tall .scr { zoom: .64; }
-  .pinwrap { width: 100%; }
-  .clock { left: 0; top: 18px; width: 64px; }
-  .clock .face { border-width: 3px; }
-  .clock .face i { transform: rotate(calc(var(--n) * 30deg)) translateY(-21px); height: 4px; width: 2px; }
-  .clock .face i:nth-child(3n+1) { height: 5px; width: 2px; }
-  .clock .h { height: 14px; width: 4px; margin-left: -2px; } .clock .m { height: 21px; width: 2px; margin-left: -1px; }
-  .clock .face::after { width: 7px; height: 7px; margin: -3.5px; }
-  .clock .dig { font-size: 13px; margin-top: 6px; }
-  .clock .bell { width: 18px; height: 10px; top: -7px; }
-  .clock .bell.l { left: 2px; } .clock .bell.r { right: 2px; }
-  .prog { right: 6px; top: 24px; transform: none; gap: 7px; }
-  .step.past .inner { opacity: 0; }
-  .outro { padding-top: calc(min(200px, 48vw) * 2.15 + 60px); }
+  .sgrid { grid-template-columns: minmax(0, 1fr); padding: 0 max(5vw, 18px); }
+  .rail { display: none; }
+  .tbar { display: flex; position: sticky; top: 0; z-index: 6; align-items: center; justify-content: space-between; gap: 12px; padding: calc(10px + env(safe-area-inset-top, 0px)) 18px 10px; background: var(--ink); color: var(--cream); font-weight: 700; font-size: 15px; }
+  .tbar b { font-size: 20px; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+  .tbar .meter-line { position: absolute; left: 0; bottom: 0; height: 3px; width: calc(var(--p) * 100%); background: var(--go); }
+  .steps { padding: 28px 0 8px; }
+  .step { min-height: 0; display: grid; justify-items: center; gap: 14px; padding: 0 0 56px; scroll-margin-top: 64px; }
+  .step .inner { opacity: 1; transform: none; max-width: 470px; width: 100%; }
+  .step .scene { display: block; }
+  .step .scene.device { width: min(264px, 100%); border-radius: 30px; padding: 9px; }
+  .step .scene .screen { border-radius: 22px; }
+  .step .scene .scr { opacity: 1; zoom: .84; }
+  .outro { padding-top: 24px; }
   .intro .cloud { display: none; }
-  .steps { padding: calc(min(200px, 48vw) * 2.15 + 40px) 0 30vh; }
-  .step { min-height: 75vh; align-content: end; padding-bottom: 6vh; }
-  .step .inner { max-width: none; }
 }
-@media (max-width: 860px) and (max-height: 700px) { .device.tall { width: min(160px, 40vw); } .steps { padding-top: calc(min(160px, 40vw) * 2.15 + 40px); } }
+@media (max-width: 340px) { .step .scene .scr { zoom: .74; } .step .scene.device { width: 236px; } }
 @media (prefers-reduced-motion: reduce) { .scr *, .scr { animation: none !important; } .s1 .swipe { display: none; } .s2 .r .ok, .s5 .burst, .s8 .m.me .first { transform: none; } .notif { transform: none; } .s2 .found { transform: none; } .form .in .typed { width: auto; } .scal .huh p { opacity: 1; } }
 </style>
+<link rel="stylesheet" href="/mobile.css">
 </head>
 <body>
 
@@ -328,20 +321,22 @@
     <span class="st" style="top:88%;right:40%" data-art="sparkle"></span>
   </div>
 
+  <div class="tbar" aria-hidden="true"><b id="tbt">9:41 pm</b><span id="tbc">chapter 1 of 10</span><i class="meter-line"></i></div>
+
   <div class="sgrid">
     <div class="steps" id="steps">
       <article class="step" data-s="0">
         <div class="inner">
           <div class="num"><b>9:41 pm</b><span>chapter 1 · the forgetting</span></div>
           <h2>you forget. it's fine. everyone does.</h2>
-          <p>aman's birthday is at midnight. there's a sticky note somewhere, a calendar alert set for 9 am, and a busy brain. watch the clock.</p>
+          <p>aman's birthday is at midnight. there's a sticky note somewhere, a calendar event you meant to finish, and a busy brain. watch the clock.</p>
         </div>
       </article>
       <article class="step" data-s="cal">
         <div class="inner">
           <div class="num"><b>9:43 pm</b><span>chapter 2 · the calendar way</span></div>
           <h2>the calendar way: eight fields and a guess.</h2>
-          <p>is midnight 12 am or 12 pm? pick wrong and the alert fires at lunch. make it all-day and it buzzes at 9 am, between the dentist and standup. skip "repeat yearly" and it's gone next year. and it never writes the wish.</p>
+          <p>is midnight 12 am or 12 pm? pick wrong and the alert fires at lunch. tick all-day and the app picks the alert time, not you. skip "repeat yearly" and it's gone next year. and it never writes the wish.</p>
         </div>
       </article>
       <article class="step" data-s="1">
@@ -399,7 +394,7 @@
         <div class="inner">
           <div class="num"><b>12:01 am</b><span>chapter 10 · first</span></div>
           <h2>first in the chat. every time.</h2>
-          <p>everyone else wakes up to a 9 am alert. your wish is already at the top. that's the whole app.</p>
+          <p>everyone else is still asleep. your wish is already at the top. that's the whole app.</p>
         </div>
       </article>
     </div>
@@ -433,10 +428,10 @@
                   <div class="f"><b>time zone</b><span>auto?</span></div>
                   <div class="f bad"><b>repeat</b><span>never</span></div>
                 </div>
-                <div class="grp"><div class="f bad"><b>alert</b><span>on day (9:00 am)</span></div><div class="f"><b>calendar</b><span>work</span></div></div>
+                <div class="grp"><div class="f bad"><b>alert</b><span>default</span></div><div class="f"><b>calendar</b><span>work</span></div></div>
                 <div class="huh">
                   <p style="--i:0">12 am or 12 pm? one tap from lunch.</p>
-                  <p style="--i:1">all-day alerts ring at 9 am.</p>
+                  <p style="--i:1">all-day picks its own alert time.</p>
                   <p style="--i:2">looks like every other meeting.</p>
                 </div>
               </div>
@@ -532,7 +527,7 @@
       <a href="/tour">the tour</a><a href="https://github.com/Viral-Sachde/bloop-bday/releases/latest">download</a>
       <a href="/features">features</a><a href="https://github.com/Viral-Sachde/bloop-bday">source on github</a>
       <a href="/compare">compare</a><a href="https://github.com/Viral-Sachde/bloop-bday/issues">report a problem</a>
-      <a href="/about">about</a><a href="/brand">brand kit</a>
+      <a href="/about">about</a><a href="/brand">brand kit</a><a href="/privacy">privacy</a>
     </nav>
   </div>
 </footer>
@@ -564,7 +559,29 @@
   /* minutes after 9 pm at each chapter; the clock interpolates between them as you scroll */
   const T = [41, 43, 45, 52, 70, 175, 180, 180.4, 181, 181.6];
   const fmt = m => { const t = 21 * 60 + m, h = Math.floor(t / 60) % 24, mm = Math.floor(t % 60); const h12 = h % 12 || 12; return [`${h12}:${String(mm).padStart(2, '0')}`, h >= 12 && h < 24 ? 'pm' : 'am']; };
+  /* on phones each scene moves into its own chapter; on wide screens they share the pinned phone */
+  const screen = document.getElementById('screen'), tbt = document.getElementById('tbt'), tbc = document.getElementById('tbc');
+  const narrow = matchMedia('(max-width: 860px)');
+  const DARK = [1, 2, 4, 7, 9];
+  const times = steps.map(s => s.querySelector('.num b').textContent);
+  const scenes = steps.map((step, i) => {
+    const d = document.createElement('div');
+    d.className = 'device scene';
+    d.setAttribute('role', 'img');
+    d.setAttribute('aria-label', 'Bloop on a phone: ' + step.querySelector('h2').textContent);
+    d.innerHTML = `<div class="screen"><div class="sbar${DARK.includes(i) ? ' dark' : ''}"><span>${times[i].replace(/ [ap]m/, '')}</span><span>●●● 92</span></div></div>`;
+    step.prepend(d);
+    return d;
+  });
+  const play = (s, on) => { s.classList.remove('on'); if (on) { void s.offsetWidth; s.classList.add('on'); } };
+  const seen = new IntersectionObserver(es => es.forEach(e => { if (narrow.matches) play(scrs[scenes.indexOf(e.target)], e.isIntersecting); }), { threshold: .45 });
+  scenes.forEach(d => seen.observe(d));
+  const place = () => {
+    scrs.forEach((s, i) => (narrow.matches ? scenes[i].firstElementChild : screen).append(s));
+    active = -1;
+  };
   let active = -1;
+  place();
   const tones = [...document.querySelectorAll('#tones span')], wbub = document.getElementById('wbub');
   const WISH = { sweet: 'happy birthday, aman! hope today feels as warm as you make everyone around you feel.', funny: "happy birthday aman! you're not getting older, you're just leveling up. loading... 98%.", short: 'happy birthday, aman!', hype: "IT'S YOUR DAY, AMAN! make it loud, make it legendary!", formal: 'wishing you a very happy birthday, aman. may the year ahead bring you health and success.' };
   let toneTimer = 0;
@@ -572,11 +589,10 @@
     if (i === active) return;
     active = i;
     steps.forEach((s, k) => { s.classList.toggle('on', k === i); s.classList.toggle('past', k < i); });
-    scrs.forEach((s, k) => {
-      if (k === i) { s.classList.remove('on'); void s.offsetWidth; s.classList.add('on'); } else s.classList.remove('on');
-    });
+    if (!narrow.matches) scrs.forEach((s, k) => play(s, k === i));
+    tbc.textContent = `chapter ${i + 1} of ${steps.length}`;
     dots.forEach((d, k) => d.classList.toggle('on', k === i));
-    sbar.classList.toggle('dark', [1, 2, 4, 7, 9].includes(i));
+    sbar.classList.toggle('dark', DARK.includes(i));
     pin.classList.toggle('ringing', i === 6);
     clearInterval(toneTimer);
     if (i === 7) {
@@ -591,7 +607,7 @@
     const p = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - vh)));
     story.style.setProperty('--p', p.toFixed(4));
     /* which chapter is nearest the reading line */
-    const line = vh * (innerWidth <= 860 ? .72 : .5);
+    const line = vh * .5;
     let best = 0, bd = 1e9, centers = [];
     steps.forEach((s, k) => { const b = s.querySelector('.inner').getBoundingClientRect(); const c = (b.top + b.bottom) / 2; centers.push(c); const d = Math.abs(c - line); if (d < bd) { bd = d; best = k; } });
     setActive(best);
@@ -607,11 +623,13 @@
     face.style.setProperty('--ha', `${((t / 60) % 12) * 30}deg`);
     const [hm, ap] = fmt(m);
     dig.textContent = `${hm} ${ap}`;
+    tbt.textContent = `${hm} ${ap}`;
     sbt.textContent = hm;
   };
   let raf = 0;
   addEventListener('scroll', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(onScroll); }, { passive: true });
   addEventListener('resize', onScroll);
+  narrow.addEventListener('change', () => { place(); onScroll(); });
   onScroll();
 
   document.querySelectorAll('[data-play]').forEach(b => b.addEventListener('click', () => B.sound(b.dataset.play)));

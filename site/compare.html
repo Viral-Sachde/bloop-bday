@@ -3,23 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Bloop vs the phone calendar · who reminds you first?</title>
-<meta name="description" content="Bloop next to the phone calendar, social apps and your own memory: who reminds you at midnight, who never mixes up 12 am and 12 pm, who writes the wish, and who needs an account.">
+<title>Bloop vs calendar birthday reminders</title>
+<meta name="description" content="Bloop next to the phone calendar, social apps and your own memory: setup, midnight timing, written wishes, privacy and whether you need an account.">
 <link rel="canonical" href="https://bloop-bday.vercel.app/compare">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Bloop">
 <meta property="og:locale" content="en_US">
 <meta property="og:url" content="https://bloop-bday.vercel.app/compare">
-<meta property="og:title" content="Bloop vs the phone calendar · who reminds you first?">
-<meta property="og:description" content="Bloop next to the phone calendar, social apps and your own memory: who reminds you at midnight, who never mixes up 12 am and 12 pm, who writes the wish, and who needs an account.">
+<meta property="og:title" content="Bloop vs calendar birthday reminders">
+<meta property="og:description" content="Bloop next to the phone calendar, social apps and your own memory: setup, midnight timing, written wishes, privacy and whether you need an account.">
 <meta property="og:image" content="https://bloop-bday.vercel.app/og/compare.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Bloop vs the phone calendar · who reminds you first?">
+<meta property="og:image:alt" content="Bloop vs calendar birthday reminders">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Bloop vs the phone calendar · who reminds you first?">
-<meta name="twitter:description" content="Bloop next to the phone calendar, social apps and your own memory: who reminds you at midnight, who never mixes up 12 am and 12 pm, who writes the wish, and who needs an account.">
+<meta name="twitter:title" content="Bloop vs calendar birthday reminders">
+<meta name="twitter:description" content="Bloop next to the phone calendar, social apps and your own memory: setup, midnight timing, written wishes, privacy and whether you need an account.">
 <meta name="twitter:image" content="https://bloop-bday.vercel.app/og/compare.jpg">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/icon-32.png" sizes="32x32" type="image/png">
@@ -28,7 +28,7 @@
 <meta name="theme-color" content="#2B3FD4">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..900&family=Pixelify+Sans:wght@500..700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..900&display=swap">
 <link rel="stylesheet" href="bloop.css">
 <link rel="stylesheet" href="site.css">
 <style>
@@ -168,6 +168,7 @@
   .total { display: flex; }
 }
 </style>
+<link rel="stylesheet" href="/mobile.css">
 </head>
 <body>
 
@@ -251,7 +252,7 @@
       <a href="/tour">the tour</a><a href="https://github.com/Viral-Sachde/bloop-bday/releases/latest">download</a>
       <a href="/features">features</a><a href="https://github.com/Viral-Sachde/bloop-bday">source on github</a>
       <a href="/compare">compare</a><a href="https://github.com/Viral-Sachde/bloop-bday/issues">report a problem</a>
-      <a href="/about">about</a><a href="/brand">brand kit</a>
+      <a href="/about">about</a><a href="/brand">brand kit</a><a href="/privacy">privacy</a>
     </nav>
   </div>
 </footer>
@@ -268,7 +269,7 @@
   const clock = m => { const t = (22 * 60 + m) % 1440, h = Math.floor(t / 60), mm = t % 60; return [`${h % 12 || 12}:${String(mm).padStart(2, '0')}`, h < 12 ? 'am' : 'pm']; };
   const LANES = [
     { id: 'bloop', name: 'bloop', tile: 't-go', art: 'mikan', marks: [[115, '11:55 heads-up', 'meh a-r'], [120, '12:00 ping', 'win a-l']], at: 120, note: 'wish ready' },
-    { id: 'cal', name: 'phone calendar', tile: 't-sky', art: 'cloud', marks: [[660, '9:00 alert', 'late']], at: 660, note: 'in a meeting' },
+    { id: 'cal', name: 'phone calendar', tile: 't-sky', art: 'cloud', marks: [[660, 'default alert', 'late']], at: 660, note: 'left on default' },
     { id: 'fb', name: 'facebook', tile: 't-lilac', art: 'pair', marks: [[600, 'if you open it', 'late']], at: 600, note: 'if you open it' },
     { id: 'snap', name: 'snapchat', tile: 't-butter', art: 'star', marks: [[690, 'a cake emoji', 'late']], at: 690, note: 'a 🎂 next to their name' },
     { id: 'note', name: 'sticky note', tile: 't-peach', art: 'flower', marks: [[SPAN, 'lost it', 'dnf']], at: Infinity, note: 'did not finish' },
@@ -306,7 +307,7 @@
     board.innerHTML = order.map((l, i) => {
       const done = l.at <= upTo || (upTo >= SPAN);
       const when = l.at === Infinity ? 'dnf' : l.at > SPAN ? 'after 10 am' : clock(l.at).join(' ');
-      return `<li class="${done ? 'in' : ''}"><b>${l.at === Infinity ? '—' : i + 1 + (['st', 'nd', 'rd'][i] || 'th')}</b><span>${esc(l.name)}</span><small>${when} · ${esc(l.note)}</small></li>`;
+      return `<li class="${done ? 'in' : ''}"><b>${l.at === Infinity ? 'x' : i + 1 + (['st', 'nd', 'rd'][i] || 'th')}</b><span>${esc(l.name)}</span><small>${when} · ${esc(l.note)}</small></li>`;
     }).join('');
   };
   drawBoard(-1);

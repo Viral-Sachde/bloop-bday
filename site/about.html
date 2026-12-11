@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>About Bloop · made by a forgetter, for forgetters</title>
-<meta name="description" content="Why Bloop exists: the phone calendar reminds you at 9 am, after everyone else already wished. Bloop was made by a forgetter so the wish lands first.">
+<meta name="description" content="Why Bloop exists: setting a birthday reminder in a calendar takes too many choices. In Bloop you add a name and a date, and midnight is set.">
 <link rel="canonical" href="https://bloop-bday.vercel.app/about">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta property="og:type" content="website">
@@ -12,14 +12,14 @@
 <meta property="og:locale" content="en_US">
 <meta property="og:url" content="https://bloop-bday.vercel.app/about">
 <meta property="og:title" content="About Bloop · made by a forgetter, for forgetters">
-<meta property="og:description" content="Why Bloop exists: the phone calendar reminds you at 9 am, after everyone else already wished. Bloop was made by a forgetter so the wish lands first.">
+<meta property="og:description" content="Why Bloop exists: setting a birthday reminder in a calendar takes too many choices. In Bloop you add a name and a date, and midnight is set.">
 <meta property="og:image" content="https://bloop-bday.vercel.app/og/about.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="About Bloop · made by a forgetter, for forgetters">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="About Bloop · made by a forgetter, for forgetters">
-<meta name="twitter:description" content="Why Bloop exists: the phone calendar reminds you at 9 am, after everyone else already wished. Bloop was made by a forgetter so the wish lands first.">
+<meta name="twitter:description" content="Why Bloop exists: setting a birthday reminder in a calendar takes too many choices. In Bloop you add a name and a date, and midnight is set.">
 <meta name="twitter:image" content="https://bloop-bday.vercel.app/og/about.jpg">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/icon-32.png" sizes="32x32" type="image/png">
@@ -28,7 +28,7 @@
 <meta name="theme-color" content="#17154F">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..900&family=Pixelify+Sans:wght@500..700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..900&display=swap">
 <link rel="stylesheet" href="bloop.css">
 <link rel="stylesheet" href="site.css">
 <style>
@@ -166,6 +166,7 @@
   .bar i.on.max { animation: none; }
 }
 </style>
+<link rel="stylesheet" href="/mobile.css">
 </head>
 <body>
 
@@ -199,7 +200,7 @@
       <div class="confs" id="confs">
         <button type="button" aria-pressed="false">i've typed "happy belated" more than once this year.</button>
         <button type="button" aria-pressed="false">i found out from their instagram story. at lunch.</button>
-        <button type="button" aria-pressed="false">my calendar reminded me at 9 am. i was in a meeting.</button>
+        <button type="button" aria-pressed="false">i tried setting a calendar reminder and gave up halfway.</button>
         <button type="button" aria-pressed="false">i wrote it on a sticky note. then lost the sticky note.</button>
         <button type="button" aria-pressed="false">i know it's "sometime in october".</button>
         <button type="button" aria-pressed="false">i remembered at 11:58 pm. on the wrong day.</button>
@@ -261,9 +262,9 @@
     <span class="eyebrow">03 · why it fails</span>
     <h2 class="t-h1" style="margin-top:12px">three reasons it fails you.</h2>
     <div class="whys">
-      <article class="card sticker" data-reveal><span class="big">9:00</span><h3>it pings at 9 am.</h3><p>by then the group chat has 14 wishes and yours is number 15. midnight is when it counts.</p></article>
+      <article class="card sticker" data-reveal><span class="big">8</span><h3>too much to set.</h3><p>date, all-day, start time, am or pm, time zone, repeat, alert. one wrong choice and it rings late, or only once.</p></article>
       <article class="card sticker" data-reveal style="--d:.08s"><span class="big">=</span><h3>a birthday looks like a dentist.</h3><p>same little coloured bar, same font, same size. your best friend gets the same respect as "pay rent".</p></article>
-      <article class="card sticker" data-reveal style="--d:.16s"><span class="big">…</span><h3>it reminds you, then leaves.</h3><p>no wish, no idea what to say, no button to send it. you still have to do the hard part at 9 am in a meeting.</p></article>
+      <article class="card sticker" data-reveal style="--d:.16s"><span class="big">…</span><h3>it reminds you, then leaves.</h3><p>no wish, no idea what to say, no button to send it. the hard part is still yours.</p></article>
     </div>
   </div>
 </section>
@@ -288,9 +289,9 @@
   <div class="wrap">
     <div class="note" data-reveal>
       <p>i've lost count of the "happy belated" texts i've sent. each one stung more, because they went to people i'd move a flight for.</p>
-      <p>caring was never the problem. timing was. a 9 am calendar alert only tells you you're late. bloop warns you the night before, hands you the words, and gets out of the way.</p>
+      <p>caring was never the problem. timing was. and a calendar makes you set that timing by hand, every time. bloop warns you the night before, hands you the words, and gets out of the way.</p>
       <p>if you forget too: hi. this one's for us.</p>
-      <div class="sig"><span data-art="mumble" aria-hidden="true"></span>— viral sachde, forgetter, and the person who built bloop</div>
+      <div class="sig"><span data-art="mumble" aria-hidden="true"></span>viral sachde, forgetter, and the person who built bloop</div>
     </div>
   </div>
 </section>
@@ -305,7 +306,7 @@
       <a href="/tour">the tour</a><a href="https://github.com/Viral-Sachde/bloop-bday/releases/latest">download</a>
       <a href="/features">features</a><a href="https://github.com/Viral-Sachde/bloop-bday">source on github</a>
       <a href="/compare">compare</a><a href="https://github.com/Viral-Sachde/bloop-bday/issues">report a problem</a>
-      <a href="/about">about</a><a href="/brand">brand kit</a>
+      <a href="/about">about</a><a href="/brand">brand kit</a><a href="/privacy">privacy</a>
     </nav>
   </div>
 </footer>
@@ -376,7 +377,7 @@
     playing = false; cancelAnimationFrame(raf);
     const s = (performance.now() - t0) / 1000; show(s); timer.classList.add('done'); ev.classList.add('found');
     if (B.sound) B.sound('chime');
-    $('verdict').textContent = s < 4 ? `${s.toFixed(1)} seconds. fast! and it'd still ping you at 9 am, after everyone else.` : s < 12 ? `${s.toFixed(1)} seconds of squinting. now imagine doing that every single day.` : `${s.toFixed(1)} seconds. yeah. that's the problem.`;
+    $('verdict').textContent = s < 4 ? `${s.toFixed(1)} seconds. fast! and you'd still have to set the reminder yourself.` : s < 12 ? `${s.toFixed(1)} seconds of squinting. now imagine doing that every single day.` : `${s.toFixed(1)} seconds. yeah. that's the problem.`;
     $('tidy').hidden = false;
   });
   $('tidy').addEventListener('click', () => {

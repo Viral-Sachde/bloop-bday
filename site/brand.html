@@ -28,14 +28,14 @@
 <meta name="claude:search" content="Brand kit and design system for Bloop, a birthday reminder app. Shows colour tokens for skies and pop colours, the grain recipe, Geist type scale, the balloon-clock logo, the cartoon cast (a tangerine, a birthday candle, three balloons, a blue blob, an anniversary pair, a star), live components like hold-to-send buttons, chips, tabs, dot-matrix charts and list rows, plus voice rules.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..900&family=Pixelify+Sans:wght@500..700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..900&display=swap">
 <link rel="stylesheet" href="bloop.css">
 <style>
 /* VOICE   a studio brand book, as loud as the product
    IDEA    a sticker sheet: every token, character and part cut out on its own card
    PICTURE the cast lined up on the day sky, at full size
    COLOUR  the brand's own: skies, ink cards, pop pink, go green, alarm red
-   TYPE    Geist 800 + Geist, Pixelify Sans for device screens
+   TYPE    Geist 800 + Geist, numbers included
    LAYOUT  sticky section bar, then bands that alternate cream and colour */
 .bar { position: sticky; top: 0; z-index: 20; background: var(--ink); color: var(--cream); display: flex; align-items: center; gap: 22px; padding: 10px max(5vw, 16px); overflow-x: auto; }
 .bar a { text-decoration: none; font-weight: 600; font-size: 15px; white-space: nowrap; flex: none; min-height: 36px; display: inline-flex; align-items: center; }
@@ -91,6 +91,7 @@ pre { background: var(--ink); color: var(--cream); padding: 20px; border-radius:
 @media (max-width: 900px) { .cast, .g4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .g3, .skies { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 600px) { .g2 { grid-template-columns: minmax(0, 1fr); } .spec > div { grid-template-columns: minmax(0, 1fr); gap: 6px; } .cast figcaption b { font-size: 18px; } }
 </style>
+<link rel="stylesheet" href="/mobile.css">
 </head>
 <body>
 <nav class="bar" aria-label="Sections">
@@ -173,7 +174,7 @@ pre { background: var(--ink); color: var(--cream); padding: 20px; border-radius:
 <section class="band sec" id="type" style="background:var(--paper)">
   <div class="wrap">
     <h2 class="t-h1">type</h2>
-    <p class="lede">geist does everything, set tight and heavy for display, the way anthropic's and byte's grotesks are. pixelify sans only lives on drawn device screens. everything is lowercase except people's names.</p>
+    <p class="lede">geist does everything, set tight and heavy for display. numbers use the same face so a time reads at a glance. everything is lowercase except people's names.</p>
     <div class="spec">
       <div><small><b>poster</b>800 · 60 to 136px · -0.06em</small><span class="t-poster" style="font-size:clamp(48px,7vw,96px)">never miss a midnight.</span></div>
       <div><small><b>headline</b>800 · 40 to 72px · -0.045em</small><span class="t-h1">every date, in one list.</span></div>
@@ -181,7 +182,7 @@ pre { background: var(--ink); color: var(--cream); padding: 20px; border-radius:
       <div><small><b>card title</b>700 · 24px · -0.03em</small><span style="font-size:24px;font-weight:700;letter-spacing:-.03em">aman turns 25</span></div>
       <div><small><b>body</b>400 · 17px · 1.55</small><span>bloop pings you at 11:55 pm and again at 12:00 am sharp, with the wish already written.</span></div>
       <div><small><b>label</b>400 · 14 to 15px · muted</small><span class="label" style="color:var(--mute-l)">wishes in the group chat · 11:50 pm to 12:20 am</span></div>
-      <div><small><b>device screen</b>pixelify sans 700</small><span style="font-family:var(--pixel);font-weight:700;font-size:32px;background:#1F3FBF;color:#FFF6E8;padding:6px 14px;justify-self:start;border-radius:4px">12:00 am</span></div>
+      <div><small><b>device screen</b>geist 700</small><span style="font-family:var(--pixel);font-weight:700;font-size:32px;background:#1F3FBF;color:#FFF6E8;padding:6px 14px;justify-self:start;border-radius:4px">12:00 am</span></div>
     </div>
   </div>
 </section>
@@ -314,7 +315,7 @@ pre { background: var(--ink); color: var(--cream); padding: 20px; border-radius:
   document.querySelectorAll('.tabs button, .pills .pill').forEach(b => b.addEventListener('click', () => b.parentElement.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b))));
   const keys = ['sky', 'violet', 'dusk', 'peach', 'night', 'plum', 'magenta', 'pink', 'pink-deep', 'tang', 'go', 'go-hi', 'alarm', 'butter', 'blue', 'grass', 'lilac', 'ink', 'ink-2', 'cream', 'paper', 'sand', 'mute-d', 'mute-l', 'r'];
   const cs = getComputedStyle(document.documentElement);
-  const txt = ':root {\n' + keys.map(k => `  --${k}: ${cs.getPropertyValue('--' + k).trim()};`).join('\n') + '\n  --sans: "Geist", system-ui, sans-serif;\n  --pixel: "Pixelify Sans", monospace;\n}';
+  const txt = ':root {\n' + keys.map(k => `  --${k}: ${cs.getPropertyValue('--' + k).trim()};`).join('\n') + '\n  --sans: "Geist", system-ui, sans-serif;\n}';
   document.getElementById('tok').textContent = txt;
   const cp = document.getElementById('cp');
   cp.addEventListener('click', async () => { try { await navigator.clipboard.writeText(txt); cp.textContent = 'copied'; } catch (_) { cp.textContent = 'select to copy'; } setTimeout(() => cp.textContent = 'copy', 1500); });

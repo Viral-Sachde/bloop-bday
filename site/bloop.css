@@ -2,7 +2,7 @@
    VOICE  funky, warm, a little panicked about midnight; always lowercase
    IDEA   a sticker-sheet of grainy airbrushed cards floating in painted skies
    COLOUR skies (blue to peach, or night violet), warm-ink cards, pop pink actions, go green, alarm red
-   TYPE   Geist 800 tight for display, Geist for text, Pixelify Sans only on drawn device screens
+   TYPE   Geist 800 tight for display, Geist for text and every number
    SHAPE  near-square corners (3px), flat cards with no shadows, fine film grain over everything */
 
 :root {
@@ -36,7 +36,7 @@
   --mute-l: #6B5F59;   /* secondary text on cream */
   /* type */
   --sans: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --pixel: "Pixelify Sans", ui-monospace, monospace;
+  --pixel: var(--sans);   /* numbers must read at a glance: no pixel face */
   --r: 3px;
   /* gradients */
   --sky-day: linear-gradient(180deg, #2B3FD4 0%, #4B4FDC 26%, #8A5FD3 50%, #D877B0 70%, #F5A9A6 84%, #F9D1AF 100%);
@@ -207,3 +207,7 @@ h2 + .lede, h1 + .lede { margin-top: 20px; }
 .led i { aspect-ratio: 1; border-radius: 50%; background: #3A302E; scale: .7; transition: background-color .2s; transition-delay: calc(var(--c, 0) * 10ms); }
 .led i.on { background: var(--go); }
 .led i.on.tw { animation: twinkle var(--tw, 1s) linear infinite var(--td, 0s); }
+
+/* the setup a reminder needs, one chip a field */
+.fields { list-style: none; display: flex; flex-wrap: wrap; align-content: start; gap: 8px; margin: 20px 0 0; padding: 0; min-height: 84px; }
+.fields li { font-weight: 700; font-size: 15px; padding: 7px 11px; border-radius: 2px; background: color-mix(in srgb, currentColor 11%, transparent); }

@@ -41,7 +41,7 @@
 
   const blush = (x, y, rx = 7, ry = 4) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="#FF6FA0" opacity=".55" filter="url(#soft)"/>`;
   const dotEyes = (x1, x2, y, r = 2.6) => `<ellipse cx="${x1}" cy="${y}" rx="${r}" ry="${r * 1.2}" fill="#2A1712"/><ellipse cx="${x2}" cy="${y}" rx="${r}" ry="${r * 1.2}" fill="#2A1712"/><circle cx="${x1 + .8}" cy="${y - 1}" r=".9" fill="#fff"/><circle cx="${x2 + .8}" cy="${y - 1}" r=".9" fill="#fff"/>`;
-  const svg = (vb, body, label) => `<svg viewBox="${vb}" role="img" aria-label="${label}" preserveAspectRatio="xMidYMid meet">${body}</svg>`;
+  const svg = (vb, body, label) => `<svg viewBox="${vb}" ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'} preserveAspectRatio="xMidYMid meet">${body}</svg>`;
 
   /* seeded random for repeated texture */
   const rng = seed => () => (seed = seed * 16807 % 2147483647) / 2147483647;
