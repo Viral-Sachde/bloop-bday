@@ -72,3 +72,13 @@ body { min-height: 100vh; }
 .chip.red, .io-dir.out { background: var(--pink-deep); }
 /* reserve the hero dot chart's height before the script draws it */
 #mx-hero { aspect-ratio: 31 / 6.9; }
+
+/* forget-o-meter: the character sits in its own tile, never half out of the card */
+@media (min-width: 981px) {
+  .meter .face { width: 128px; height: 128px; margin: 0 auto 18px; background: var(--pink); border-radius: var(--r); overflow: hidden; display: flex; align-items: flex-end; justify-content: center; }
+  .meter .face > * { width: 112px; height: 116px; flex: none; }
+  .meter .face svg { width: 100%; height: 100%; }
+}
+/* checkbox stays level with its sentence */
+.confs button::before { top: calc(50% - 11px); }
+.confs button[aria-pressed="true"]::after { top: calc(50% - 5px); }
