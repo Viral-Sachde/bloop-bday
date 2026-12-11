@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Compare · bloop</title>
+<meta name="description" content="Bloop next to the phone calendar, social apps and your own memory: who reminds you first, who writes the wish, and who needs an account.">
+<meta name="theme-color" content="#2B3FD4">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='11.5' fill='%2322D36B'/%3E%3Cellipse cx='32' cy='27' rx='19' ry='21' fill='%23EE4FA8'/%3E%3Ccircle cx='32' cy='28' r='12' fill='%23FBF8F2'/%3E%3Cpath d='M32 28V19' stroke='%23231B1B' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..900&family=Pixelify+Sans:wght@500..700&display=swap">
+<link rel="stylesheet" href="bloop.css">
+<link rel="stylesheet" href="site.css">
+<style>
+/* VOICE   a race commentator who is very obviously on one side
+   IDEA    the night of aman's birthday, run as a race. then a head-to-head you pick
+   LAYOUT  race track (ink) → leaderboard, head-to-head card, three-step switch */
+
+/* 01 the race */
+.b-race { background: var(--ink); color: var(--cream); }
+.b-race .lede { color: var(--mute-d); }
+.race-top { display: flex; flex-wrap: wrap; gap: 16px 24px; align-items: center; margin-top: 36px; }
+.race-clock { font: 700 clamp(44px, 5vw, 64px)/1 var(--pixel); font-variant-numeric: tabular-nums; color: var(--paper); min-width: 5.2em; }
+.race-clock small { font-size: .45em; color: var(--mute-d); margin-left: 6px; }
+.race-top .btn { margin-left: auto; }
+.track { margin-top: 24px; position: relative; display: grid; gap: 8px; }
+.track .scale { display: grid; grid-template-columns: 168px minmax(0, 1fr); font: 600 12px/1 var(--sans); color: var(--mute-d); }
+.track .scale div { position: relative; height: 18px; }
+.track .scale span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+.track .scale span:first-child { transform: none; }
+.track .scale span:last-child { transform: translateX(-100%); }
+.lane { display: grid; grid-template-columns: 168px minmax(0, 1fr); align-items: center; min-height: 56px; }
+.lane .who { display: flex; gap: 10px; align-items: center; font-weight: 700; font-size: 16px; letter-spacing: -.02em; padding-right: 12px; }
+.lane .who .tile { width: 36px; height: 36px; }
+.lane .road { position: relative; height: 44px; background: #2E2524; border-radius: var(--r); }
+.lane .road::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: 2px dashed #463A38; }
+.lane .mid { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--pink); }
+.mk2 { position: absolute; top: 50%; transform: translate(-50%, -50%) scale(.6); opacity: .25; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; font: 700 12px/1 var(--sans); letter-spacing: -.01em; background: var(--sand); color: var(--ink); padding: 6px 8px; border-radius: 2px; transition: transform .35s cubic-bezier(.2, 1.6, .4, 1), opacity .2s; }
+.mk2.hit { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+.mk2.win { background: var(--go); }
+.mk2.late { background: var(--alarm); color: var(--paper); }
+.mk2.meh { background: var(--butter); }
+.mk2.dnf { background: transparent; color: var(--mute-d); box-shadow: inset 0 0 0 2px #463A38; }
+.mk2.a-r { transform: translate(calc(-100% - 2px), -50%) scale(.6); transform-origin: right; }
+.mk2.a-r.hit { transform: translate(calc(-100% - 2px), -50%) scale(1); }
+.mk2.a-l { transform: translate(2px, -50%) scale(.6); transform-origin: left; }
+.mk2.a-l.hit { transform: translate(2px, -50%) scale(1); }
+.mk2.a-e { transform: translate(-100%, -50%) scale(.6); transform-origin: right; }
+.mk2.a-e.hit { transform: translate(-100%, -50%) scale(1); }
+.mk2.off { left: auto !important; right: 6px; transform: translate(0, -50%) scale(.6); }
+.mk2.off.hit { transform: translate(0, -50%) scale(1); }
+.lane.bloop .road { background: #2C3A2E; }
+.head { position: absolute; top: -10px; bottom: -10px; width: 3px; background: var(--paper); border-radius: 2px; left: 0; z-index: 3; pointer-events: none; box-shadow: 0 0 0 3px rgba(251, 248, 242, .15); }
+.head::before { content: ""; position: absolute; top: -8px; left: -6px; border: 7.5px solid transparent; border-top: 9px solid var(--paper); }
+.headwrap { position: absolute; top: 18px; bottom: 0; left: 168px; right: 0; pointer-events: none; }
+.midlabel { position: absolute; top: -26px; transform: translateX(-50%); font: 700 12px/1 var(--sans); background: var(--pink); color: var(--paper); padding: 4px 6px; border-radius: 2px; white-space: nowrap; }
+
+.board { margin: 28px 0 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; counter-reset: place; }
+.board li { list-style: none; background: #2E2524; border-radius: var(--r); padding: 14px; min-height: 92px; display: grid; align-content: space-between; gap: 8px; opacity: .35; transform: translateY(6px); transition: opacity .25s, transform .35s cubic-bezier(.2, 1.6, .4, 1); }
+.board li.in { opacity: 1; transform: none; }
+.board li b { font: 700 28px/1 var(--pixel); }
+.board li span { font-weight: 700; font-size: 15px; letter-spacing: -.01em; }
+.board li small { color: var(--mute-d); font-size: 13px; }
+.board li:first-child.in { background: var(--go); color: var(--ink); }
+.board li:first-child.in small { color: #1A5A33; }
+.race-note { margin-top: 18px; color: var(--mute-d); font-size: 14px; max-width: 60em; }
+
+/* 02 head to head */
+.b-h2h { background: var(--cream); }
+.h2h { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 24px; margin-top: 40px; align-items: start; }
+.opp { display: grid; gap: 8px; }
+.opp button { all: unset; box-sizing: border-box; cursor: pointer; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px; align-items: center; background: var(--paper); border-radius: var(--r); padding: 14px 16px; font-weight: 700; font-size: 18px; letter-spacing: -.02em; transition: transform .15s; }
+.opp button small { display: block; font-weight: 500; font-size: 14px; color: var(--mute-l); letter-spacing: 0; margin-top: 2px; }
+.opp button .tile { width: 44px; height: 44px; }
+.opp button .sc { font: 700 15px/1 var(--pixel); color: var(--mute-l); }
+.opp button:hover { transform: translateX(4px); }
+.opp button:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.opp button[aria-pressed="true"] { background: var(--ink); color: var(--cream); transform: rotate(-.8deg); }
+.opp button[aria-pressed="true"] small, .opp button[aria-pressed="true"] .sc { color: var(--mute-d); }
+.vs { background: var(--paper); border-radius: var(--r); overflow: hidden; }
+.vs-hd { display: grid; grid-template-columns: minmax(0, 1fr) 88px 88px; align-items: end; gap: 8px; padding: 20px 20px 14px; background: var(--ink); color: var(--cream); }
+.vs-hd .score { font: 700 clamp(34px, 4vw, 48px)/1 var(--pixel); }
+.vs-hd .score em { font-style: normal; color: var(--go); }
+.vs-hd .col { text-align: center; font-weight: 700; font-size: 14px; }
+.vs-hd .col .tile { width: 40px; height: 40px; margin: 0 auto 6px; }
+.vs ul { margin: 0; padding: 0; }
+.vs li { list-style: none; display: grid; grid-template-columns: minmax(0, 1fr) 88px 88px; gap: 8px; align-items: center; padding: 14px 20px; border-top: 1px solid var(--sand); animation: rowin .35s backwards; }
+.vs li:nth-child(odd) { background: #F7F2EA; }
+.vs li b { display: block; font-size: 17px; letter-spacing: -.02em; }
+.vs li small { display: block; color: var(--mute-l); font-size: 14px; margin-top: 2px; }
+.vs li .cell { display: grid; justify-items: center; gap: 4px; font-size: 12px; color: var(--mute-l); text-align: center; line-height: 1.2; }
+@keyframes rowin { from { opacity: 0; transform: translateX(-10px); } }
+.vs .foot { padding: 14px 20px; font-size: 13px; color: var(--mute-l); border-top: 1px solid var(--sand); }
+.legend { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 16px; font-size: 14px; color: var(--mute-l); }
+.legend span { display: inline-flex; gap: 6px; align-items: center; }
+.legend .mk { width: 20px; height: 20px; transform: scale(.8); }
+
+/* 03 switching */
+.b-switch { background: var(--sky-meadow); color: var(--paper); }
+.b-switch .lede { color: #FFF4F0; }
+.steps3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 40px; counter-reset: s; }
+.steps3 .card h3 { font-size: 26px; letter-spacing: -.04em; margin-top: 14px; }
+.steps3 .card p { margin-top: 8px; color: var(--mute-l); font-size: 16px; line-height: 1.45; }
+.steps3 .t { font: 800 15px/1 var(--sans); background: var(--ink); color: var(--paper); padding: 5px 7px; border-radius: 2px; }
+.steps3 .card a { color: var(--ink); font-weight: 700; }
+.total { margin-top: 28px; display: inline-flex; gap: 14px; align-items: center; background: var(--ink); color: var(--cream); padding: 14px 20px; border-radius: var(--r); font-weight: 700; font-size: 18px; }
+.total b { font: 800 32px/1 var(--sans); letter-spacing: -.04em; color: var(--go); }
+
+@media (max-width: 1000px) {
+  .board { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .h2h { grid-template-columns: 1fr; }
+  .opp { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 680px) {
+  .track .scale, .lane { grid-template-columns: 1fr; }
+  .track .scale > i { display: none; }
+  .lane { gap: 6px; min-height: 0; margin-bottom: 6px; }
+  .lane .who { font-size: 14px; }
+  .lane .who .tile { width: 26px; height: 26px; }
+  .headwrap { left: 0; }
+  .lane .road { height: 36px; }
+  .midlabel { display: none; }
+  .track .scale span:nth-child(odd) { display: none; }
+  .track .scale span { transform: translateX(-50%) !important; }
+  .mk2 { font-size: 11px; padding: 5px 6px; }
+  .race-top .btn { margin-left: 0; width: 100%; }
+  .board { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .opp { grid-template-columns: 1fr; }
+  .opp button { padding: 10px 12px; font-size: 16px; }
+  .opp button .tile { width: 34px; height: 34px; }
+  .vs-hd, .vs li { grid-template-columns: minmax(0, 1fr) 58px 58px; padding-inline: 14px; }
+  .vs li b { font-size: 15px; }
+  .vs li small { font-size: 13px; }
+  .vs li .cell span { display: none; }
+  .steps3 { grid-template-columns: 1fr; }
+  .total { display: flex; }
+}
+</style>
+</head>
+<body>
+
+<header class="band sky-day phead" id="top">
+  <div class="wrap">
+    <nav class="nav" aria-label="Main">
+      <a class="brand" href="index.html"><span class="tile t-go js-mark"></span><span class="js-wm"></span></a>
+      <div class="links"><a href="tour.html">the tour</a><a href="features.html">features</a><a href="compare.html" aria-current="page">compare</a><a href="about.html">about</a></div>
+      <a class="btn cream small" href="https://github.com/Viral-Sachde/bloop-bday/releases/latest">download</a>
+    </nav>
+    <div class="ph-grid">
+      <div>
+        <div class="kicker">compare · totally unbiased*</div>
+        <h1 class="t-poster">bloop vs. everything you've tried.</h1>
+        <p class="lede">the calendar, the social apps, the sticky note, your own brain. we raced them all to aman's birthday. <span style="opacity:.75">*very biased.</span></p>
+      </div>
+      <div class="ph-art" aria-hidden="true"><span data-art="burst" data-l2="1st!"></span></div>
+    </div>
+  </div>
+</header>
+
+<main>
+<!-- 01 race -->
+<section class="band b-race" id="race">
+  <div class="wrap">
+    <span class="eyebrow">01 · race to midnight</span>
+    <h2 class="t-h1" style="margin-top:12px">aman turns 25 at midnight. who tells you first?</h2>
+    <p class="lede">six contestants, one night, 10 pm to 10 am. press go and watch. your memory is different every run, which is sort of the point.</p>
+    <div class="race-top">
+      <div class="race-clock" id="rclock" aria-live="off">10:00<small>pm</small></div>
+      <div class="tabs dark" role="group" aria-label="Race speed" id="speed"><button type="button" data-s="1" aria-pressed="true">normal</button><button type="button" data-s="2.5" aria-pressed="false">fast</button></div>
+      <button type="button" class="btn" id="run">run the night</button>
+    </div>
+    <div class="track" id="track">
+      <div class="scale" aria-hidden="true"><i></i><div id="scale"></div></div>
+      <div class="headwrap" aria-hidden="true"><span class="head" id="head"></span></div>
+    </div>
+    <ol class="board" id="board" aria-live="polite"></ol>
+    <p class="race-note">calendar and social-app times are typical defaults, not guarantees: some phones let you set an alert the evening before, and the social apps only nudge you if you happen to open them. bloop's times are its real defaults, and you can move them per person.</p>
+  </div>
+</section>
+
+<!-- 02 head to head -->
+<section class="band b-h2h" id="h2h">
+  <div class="wrap">
+    <span class="eyebrow">02 · head to head</span>
+    <h2 class="t-h1" style="margin-top:12px">pick an opponent.</h2>
+    <p class="lede">same nine questions for each. green is a yes, yellow is sort of, red is no.</p>
+    <div class="h2h">
+      <div class="opp" id="opp" role="group" aria-label="Opponent"></div>
+      <div>
+        <div class="vs" id="vs"></div>
+        <div class="legend"><span><i class="mk yes"></i>yes</span><span><i class="mk meh"></i>sort of</span><span><i class="mk no"></i>no</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 03 switching -->
+<section class="band b-switch" id="switch">
+  <div class="wrap">
+    <span class="eyebrow">03 · switching</span>
+    <h2 class="t-h1" style="margin-top:12px">switching takes about a minute.</h2>
+    <p class="lede">you don't have to type anyone in. bring them from wherever they already live.</p>
+    <div class="steps3">
+      <article class="card cream sticker" data-reveal><span class="t">~30s</span><h3>bring them in.</h3><p>from your contacts, a .vcf or .ics file, a pasted list, or a screenshot of the birthday list you already have somewhere. <a href="features.html#bring">see how</a></p></article>
+      <article class="card cream sticker" data-reveal style="--d:.08s"><span class="t">~20s</span><h3>set the night.</h3><p>keep 11:55 pm and midnight, or move the heads-up earlier for the early sleepers. pick a sound. <a href="features.html#remember">try the sounds</a></p></article>
+      <article class="card cream sticker" data-reveal style="--d:.16s"><span class="t">~10s</span><h3>go to sleep.</h3><p>seriously. bloop works offline and needs no account, so there's nothing else to set up.</p></article>
+    </div>
+    <div class="total">total <b>~60s</b> then never "happy belated" again</div>
+  </div>
+</section>
+</main>
+
+<a class="nextup" href="about.html"><div><span class="label">next</span><b>why i made this. (i forget. a lot.)</b></div><span class="arrow" aria-hidden="true">→</span></a>
+
+<footer class="band" style="padding-block:56px">
+  <div class="wrap">
+    <div><a class="brand" href="index.html"><span class="tile t-go js-mark" style="width:52px;height:52px"></span><span class="js-wm"></span></a><p>birthday and anniversary reminders timed for midnight, with the wish already written.</p></div>
+    <nav aria-label="Footer">
+      <a href="tour.html">the tour</a><a href="https://github.com/Viral-Sachde/bloop-bday/releases/latest">download</a>
+      <a href="features.html">features</a><a href="https://github.com/Viral-Sachde/bloop-bday">source on github</a>
+      <a href="compare.html">compare</a><a href="https://github.com/Viral-Sachde/bloop-bday/issues">report a problem</a>
+      <a href="about.html">about</a><a href="design-system.html">brand kit</a>
+    </nav>
+  </div>
+</footer>
+
+<script src="art.js"></script>
+<script src="site.js"></script>
+<script>
+{
+  const B = window.Bloop, $ = id => document.getElementById(id), esc = B.esc || (s => s);
+
+  /* 01 race. time is minutes after 10 pm, track is 0..720 (10 pm .. 10 am) */
+  const SPAN = 720, MID = 120;
+  const pct = m => (Math.min(m, SPAN) / SPAN * 100).toFixed(2) + '%';
+  const clock = m => { const t = (22 * 60 + m) % 1440, h = Math.floor(t / 60), mm = t % 60; return [`${h % 12 || 12}:${String(mm).padStart(2, '0')}`, h < 12 ? 'am' : 'pm']; };
+  const LANES = [
+    { id: 'bloop', name: 'bloop', tile: 't-go', art: 'mikan', marks: [[115, '11:55 heads-up', 'meh a-r'], [120, '12:00 ping', 'win a-l']], at: 120, note: 'wish ready' },
+    { id: 'cal', name: 'phone calendar', tile: 't-sky', art: 'cloud', marks: [[660, '9:00 alert', 'late']], at: 660, note: 'in a meeting' },
+    { id: 'fb', name: 'facebook', tile: 't-lilac', art: 'pair', marks: [[600, 'if you open it', 'late']], at: 600, note: 'if you open it' },
+    { id: 'snap', name: 'snapchat', tile: 't-butter', art: 'star', marks: [[690, 'a cake emoji', 'late']], at: 690, note: 'a cake by the name' },
+    { id: 'note', name: 'sticky note', tile: 't-peach', art: 'flower', marks: [[SPAN, 'lost it', 'dnf']], at: Infinity, note: 'did not finish' },
+    { id: 'mem', name: 'your memory', tile: 't-mint', art: 'mumble', marks: [], at: 0, note: '' },
+  ];
+  const MEM = [[190, '1:10 am, in bed', 'late', 'too late to text'], [560, 'in the shower', 'late', 'then forgot again'], [1080, '4 pm, via story', 'late', 'saw it on a story'], [Infinity, 'next week', 'dnf', '"happy belated"'], [125, '12:05! a miracle', 'meh', 'lucky night'], [840, 'at lunch', 'late', 'already 14 wishes']];
+
+  const scale = $('scale');
+  scale.innerHTML = [0, 120, 240, 360, 480, 600, 720].map(m => `<span style="left:${pct(m)}">${clock(m).join(' ')}</span>`).join('');
+  const track = $('track');
+  LANES.forEach(l => {
+    const d = document.createElement('div');
+    d.className = 'lane ' + l.id;
+    d.innerHTML = `<div class="who"><span class="tile ${l.tile}" data-art="${l.art}"></span>${l.name}</div><div class="road"><span class="mid" style="left:${pct(MID)}">${l.id === 'bloop' ? '<span class="midlabel">midnight</span>' : ''}</span></div>`;
+    track.appendChild(d); l.road = d.querySelector('.road');
+  });
+  B.paint(track);
+
+  const placeMarks = () => {
+    const mem = LANES.find(l => l.id === 'mem'), r = MEM[Math.floor(Math.random() * MEM.length)];
+    mem.marks = [[r[0], r[1], r[2]]]; mem.at = r[0]; mem.note = r[3];
+    LANES.forEach(l => {
+      l.road.querySelectorAll('.mk2').forEach(e => e.remove());
+      l.els = l.marks.map(([m, txt, cls]) => {
+        const e = document.createElement('span'), narrow = innerWidth < 680; e.className = `mk2 ${cls}${m > SPAN ? ' off' : m > SPAN * (narrow ? .7 : .85) && !/a-/.test(cls) ? ' a-e' : ''}`; e.textContent = m > SPAN && m !== Infinity ? txt + ' →' : narrow && txt === '11:55 heads-up' ? '11:55' : txt; e.style.left = pct(m); e.dataset.m = Math.min(m, SPAN);
+        l.road.appendChild(e); return e;
+      });
+    });
+  };
+  placeMarks();
+
+  const head = $('head'), rclock = $('rclock'), board = $('board');
+  const drawBoard = (upTo) => {
+    const order = [...LANES].sort((a, b) => a.at - b.at);
+    board.innerHTML = order.map((l, i) => {
+      const done = l.at <= upTo || (upTo >= SPAN);
+      const when = l.at === Infinity ? 'dnf' : l.at > SPAN ? 'after 10 am' : clock(l.at).join(' ');
+      return `<li class="${done ? 'in' : ''}"><b>${l.at === Infinity ? '—' : i + 1 + (['st', 'nd', 'rd'][i] || 'th')}</b><span>${esc(l.name)}</span><small>${when} · ${esc(l.note)}</small></li>`;
+    }).join('');
+  };
+  drawBoard(-1);
+  let speed = 1, raf = 0, running = false;
+  $('speed').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $('speed').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); speed = +b.dataset.s; });
+  const setT = m => {
+    head.style.left = pct(m); const [t, ap] = clock(Math.floor(m)); rclock.innerHTML = `${t}<small>${ap}</small>`;
+    LANES.forEach(l => l.els.forEach(e => { const hit = +e.dataset.m <= m; if (hit && !e.classList.contains('hit')) { e.classList.add('hit'); if (e.classList.contains('win') && B.sound) B.sound('chime'); } }));
+  };
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  $('run').addEventListener('click', () => {
+    if (running) return; running = true; $('run').textContent = 'running…';
+    placeMarks(); drawBoard(-1); LANES.forEach(l => l.els.forEach(e => e.classList.remove('hit')));
+    let m = 0, last = performance.now(), shown = -1;
+    if (reduce) { setT(SPAN); drawBoard(SPAN); running = false; $('run').textContent = 'run it again'; return; }
+    const step = now => {
+      m += (now - last) / 1000 * 95 * speed * (m > 125 && m < 560 ? 2.2 : 1); last = now;
+      if (m >= SPAN) m = SPAN;
+      setT(m);
+      const passed = LANES.filter(l => l.at <= m).length;
+      if (passed !== shown) { shown = passed; drawBoard(m); }
+      if (m < SPAN) raf = requestAnimationFrame(step);
+      else { drawBoard(SPAN); running = false; $('run').textContent = 'run it again'; }
+    };
+    raf = requestAnimationFrame(step);
+  });
+  setT(0);
+
+  /* 02 head to head. Y = yes, M = sort of, N = no */
+  const Q = [
+    ['tells you before midnight', 'a heads-up the night before'],
+    ['pings at 12:00 am', 'so you can be first'],
+    ['writes the wish for you', 'in a tone that fits them'],
+    ['sends it where they are', 'whatsapp chat, status, instagram'],
+    ['birthdays only', 'no meetings or feeds in the way'],
+    ['different times per person', 'mom gets hers earlier'],
+    ['imports from a screenshot', 'or contacts, files, a list'],
+    ['no account needed', 'nothing to sign into'],
+    ['works offline', 'airplane mode included'],
+  ];
+  const OPP = [
+    { id: 'cal', name: 'phone calendar', sub: 'google, samsung, etc.', tile: 't-sky', art: 'cloud', v: ['M', 'M', 'N', 'N', 'N', 'M', 'N', 'M', 'Y'], n: ['if you add an alert', 'if you set one', '', '', 'mixed with everything', 'per event, by hand', '', 'usually a google account', ''] },
+    { id: 'social', name: 'social apps', sub: 'facebook, snapchat', tile: 't-lilac', art: 'pair', v: ['N', 'N', 'M', 'M', 'N', 'N', 'N', 'N', 'N'], n: ['', 'on the day, if you open it', 'generic prompts', 'inside that app only', 'it\'s a feed', '', '', '', ''] },
+    { id: 'note', name: 'sticky note', sub: 'or a notes app', tile: 't-peach', art: 'flower', v: ['N', 'N', 'N', 'N', 'Y', 'N', 'N', 'Y', 'Y'], n: ['', '', '', '', 'if you don\'t lose it', '', '', '', ''] },
+    { id: 'mem', name: 'your memory', sub: 'good luck', tile: 't-mint', art: 'mumble', v: ['M', 'M', 'N', 'N', 'Y', 'N', 'N', 'Y', 'Y'], n: ['sometimes', 'on a good night', '', '', '', '', '', '', ''] },
+  ];
+  const mk = { Y: 'yes', M: 'meh', N: 'no' }, pts = { Y: 1, M: .5, N: 0 };
+  const score = o => o.v.reduce((s, x) => s + pts[x], 0);
+  const opp = $('opp'), vs = $('vs');
+  opp.innerHTML = OPP.map((o, i) => `<button type="button" data-i="${i}" aria-pressed="${i === 0}"><span class="tile ${o.tile}" data-art="${o.art}"></span><span>${o.name}<small>${o.sub}</small></span><span class="sc">${9}–${score(o)}</span></button>`).join('');
+  B.paint(opp);
+  const render = o => {
+    vs.innerHTML = `<div class="vs-hd"><div><div class="label">bloop vs. ${o.name}</div><div class="score"><em>9</em>–${score(o)}</div></div><div class="col"><span class="tile t-go" data-art="mikan"></span>bloop</div><div class="col"><span class="tile ${o.tile}" data-art="${o.art}"></span>${o.name.split(' ').pop()}</div></div>
+      <ul>${Q.map((q, i) => `<li style="animation-delay:${i * 40}ms"><div><b>${q[0]}</b><small>${q[1]}</small></div><div class="cell"><i class="mk yes" aria-label="yes"></i></div><div class="cell"><i class="mk ${mk[o.v[i]]}" aria-label="${{ Y: 'yes', M: 'sort of', N: 'no' }[o.v[i]]}"></i>${o.n[i] ? `<span>${o.n[i]}</span>` : ''}</div></li>`).join('')}</ul>
+      <div class="foot">half a point for "sort of". based on how these usually work out of the box; your phone may differ.</div>`;
+    B.paint(vs);
+  };
+  render(OPP[0]);
+  opp.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; opp.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); render(OPP[+b.dataset.i]); if (B.sound) B.sound('pop'); });
+}
+</script>
+</body>
+</html>

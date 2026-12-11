@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The tour · bloop</title>
+<meta name="description" content="Learn Bloop in one scroll: add someone, read a screenshot, get the 11:55 pm heads-up and the 12:00 am ping, pick a wish, send it as a card, land first.">
+<meta name="theme-color" content="#17154F">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='11.5' fill='%2322D36B'/%3E%3Cellipse cx='32' cy='27' rx='19' ry='21' fill='%23EE4FA8'/%3E%3Ccircle cx='32' cy='28' r='12' fill='%23FBF8F2'/%3E%3Cpath d='M32 28V19' stroke='%23231B1B' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..900&family=Pixelify+Sans:wght@500..700&display=swap">
+<link rel="stylesheet" href="bloop.css">
+<link rel="stylesheet" href="site.css">
+<style>
+/* VOICE   a bedtime story told by the clock: calm at 9 pm, frantic at 11:55, triumphant at 12:01
+   IDEA    scroll is time. the sky darkens, the clock hands move, the phone plays each scene
+   PICTURE a sticky drawn phone beside a big clock, chapters sliding past like sticky notes
+   LAYOUT  laptop: chapters left, phone + clock right. phone: phone pinned on top, chapters below */
+
+.intro { padding-bottom: clamp(70px, 10vw, 140px); background: linear-gradient(180deg, #5A34A6 0%, #3D40D2 55%, #2B3FD4 100%); }
+.intro .hint { display: inline-flex; align-items: center; gap: 12px; margin-top: 34px; font-weight: 700; color: var(--paper); }
+.intro .hint .mouse { width: 26px; height: 40px; border: 2.5px solid currentColor; border-radius: 13px; position: relative; }
+.intro .hint .mouse::after { content: ""; position: absolute; left: 50%; top: 7px; width: 4px; height: 8px; margin-left: -2px; border-radius: 2px; background: var(--butter); animation: wheel 1.4s ease-in-out infinite; }
+@keyframes wheel { 0% { transform: translateY(0); opacity: 1; } 80% { transform: translateY(12px); opacity: 0; } 100% { opacity: 0; } }
+
+/* the story: a pinned sky behind everything, then chapters and the rail */
+.story { position: relative; --p: 0; }
+.skybox { position: sticky; top: 0; height: 100vh; height: 100svh; margin-bottom: -100vh; margin-bottom: -100svh; overflow: hidden; z-index: 0; }
+.skybox > div { position: absolute; inset: 0; }
+.sk-day { background: var(--sky-day); }
+.sk-dusk { background: linear-gradient(180deg, #2B3FD4, #5A55DA 35%, #A968C4 70%, #EE8AA0); opacity: clamp(0, calc(var(--p) * 3 - .4), 1); }
+.sk-night { background: var(--sky-night); opacity: clamp(0, calc(var(--p) * 3 - 1.3), 1); }
+.sk-dawn { background: linear-gradient(180deg, #5A34A6, #C55DB3 50%, #EE4FA8); opacity: clamp(0, calc(var(--p) * 8 - 7.2), 1); }
+.skybox .cl { position: absolute; width: 220px; opacity: calc(1 - var(--p) * 1.6); transition: opacity .2s; }
+.skybox .st { position: absolute; width: 16px; opacity: clamp(0, calc(var(--p) * 3 - 1.2), 1); }
+.skybox .moon { position: absolute; left: 4%; top: calc(70% - var(--p) * 52%); width: 90px; height: 90px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #FFF8E6, #FFE7A8 60%, #F5C86A); box-shadow: 0 0 60px rgba(255, 231, 168, .45); opacity: clamp(0, calc(var(--p) * 3 - 1), 1); }
+
+.sgrid { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(24px, 5vw, 80px); padding: 0 max(5vw, 18px); max-width: 1240px; margin: 0 auto; }
+.rail { position: relative; }
+.pin { position: sticky; top: 0; height: 100vh; height: 100svh; display: grid; place-items: center; }
+.pinwrap { position: relative; display: grid; justify-items: center; }
+
+/* the clock: hands follow the scroll */
+.clock { position: absolute; left: -215px; top: 6%; width: 170px; z-index: 3; }
+.clock .face { width: 100%; aspect-ratio: 1; border-radius: 50%; background: var(--paper); position: relative; border: 6px solid var(--ink); }
+.clock .face i { position: absolute; left: 50%; top: 50%; width: 3px; height: 9px; margin: -4.5px 0 0 -1.5px; background: var(--ink); border-radius: 2px; transform: rotate(calc(var(--n) * 30deg)) translateY(-62px); }
+.clock .face i:nth-child(3n+1) { height: 14px; width: 4px; }
+.clock .h, .clock .m { position: absolute; left: 50%; bottom: 50%; transform-origin: 50% 100%; border-radius: 3px; background: var(--ink); }
+.clock .h { width: 7px; height: 38px; margin-left: -3.5px; transform: rotate(var(--ha, 0deg)); }
+.clock .m { width: 4px; height: 58px; margin-left: -2px; background: var(--pink); transform: rotate(var(--ma, 0deg)); }
+.clock .face::after { content: ""; position: absolute; left: 50%; top: 50%; width: 12px; height: 12px; margin: -6px; border-radius: 50%; background: var(--pink); }
+.clock .dig { margin-top: 10px; text-align: center; font: 700 26px/1 var(--pixel); color: var(--paper); text-shadow: 0 2px 0 rgba(23, 21, 79, .4); }
+.clock .bell { position: absolute; top: -18px; width: 40px; height: 22px; border-radius: 20px 20px 4px 4px; background: var(--ink); }
+.clock .bell.l { left: 6px; transform: rotate(-30deg); } .clock .bell.r { right: 6px; transform: rotate(30deg); }
+.ringing .clock { animation: shake .12s linear infinite; }
+@keyframes shake { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+
+/* chapters */
+.steps { padding: 30vh 0 40vh; }
+.step { min-height: 92vh; display: grid; align-content: center; }
+.step .inner { background: var(--paper); color: var(--ink); border-radius: var(--r); padding: clamp(22px, 3vw, 34px); max-width: 470px; transition: opacity .35s, transform .45s cubic-bezier(.2, 1.4, .4, 1); opacity: .35; transform: translateX(-10px) rotate(-1deg); }
+.step.on .inner { opacity: 1; transform: none; }
+.step.ink .inner { background: var(--ink); color: var(--cream); }
+.step .num { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.step .num b { font: 700 15px/1 var(--pixel); background: var(--ink); color: var(--paper); padding: 6px 9px; border-radius: 2px; }
+.step.ink .num b { background: var(--paper); color: var(--ink); }
+.step .num span { font-weight: 700; font-size: 15px; color: var(--mute-l); }
+.step.ink .num span { color: var(--mute-d); }
+.step h2 { font-size: clamp(30px, 3.6vw, 46px); }
+.step p { margin-top: 14px; color: var(--mute-l); font-size: 18px; line-height: 1.45; }
+.step.ink p { color: var(--mute-d); }
+.step .tryit { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+
+/* the phone and its scenes */
+.device.tall { width: min(320px, 78vw); }
+.device .scr { position: absolute; inset: 0; opacity: 0; transition: opacity .35s ease; pointer-events: none; }
+.device .scr.on { opacity: 1; pointer-events: auto; }
+.lock { display: grid; justify-items: center; align-content: start; padding-top: 64px; color: var(--paper); text-align: center; }
+.lock .t { font: 800 72px/1 var(--sans); letter-spacing: -.06em; }
+.lock .d { font-weight: 600; font-size: 15px; margin-top: 6px; opacity: .9; }
+.s0 { background: var(--sky-day); }
+.s0 .note { position: absolute; left: 22px; top: 190px; width: 150px; background: var(--butter); color: var(--ink); padding: 12px; font-weight: 700; font-size: 15px; line-height: 1.25; transform: rotate(-6deg); border-radius: 2px; text-align: left; }
+.s0 .note s { opacity: .55; }
+.s0 .mum { position: absolute; right: 14px; bottom: 40px; width: 120px; }
+.s0.on .mum { animation: bob 2.6s ease-in-out infinite; }
+.s0 .q { position: absolute; right: 40px; bottom: 160px; font: 800 44px/1 var(--sans); color: var(--paper); }
+.s0.on .q { animation: bob 1.8s ease-in-out infinite; }
+
+.appbar { padding: 44px 16px 10px; display: flex; align-items: center; gap: 10px; }
+.appbar .tile { width: 32px; height: 32px; }
+.appbar b { font-size: 20px; letter-spacing: -.04em; }
+.s1 { background: var(--cream); color: var(--ink); }
+.s1 .swipe { position: absolute; left: 0; right: 0; top: 0; bottom: 0; background: var(--sky-day); display: grid; place-items: center; color: var(--paper); font-weight: 800; font-size: 22px; letter-spacing: -.03em; transform: translateX(0); }
+.s1.on .swipe { animation: swipeaway 1.6s .2s cubic-bezier(.6, 0, .3, 1) forwards; }
+@keyframes swipeaway { 0%, 30% { transform: translateX(0); } 100% { transform: translateX(105%); } }
+.s1 .finger { position: absolute; width: 34px; height: 34px; border-radius: 50%; background: rgba(255, 255, 255, .85); top: 48%; left: 12%; box-shadow: 0 0 0 8px rgba(255, 255, 255, .3); z-index: 3; opacity: 0; }
+.s1.on .finger { animation: drag 1.6s .2s ease forwards; }
+@keyframes drag { 0% { opacity: 0; transform: translateX(0); } 15% { opacity: 1; } 90% { opacity: 1; transform: translateX(190px); } 100% { opacity: 0; transform: translateX(200px); } }
+.form { padding: 4px 16px; display: grid; gap: 10px; }
+.form .h { font-weight: 850; font-size: 30px; letter-spacing: -.06em; line-height: 1; }
+.form .lb { font-weight: 600; font-size: 13px; }
+.form .in { border: 2px solid var(--ink); background: var(--paper); border-radius: 3px; height: 42px; padding: 0 12px; display: flex; align-items: center; font-size: 17px; }
+.form .in .typed { overflow: hidden; white-space: nowrap; width: 0; border-right: 2px solid var(--pink); }
+.s1.on .typed { animation: type 1s 1.8s steps(4) forwards; }
+@keyframes type { to { width: 2.6em; } }
+.form .wheel { background: var(--paper); border-radius: 3px; padding: 8px; display: grid; grid-template-columns: 1fr 1fr; text-align: center; font-weight: 700; font-size: 20px; }
+.form .wheel span:not(.mid) { opacity: .25; font-size: 15px; }
+.form .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.form .chips span { border: 2px solid var(--ink); border-radius: 99px; padding: 4px 10px; font-weight: 600; font-size: 13px; }
+.form .chips span.sel { background: var(--ink); color: var(--cream); }
+.form .go { background: var(--pink); color: var(--paper); text-align: center; font-weight: 700; border-radius: 3px; padding: 12px; margin-top: 4px; }
+.s1.on .form .go { animation: tap .5s 3.1s ease 2; }
+@keyframes tap { 50% { transform: scale(.95); filter: brightness(1.1); } }
+
+.s2 { background: #121019; color: #F2EEF8; }
+.s2 .hd { padding: 44px 16px 8px; font-weight: 800; font-size: 20px; letter-spacing: -.03em; }
+.s2 .hd small { display: block; font-weight: 500; font-size: 12px; opacity: .6; letter-spacing: 0; }
+.s2 .r { display: flex; align-items: center; gap: 10px; padding: 9px 16px; position: relative; }
+.s2 .r > div { flex: 1; }
+.s2 .r .av { width: 34px; height: 34px; border-radius: 50%; flex: none; }
+.s2 .r b { display: block; font-size: 15px; } .s2 .r span { font-size: 12px; opacity: .6; }
+.s2 .r .ok { margin-left: auto; width: 22px; height: 22px; border-radius: 50%; background: var(--go); display: grid; place-items: center; transform: scale(0); }
+.s2 .r .ok::after { content: ""; width: 7px; height: 4px; border: solid var(--ink); border-width: 0 0 2px 2px; transform: rotate(-45deg); margin-top: -2px; }
+.s2.on .r .ok { animation: popin .3s cubic-bezier(.2, 1.6, .4, 1) forwards; animation-delay: calc(1.2s + var(--i) * .25s); }
+@keyframes popin { to { transform: scale(1); } }
+.s2 .scan { position: absolute; left: 0; right: 0; height: 3px; background: var(--go); box-shadow: 0 0 18px 6px rgba(34, 211, 107, .55); top: 70px; opacity: 0; }
+.s2.on .scan { animation: scan 1.6s .2s ease-in-out forwards; }
+@keyframes scan { 0% { opacity: 1; top: 70px; } 90% { opacity: 1; top: 88%; } 100% { opacity: 0; top: 90%; } }
+.s2 .found { position: absolute; left: 12px; right: 12px; bottom: 16px; background: var(--paper); color: var(--ink); border-radius: 3px; padding: 12px; font-weight: 700; display: flex; align-items: center; gap: 10px; transform: translateY(140%); }
+.s2.on .found { animation: up .45s 2.6s cubic-bezier(.2, 1.4, .4, 1) forwards; }
+.s2 .found .tile { width: 32px; height: 32px; }
+@keyframes up { to { transform: translateY(0); } }
+
+.s3 { background: var(--cream); color: var(--ink); }
+.s3 .top { background: var(--sky-day); padding: 40px 14px 14px; color: var(--paper); }
+.s3 .top small { font-weight: 600; font-size: 13px; opacity: .9; }
+.s3 .hero { background: var(--ink); color: var(--cream); border-radius: 3px; padding: 12px; margin-top: 8px; }
+.s3 .hero b { font-size: 16px; } .s3 .hero .n { font: 850 38px/1 var(--sans); letter-spacing: -.06em; margin-top: 4px; }
+.s3 .hero .n small { font-size: 16px; color: var(--mute-d); letter-spacing: -.02em; }
+.s3 .li { padding: 6px 14px; }
+.s3 .li .row { padding: 9px 0; gap: 10px; }
+.s3 .li .row .tile { width: 34px; height: 34px; }
+.s3 .li .row .who b { font-size: 15px; } .s3 .li .row .who span { font-size: 12px; }
+.s3 .li .row .when b { font-size: 13px; } .s3 .li .row .when span { font-size: 11px; }
+.s3.on .row { animation: slidein .4s backwards; animation-delay: calc(var(--i) * .08s); }
+@keyframes slidein { from { opacity: 0; transform: translateX(30px); } }
+
+.s4, .s5 { background: var(--sky-night); }
+.notif { position: absolute; left: 10px; right: 10px; top: 170px; background: rgba(251, 248, 242, .96); color: var(--ink); border-radius: 14px; padding: 12px; transform: translateY(-260px); }
+.scr.on .notif { animation: drop .6s .25s cubic-bezier(.2, 1.4, .4, 1) forwards; }
+@keyframes drop { to { transform: translateY(0); } }
+.notif .nh { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; color: var(--mute-l); }
+.notif .nh .tile { width: 18px; height: 18px; border-radius: 4px; }
+.notif .nh span { margin-left: auto; font-family: var(--pixel); }
+.notif b { display: block; margin-top: 6px; font-size: 16px; letter-spacing: -.02em; }
+.notif p { font-size: 14px; color: var(--mute-l); margin-top: 2px; line-height: 1.35; }
+.notif .acts { display: flex; gap: 6px; margin-top: 10px; }
+.notif .acts span { flex: 1; text-align: center; padding: 8px; border-radius: 3px; font-weight: 700; font-size: 13px; background: var(--sand); }
+.notif .acts span.p { background: var(--pink); color: var(--paper); }
+.s5.on .notif { animation: drop .6s .25s cubic-bezier(.2, 1.4, .4, 1) forwards, buzz .1s 1s linear 8; }
+@keyframes buzz { 0%, 100% { translate: -2px 0; } 50% { translate: 2px 0; } }
+.s4 .wick { position: absolute; left: 50%; bottom: 26px; width: 110px; margin-left: -55px; }
+.s4.on .wick { animation: bob 1.2s ease-in-out infinite; }
+.s5 .burst { position: absolute; left: 50%; bottom: 18px; width: 170px; margin-left: -85px; transform: scale(0) rotate(-20deg); }
+.s5.on .burst { animation: burst .6s 1.2s cubic-bezier(.2, 1.6, .4, 1) forwards; }
+@keyframes burst { to { transform: scale(1) rotate(0); } }
+
+.s6 { background: var(--cream); color: var(--ink); }
+.s6 .ptop { background: var(--sky-night); color: var(--paper); padding: 44px 14px 16px; text-align: center; }
+.s6 .ptop .tile { width: 54px; height: 54px; margin: 0 auto; }
+.s6 .ptop b { display: block; font-size: 24px; letter-spacing: -.05em; margin-top: 8px; }
+.s6 .tones { display: flex; gap: 6px; padding: 12px 14px 0; flex-wrap: wrap; }
+.s6 .tones span { border: 2px solid var(--ink); border-radius: 99px; padding: 4px 10px; font-weight: 600; font-size: 13px; transition: background .2s, color .2s; }
+.s6 .tones span.sel { background: var(--ink); color: var(--cream); }
+.s6 .wbub { margin: 12px 14px; background: var(--paper); border-radius: 14px 14px 14px 3px; padding: 12px; font-size: 15px; line-height: 1.4; min-height: 96px; }
+.s6 .wbtn { display: flex; gap: 6px; padding: 0 14px; }
+.s6 .wbtn span { flex: 1; text-align: center; padding: 10px 6px; border-radius: 3px; font-weight: 700; font-size: 13px; white-space: nowrap; }
+
+.s7 { background: var(--ink); color: var(--cream); }
+.s7 .card7 { margin: 46px 16px 0; aspect-ratio: 4 / 5; border-radius: 3px; overflow: hidden; position: relative; background: var(--sky-night); display: grid; align-content: end; padding: 14px; }
+.s7 .card7 .g { position: absolute; top: 10%; left: 50%; width: 130px; margin-left: -65px; }
+.s7.on .card7 .g { animation: bob 2.4s ease-in-out infinite; }
+.s7 .card7 small { color: #E9E0FF; font-weight: 600; font-size: 12px; position: relative; }
+.s7 .card7 b { position: relative; font-size: 17px; line-height: 1.25; letter-spacing: -.02em; margin-top: 4px; }
+.s7 .card7 .wm { position: relative; font-size: 15px; margin-top: 10px; color: var(--paper); }
+.s7 .dest { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 12px 16px; }
+.s7 .dest span { background: #3A302E; border-radius: 3px; padding: 9px 8px; font-weight: 700; font-size: 12.5px; display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.s7 .dest span i { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+.s7.on .dest span.hot { animation: hot 1s 1s ease-in-out infinite; }
+@keyframes hot { 50% { background: var(--pink); color: var(--paper); } }
+
+.s8 { background: #E9E1D2; color: var(--ink); }
+.s8 .ch { background: var(--paper); padding: 42px 14px 10px; display: flex; align-items: center; gap: 10px; font-weight: 700; }
+.s8 .ch .tile { width: 30px; height: 30px; border-radius: 50%; }
+.s8 .msgs { padding: 12px; display: grid; gap: 8px; }
+.s8 .m { background: var(--paper); border-radius: 12px 12px 12px 3px; padding: 8px 10px; font-size: 13.5px; max-width: 82%; line-height: 1.35; }
+.s8 .m small { display: block; font-size: 11px; color: var(--mute-l); margin-top: 2px; font-family: var(--pixel); }
+.s8 .m.me { background: #CDEFD9; justify-self: end; border-radius: 12px 12px 3px 12px; position: relative; }
+.s8 .m.me .first { position: absolute; left: -16px; top: -12px; background: var(--pink); color: var(--paper); font: 800 14px/1 var(--sans); padding: 6px 7px; border-radius: 2px; transform: rotate(-10deg) scale(0); }
+.s8.on .m.me .first { animation: stamp .4s .5s cubic-bezier(.2, 1.8, .4, 1) forwards; }
+@keyframes stamp { to { transform: rotate(-10deg) scale(1); } }
+.s8.on .m:not(.me) { animation: slidein .4s backwards; animation-delay: calc(.8s + var(--i) * .35s); }
+
+.outro { position: relative; z-index: 1; text-align: center; padding: 10vh max(5vw, 18px) 16vh; color: var(--paper); }
+.outro h2 { font-size: clamp(52px, 9vw, 130px); letter-spacing: -.065em; line-height: .88; }
+.outro .cta { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 34px; }
+
+/* progress dots on the rail */
+.prog { position: absolute; right: -40px; top: 50%; transform: translateY(-50%); display: grid; gap: 8px; z-index: 3; }
+.prog a { width: 10px; height: 10px; border-radius: 50%; background: rgba(255, 255, 255, .35); display: block; transition: background .2s, transform .2s; }
+.prog a.on { background: var(--go); transform: scale(1.4); }
+
+@media (max-width: 1100px) { .clock { left: -150px; width: 130px; } .clock .face i { transform: rotate(calc(var(--n) * 30deg)) translateY(-46px); } .clock .h { height: 30px; } .clock .m { height: 44px; } }
+@media (max-width: 860px) {
+  .sgrid { grid-template-columns: minmax(0, 1fr); }
+  .rail { order: -1; position: sticky; top: 0; z-index: 2; height: 0; }
+  .pin { height: auto; padding-top: max(10px, env(safe-area-inset-top, 0px)); display: block; }
+  .pinwrap { justify-items: center; }
+  .device.tall { width: min(200px, 48vw); border-radius: 26px; padding: 8px; }
+  .device.tall .screen { border-radius: 19px; }
+  .device.tall .scr { zoom: .64; }
+  .pinwrap { width: 100%; }
+  .clock { left: 0; top: 18px; width: 64px; }
+  .clock .face { border-width: 3px; }
+  .clock .face i { transform: rotate(calc(var(--n) * 30deg)) translateY(-21px); height: 4px; width: 2px; }
+  .clock .face i:nth-child(3n+1) { height: 5px; width: 2px; }
+  .clock .h { height: 14px; width: 4px; margin-left: -2px; } .clock .m { height: 21px; width: 2px; margin-left: -1px; }
+  .clock .face::after { width: 7px; height: 7px; margin: -3.5px; }
+  .clock .dig { font-size: 13px; margin-top: 6px; }
+  .clock .bell { width: 18px; height: 10px; top: -7px; }
+  .clock .bell.l { left: 2px; } .clock .bell.r { right: 2px; }
+  .prog { right: 6px; top: 24px; transform: none; gap: 7px; }
+  .step.past .inner { opacity: 0; }
+  .outro { padding-top: calc(min(200px, 48vw) * 2.15 + 60px); }
+  .intro .cloud { display: none; }
+  .steps { padding: calc(min(200px, 48vw) * 2.15 + 40px) 0 30vh; }
+  .step { min-height: 75vh; align-content: end; padding-bottom: 6vh; }
+  .step .inner { max-width: none; }
+}
+@media (max-width: 860px) and (max-height: 700px) { .device.tall { width: min(160px, 40vw); } .steps { padding-top: calc(min(160px, 40vw) * 2.15 + 40px); } }
+@media (prefers-reduced-motion: reduce) { .scr *, .scr { animation: none !important; } .s1 .swipe { display: none; } .s2 .r .ok, .s5 .burst, .s8 .m.me .first { transform: none; } .notif { transform: none; } .s2 .found { transform: none; } .form .in .typed { width: auto; } }
+</style>
+</head>
+<body>
+
+<header class="band sky-day phead intro" id="top">
+  <div class="cloud" style="position:absolute;width:260px;top:140px;right:-60px"><span data-art="cloud"></span></div>
+  <div class="wrap">
+    <nav class="nav" aria-label="Main">
+      <a class="brand" href="index.html"><span class="tile t-go js-mark"></span><span class="js-wm"></span></a>
+      <div class="links"><a href="tour.html" aria-current="page">the tour</a><a href="features.html">features</a><a href="compare.html">compare</a><a href="about.html">about</a></div>
+      <a class="btn cream small" href="https://github.com/Viral-Sachde/bloop-bday/releases/latest">download</a>
+    </nav>
+    <div class="ph-grid">
+      <div>
+        <div class="kicker">the tour · about two minutes</div>
+        <h1 class="t-poster">learn bloop in one scroll.</h1>
+        <p class="lede">scroll down and the clock moves with you. it's 9:41 pm, aman's birthday is at midnight, and you've forgotten. let's fix that.</p>
+        <div class="hint"><span class="mouse" aria-hidden="true"></span>scroll to start the night</div>
+      </div>
+      <div class="ph-art" aria-hidden="true"><span data-art="mumble"></span></div>
+    </div>
+  </div>
+</header>
+
+<main class="story" id="story">
+  <div class="skybox" aria-hidden="true">
+    <div class="sk-day"></div><div class="sk-dusk"></div><div class="sk-night"></div><div class="sk-dawn"></div>
+    <span class="cl" style="top:12%;left:-50px" data-art="cloud"></span>
+    <span class="cl" style="top:58%;right:-70px;width:260px" data-art="cloud"></span>
+    <span class="moon"></span>
+    <span class="st" style="top:14%;left:10%" data-art="sparkle"></span>
+    <span class="st" style="top:30%;left:44%;width:10px" data-art="sparkle" data-color="#fff"></span>
+    <span class="st" style="top:76%;left:6%;width:22px" data-art="sparkle"></span>
+    <span class="st" style="top:8%;right:30%;width:12px" data-art="sparkle" data-color="#fff"></span>
+    <span class="st" style="top:88%;right:40%" data-art="sparkle"></span>
+  </div>
+
+  <div class="sgrid">
+    <div class="steps" id="steps">
+      <article class="step" data-s="0">
+        <div class="inner">
+          <div class="num"><b>9:41 pm</b><span>chapter 1 · the forgetting</span></div>
+          <h2>you forget. it's fine. everyone does.</h2>
+          <p>aman's birthday is tonight. there's a sticky note somewhere, a calendar alert set for 9 am, and a brain that's busy. this is where bloop comes in.</p>
+        </div>
+      </article>
+      <article class="step" data-s="1">
+        <div class="inner">
+          <div class="num"><b>9:45 pm</b><span>chapter 2 · add them</span></div>
+          <h2>swipe right from home. type a name.</h2>
+          <p>the add page lives one swipe to the left of home (or tap the pink plus, it's on every screen). a name, a date, who they are to you. ten seconds.</p>
+        </div>
+      </article>
+      <article class="step" data-s="2">
+        <div class="inner">
+          <div class="num"><b>9:52 pm</b><span>chapter 3 · or screenshot it</span></div>
+          <h2>got a list somewhere? screenshot it.</h2>
+          <p>snapchat's birthday list, facebook's, a group chat, your notes. share the screenshot to bloop and it reads the names and dates right on your phone. tick who to keep. done.</p>
+        </div>
+      </article>
+      <article class="step" data-s="3">
+        <div class="inner">
+          <div class="num"><b>10:10 pm</b><span>chapter 4 · your circle</span></div>
+          <h2>everyone, in order of who's next.</h2>
+          <p>today, this week, this month, later. the card on top counts down to the next one. swipe left for your whole circle, with search and filters.</p>
+        </div>
+      </article>
+      <article class="step ink" data-s="4">
+        <div class="inner">
+          <div class="num"><b>11:55 pm</b><span>chapter 5 · the heads-up</span></div>
+          <h2>five minutes early, on purpose.</h2>
+          <p>the heads-up lands the night before, while you're still awake. phone unlocked, wish ready, thumb hovering. pick the sound it makes: chime, pop, twinkle, party, or ring ring for deep sleepers.</p>
+          <div class="tryit"><button class="btn small cream" type="button" data-play="chime">play chime</button><button class="btn small line" type="button" data-play="ring" style="color:var(--cream)">play ring ring</button></div>
+        </div>
+      </article>
+      <article class="step ink" data-s="5">
+        <div class="inner">
+          <div class="num"><b>12:00 am</b><span>chapter 6 · the ping</span></div>
+          <h2>12:00 am sharp. not 12:03.</h2>
+          <p>bloop uses exact alarms, so the ping goes off on the minute. tap <b style="color:var(--pink)">send wish</b> right from the notification.</p>
+          <div class="tryit"><button class="btn small" type="button" data-play="party">play the ping</button></div>
+        </div>
+      </article>
+      <article class="step" data-s="6">
+        <div class="inner">
+          <div class="num"><b>12:00 am</b><span>chapter 7 · the wish</span></div>
+          <h2>the wish is already written.</h2>
+          <p>five tones, tuned to whether they're your partner, family, a friend or a colleague. pick one, tweak it if you want, send.</p>
+        </div>
+      </article>
+      <article class="step" data-s="7">
+        <div class="inner">
+          <div class="num"><b>12:01 am</b><span>chapter 8 · make it a card</span></div>
+          <h2>put it on their photo.</h2>
+          <p>bloop sets the wish on a photo of them (or a painted sky) and sends it straight to a whatsapp chat or status, an instagram story or dm.</p>
+        </div>
+      </article>
+      <article class="step" data-s="8">
+        <div class="inner">
+          <div class="num"><b>12:01 am</b><span>chapter 9 · first</span></div>
+          <h2>first in the chat. every time.</h2>
+          <p>while everyone else wakes up to a 9 am calendar alert, your wish is already sitting at the top. that's the whole app.</p>
+        </div>
+      </article>
+    </div>
+
+    <div class="rail">
+      <div class="pin">
+        <div class="pinwrap" id="pinwrap">
+          <div class="clock" aria-hidden="true">
+            <span class="bell l"></span><span class="bell r"></span>
+            <div class="face" id="face"><span class="h"></span><span class="m"></span></div>
+            <div class="dig" id="dig">9:41 pm</div>
+          </div>
+          <nav class="prog" id="prog" aria-label="Chapters"></nav>
+          <div class="device tall" role="img" aria-label="Bloop on a phone, showing the current chapter">
+            <div class="screen" id="screen">
+              <div class="sbar" id="sbar"><span id="sbt">9:41</span><span>●●● 92</span></div>
+
+              <div class="scr s0 lock on">
+                <div class="t">9:41</div><div class="d">friday, 11 december</div>
+                <div class="note">aman bday?? <s>thursday</s> friday?? <br>set alarm!!!</div>
+                <span class="q">?</span>
+                <span class="mum" data-art="mumble"></span>
+              </div>
+
+              <div class="scr s1">
+                <div class="appbar"><span class="tile t-go js-mark"></span><b>quick add</b></div>
+                <div class="form">
+                  <div class="h">who is it?</div>
+                  <div class="lb">name</div>
+                  <div class="in"><span class="typed">Aman</span></div>
+                  <div class="lb">date</div>
+                  <div class="wheel"><span>10</span><span>sep</span><span class="mid">11</span><span class="mid">dec</span><span>12</span><span>jan</span></div>
+                  <div class="lb">who are they to you?</div>
+                  <div class="chips"><span class="sel">friend</span><span>family</span><span>partner</span><span>work</span></div>
+                  <div class="go">add to bloop</div>
+                </div>
+                <div class="swipe"><span>coming up →</span></div>
+                <span class="finger"></span>
+              </div>
+
+              <div class="scr s2">
+                <div class="hd">birthdays<small>screenshot · shared to bloop</small></div>
+                <div class="r" style="--i:0"><span class="av" style="background:#FFB8D6"></span><div><b>Aman</b><span>today</span></div><span class="ok"></span></div>
+                <div class="r" style="--i:1"><span class="av" style="background:#BFD6FF"></span><div><b>Riya Kapoor</b><span>tomorrow</span></div><span class="ok"></span></div>
+                <div class="r" style="--i:2"><span class="av" style="background:#FFE58A"></span><div><b>Dev</b><span>sunday</span></div><span class="ok"></span></div>
+                <div class="r" style="--i:3"><span class="av" style="background:#CDEFD9"></span><div><b>Neha S</b><span>dec 20</span></div><span class="ok"></span></div>
+                <div class="r" style="--i:4"><span class="av" style="background:#C9C0F2"></span><div><b>Zoe</b><span>jan 3</span></div><span class="ok"></span></div>
+                <div class="scan"></div>
+                <div class="found"><span class="tile t-go js-mark"></span>5 found. add 5 people</div>
+              </div>
+
+              <div class="scr s3">
+                <div class="top"><small>good evening</small>
+                  <div class="hero"><b>aman's birthday</b><div class="n">tonight <small>· ping 12:00</small></div></div>
+                </div>
+                <div class="li" id="mini-list"></div>
+              </div>
+
+              <div class="scr s4 lock">
+                <div class="t">11:55</div><div class="d">friday, 11 december</div>
+                <div class="notif"><div class="nh"><span class="tile t-go js-mark"></span>bloop<span>now</span></div><b>aman turns 25 tonight</b><p>heads-up: your ping is at 12:00 am. the wish is ready.</p></div>
+                <span class="wick" data-art="wick"></span>
+              </div>
+
+              <div class="scr s5 lock">
+                <div class="t">12:00</div><div class="d">saturday, 12 december</div>
+                <div class="notif"><div class="nh"><span class="tile t-go js-mark"></span>bloop<span>now</span></div><b>it's aman's birthday!</b><p>12:00 am sharp. be the first to wish.</p><div class="acts"><span class="p">send wish</span><span>later</span></div></div>
+                <span class="burst" data-art="burst" data-l2="now!"></span>
+              </div>
+
+              <div class="scr s6">
+                <div class="ptop"><span class="tile t-pink" data-art="wick" data-calm="1"></span><b>Aman</b></div>
+                <div class="tones" id="tones"><span>sweet</span><span>funny</span><span>short</span><span class="sel">hype</span><span>formal</span></div>
+                <div class="wbub" id="wbub">IT'S YOUR DAY, AMAN! Make it loud, make it legendary!</div>
+                <div class="wbtn"><span style="background:var(--go)">whatsapp</span><span style="background:var(--ink);color:var(--cream)">photo + more</span></div>
+              </div>
+
+              <div class="scr s7">
+                <div class="card7"><span class="g" data-art="gang"></span><small>aman's birthday</small><b>happy birthday aman!!! cake, chaos and zero responsibilities today.</b><span class="js-wm"></span></div>
+                <div class="dest"><span><i style="background:var(--go)"></i>whatsapp chat</span><span><i style="background:var(--go-hi)"></i>whatsapp status</span><span class="hot"><i style="background:var(--pink)"></i>insta story</span><span><i style="background:var(--lilac)"></i>insta dm</span></div>
+              </div>
+
+              <div class="scr s8">
+                <div class="ch"><span class="tile t-pink" data-art="wick" data-calm="1"></span>the gang (14)</div>
+                <div class="msgs">
+                  <div class="m me"><span class="first">1st</span>happy birthday aman!!! cake, chaos and zero responsibilities today.<small>12:00 am</small></div>
+                  <div class="m" style="--i:0">omg wait is it today<small>8:52 am</small></div>
+                  <div class="m" style="--i:1">happy bday aman!! 🎂<small>9:00 am</small></div>
+                  <div class="m" style="--i:2">hbd broooo<small>9:01 am</small></div>
+                  <div class="m" style="--i:3">belated by 9 hours lol<small>9:03 am</small></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section class="outro" aria-label="Get Bloop">
+    <h2>that's it.<br>never miss a midnight.</h2>
+    <p class="lede" style="margin:22px auto 0;color:#FFE9F3">free for android. no account. your circle stays on your phone.</p>
+    <div class="cta"><a class="btn cream" href="https://github.com/Viral-Sachde/bloop-bday/releases/latest">get bloop</a><a class="btn line" href="features.html">every feature</a></div>
+  </section>
+</main>
+
+<a class="nextup" href="features.html"><div><span class="label">next</span><b>every feature, all in one place.</b></div><span class="arrow" aria-hidden="true">→</span></a>
+
+<footer class="band" style="padding-block:56px">
+  <div class="wrap">
+    <div><a class="brand" href="index.html"><span class="tile t-go js-mark" style="width:52px;height:52px"></span><span class="js-wm"></span></a><p>birthday and anniversary reminders timed for midnight, with the wish already written.</p></div>
+    <nav aria-label="Footer">
+      <a href="tour.html">the tour</a><a href="https://github.com/Viral-Sachde/bloop-bday/releases/latest">download</a>
+      <a href="features.html">features</a><a href="https://github.com/Viral-Sachde/bloop-bday">source on github</a>
+      <a href="compare.html">compare</a><a href="https://github.com/Viral-Sachde/bloop-bday/issues">report a problem</a>
+      <a href="about.html">about</a><a href="design-system.html">brand kit</a>
+    </nav>
+  </div>
+</footer>
+
+<script src="art.js"></script>
+<script src="site.js"></script>
+<script>
+{
+  const B = window.Bloop;
+  const story = document.getElementById('story');
+  const steps = [...document.querySelectorAll('.step')];
+  const scrs = [...document.querySelectorAll('.scr')];
+  const face = document.getElementById('face'), dig = document.getElementById('dig'), sbt = document.getElementById('sbt');
+  const sbar = document.getElementById('sbar'), pin = document.getElementById('pinwrap');
+
+  /* clock ticks on the face */
+  face.insertAdjacentHTML('afterbegin', Array.from({ length: 12 }, (_, n) => `<i style="--n:${n}"></i>`).join(''));
+
+  /* mini coming-up list */
+  const rows = [['aman', 'birthday · turns 25', 'tonight', 'ping 12:00', 't-pink', 'wick'], ['riya & kabir', 'anniversary', 'sun 13', 'in 2 days', 't-pink', 'pair'], ['mom', 'birthday', 'sat 19', 'in 8 days', 't-peach', 'wick'], ['zoe', 'new job', 'jan 3', 'in 23 days', 't-sky', 'star']];
+  document.getElementById('mini-list').innerHTML = rows.map(([n, s, w, d, t, a], i) => `<div class="row" style="--i:${i}"><span class="tile ${t}">${B.art[a]({ calm: 1 })}</span><div class="who"><b>${n}</b><span>${s}</span></div><div class="when"><b>${w}</b><span${i ? '' : ' class="soon"'}>${d}</span></div></div>`).join('');
+
+  /* progress dots */
+  const prog = document.getElementById('prog');
+  prog.innerHTML = steps.map((s, i) => `<a href="#" data-i="${i}" aria-label="Chapter ${i + 1}"></a>`).join('');
+  prog.addEventListener('click', e => { const a = e.target.closest('a'); if (!a) return; e.preventDefault(); steps[+a.dataset.i].scrollIntoView({ behavior: 'smooth', block: 'center' }); });
+  const dots = [...prog.children];
+
+  /* minutes after 9 pm at each chapter; the clock interpolates between them as you scroll */
+  const T = [41, 45, 52, 70, 175, 180, 180.4, 181, 181.6];
+  const fmt = m => { const t = 21 * 60 + m, h = Math.floor(t / 60) % 24, mm = Math.floor(t % 60); const h12 = h % 12 || 12; return [`${h12}:${String(mm).padStart(2, '0')}`, h >= 12 && h < 24 ? 'pm' : 'am']; };
+  let active = -1;
+  const tones = [...document.querySelectorAll('#tones span')], wbub = document.getElementById('wbub');
+  const WISH = { sweet: 'happy birthday, aman! hope today feels as warm as you make everyone around you feel.', funny: "happy birthday aman! you're not getting older, you're just leveling up. loading... 98%.", short: 'happy birthday, aman!', hype: "IT'S YOUR DAY, AMAN! make it loud, make it legendary!", formal: 'wishing you a very happy birthday, aman. may the year ahead bring you health and success.' };
+  let toneTimer = 0;
+  const setActive = i => {
+    if (i === active) return;
+    active = i;
+    steps.forEach((s, k) => { s.classList.toggle('on', k === i); s.classList.toggle('past', k < i); });
+    scrs.forEach((s, k) => {
+      if (k === i) { s.classList.remove('on'); void s.offsetWidth; s.classList.add('on'); } else s.classList.remove('on');
+    });
+    dots.forEach((d, k) => d.classList.toggle('on', k === i));
+    sbar.classList.toggle('dark', [1, 3, 6, 8].includes(i));
+    pin.classList.toggle('ringing', i === 5);
+    clearInterval(toneTimer);
+    if (i === 6) {
+      let k = 3;
+      toneTimer = setInterval(() => { k = (k + 1) % tones.length; tones.forEach((t, j) => t.classList.toggle('sel', j === k)); wbub.textContent = WISH[tones[k].textContent]; }, 1500);
+    }
+  };
+  setActive(0);
+
+  const onScroll = () => {
+    const r = story.getBoundingClientRect(), vh = innerHeight;
+    const p = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - vh)));
+    story.style.setProperty('--p', p.toFixed(4));
+    /* which chapter is nearest the reading line */
+    const line = vh * (innerWidth <= 860 ? .72 : .5);
+    let best = 0, bd = 1e9, centers = [];
+    steps.forEach((s, k) => { const b = s.querySelector('.inner').getBoundingClientRect(); const c = (b.top + b.bottom) / 2; centers.push(c); const d = Math.abs(c - line); if (d < bd) { bd = d; best = k; } });
+    setActive(best);
+    /* continuous time between chapter anchors */
+    let f = 0;
+    for (let k = 0; k < centers.length - 1; k++) {
+      if (line >= centers[k] && line <= centers[k + 1]) { f = k + (line - centers[k]) / (centers[k + 1] - centers[k]); break; }
+      if (line > centers[k + 1]) f = k + 1;
+    }
+    const k0 = Math.floor(f), k1 = Math.min(T.length - 1, k0 + 1), m = T[k0] + (T[k1] - T[k0]) * (f - k0);
+    const t = 21 * 60 + m;
+    face.style.setProperty('--ma', `${(t % 60) * 6}deg`);
+    face.style.setProperty('--ha', `${((t / 60) % 12) * 30}deg`);
+    const [hm, ap] = fmt(m);
+    dig.textContent = `${hm} ${ap}`;
+    sbt.textContent = hm;
+  };
+  let raf = 0;
+  addEventListener('scroll', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(onScroll); }, { passive: true });
+  addEventListener('resize', onScroll);
+  onScroll();
+
+  document.querySelectorAll('[data-play]').forEach(b => b.addEventListener('click', () => B.sound(b.dataset.play)));
+}
+</script>
+</body>
+</html>

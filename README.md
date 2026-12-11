@@ -84,6 +84,7 @@ src/store.ts   zustand + AsyncStorage persistence
 src/screens    Splash, Onboarding, Add, Home, Circle, Person, Editor, Import, Settings
 src/components UI kit: sheets, wheels, chips, icons, logo
 landing        marketing site (static, deployed on Vercel)
+site           website: home, tour (scroll story), features, compare, about, brand kit; shared site.css/site.js
 scripts        icon generator
 qa             emulator end-to-end suite
 ```

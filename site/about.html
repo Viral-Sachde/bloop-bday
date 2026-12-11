@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>About · bloop</title>
+<meta name="description" content="Why Bloop exists: made by a forgetter, for forgetters, because the phone calendar reminds you at 9 am, after everyone else already wished.">
+<meta name="theme-color" content="#17154F">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='11.5' fill='%2322D36B'/%3E%3Cellipse cx='32' cy='27' rx='19' ry='21' fill='%23EE4FA8'/%3E%3Ccircle cx='32' cy='28' r='12' fill='%23FBF8F2'/%3E%3Cpath d='M32 28V19' stroke='%23231B1B' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..900&family=Pixelify+Sans:wght@500..700&display=swap">
+<link rel="stylesheet" href="bloop.css">
+<link rel="stylesheet" href="site.css">
+<style>
+/* VOICE   a confession. first person, a bit embarrassed, never sad
+   IDEA    you rate your own forgetting, then try to find one birthday in a real-looking calendar
+   LAYOUT  confession → meter, calendar game → clean-up, principles, a note */
+
+.phead h1 .strike { position: relative; white-space: nowrap; }
+.phead h1 .strike::after { content: ""; position: absolute; left: -2%; right: -2%; top: 52%; height: .09em; background: var(--alarm); transform: rotate(-3deg) scaleX(0); transform-origin: left; animation: strike .5s .9s cubic-bezier(.3, 1.4, .5, 1) forwards; }
+@keyframes strike { to { transform: rotate(-3deg) scaleX(1); } }
+.phead .scrawl { display: inline-block; margin-top: 18px; font: 700 clamp(18px, 2vw, 24px)/1.2 var(--pixel); background: var(--butter); color: var(--ink); padding: 8px 12px; border-radius: 2px; transform: rotate(-2deg); }
+
+/* 01 forget-o-meter */
+.b-conf { background: var(--cream); }
+.conf { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); gap: 28px; align-items: start; margin-top: 40px; }
+.confs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.confs button { text-align: left; border: 0; border-radius: var(--r); background: var(--paper); color: var(--ink); padding: 16px 16px 16px 52px; font: 600 17px/1.3 var(--sans); letter-spacing: -.01em; cursor: pointer; position: relative; min-height: 76px; transition: transform .12s, background .15s; }
+.confs button::before { content: ""; position: absolute; left: 16px; top: 18px; width: 22px; height: 22px; border-radius: 2px; box-shadow: inset 0 0 0 2.5px var(--ink); }
+.confs button[aria-pressed="true"] { background: var(--ink); color: var(--cream); transform: rotate(var(--rot, -.6deg)); }
+.confs button:nth-child(2n)[aria-pressed="true"] { --rot: .7deg; }
+.confs button[aria-pressed="true"]::before { background: var(--alarm); box-shadow: none; }
+.confs button[aria-pressed="true"]::after { content: ""; position: absolute; left: 23px; top: 24px; width: 9px; height: 5px; border: solid var(--paper); border-width: 0 0 2.5px 2.5px; transform: rotate(-45deg); }
+.confs button:hover { transform: translateY(-2px); }
+
+.meter { position: sticky; top: 20px; }
+.meter .face { width: 120px; margin: -70px auto 6px; transition: transform .3s; }
+.meter .read { font: 700 clamp(64px, 8vw, 96px)/.9 var(--pixel); text-align: center; font-variant-numeric: tabular-nums; }
+.meter .read small { font-size: .4em; }
+.meter .lvl { text-align: center; font-weight: 800; font-size: 22px; letter-spacing: -.03em; margin-top: 8px; min-height: 2.4em; text-wrap: balance; }
+.bar { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; margin-top: 16px; }
+.bar i { height: 26px; border-radius: 2px; background: #3A302E; transition: background .2s, transform .2s; }
+.bar i.on { background: var(--butter); }
+.bar i.on.hot { background: var(--tang); }
+.bar i.on.max { background: var(--alarm); animation: buzz .3s ease-in-out infinite alternate; }
+@keyframes buzz { from { transform: translateY(0); } to { transform: translateY(-3px); } }
+.meter .rx { margin-top: 16px; color: var(--mute-d); font-size: 15px; line-height: 1.45; text-align: center; }
+.meter .rx a { color: var(--butter); font-weight: 700; }
+
+/* 02 the calendar game */
+.b-cal { background: var(--sky-day); color: var(--paper); }
+.b-cal .lede { color: #FFF4F0; }
+.calgame { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, .5fr); gap: 20px; margin-top: 40px; align-items: start; }
+.cal { background: var(--paper); color: var(--ink); border-radius: var(--r); padding: 14px; position: relative; overflow: hidden; }
+.cal-hd { display: flex; align-items: center; gap: 10px; padding: 4px 4px 12px; }
+.cal-hd b { font-size: 22px; letter-spacing: -.03em; }
+.cal-hd .fake { margin-left: auto; display: flex; gap: 6px; }
+.cal-hd .fake span { width: 30px; height: 30px; border-radius: 50%; background: var(--sand); }
+.dow, .month { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
+.dow span { font-size: 12px; font-weight: 700; color: var(--mute-l); padding: 4px; }
+.day { min-height: 96px; background: var(--cream); border-radius: 2px; padding: 4px; display: flex; flex-direction: column; gap: 2px; overflow: hidden; }
+.day .d { font-size: 12px; font-weight: 700; color: var(--mute-l); padding: 0 2px 2px; }
+.day.dim { opacity: .45; }
+.day.today .d { background: var(--blue); color: var(--paper); border-radius: 50%; width: 20px; height: 20px; display: grid; place-items: center; padding: 0; }
+.ev { all: unset; box-sizing: border-box; display: block; font-size: 10.5px; line-height: 1.2; padding: 2px 4px; border-radius: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #fff; cursor: pointer; transition: transform .35s cubic-bezier(.5, -.4, .7, 1), opacity .35s; }
+.ev:focus-visible { outline: 2px solid var(--ink); }
+.ev.c1 { background: #4F7BE0; } .ev.c2 { background: #8E6BD6; } .ev.c3 { background: #3DA58A; } .ev.c4 { background: #D97A3A; } .ev.c5 { background: #7C8796; } .ev.c6 { background: #C2577E; }
+.ev.miss { animation: shake .3s; }
+@keyframes shake { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
+.ev.found { background: var(--go) !important; color: var(--ink); font-weight: 800; transform: scale(1.15); position: relative; z-index: 2; }
+.ev.more { background: none; color: var(--mute-l); font-weight: 700; cursor: default; }
+.cal.cleaning .ev:not(.found) { transform: translate(var(--fx, 0), 60px) rotate(var(--fr, 8deg)); opacity: 0; }
+.cal .blur { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(251, 248, 242, .55); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); z-index: 3; }
+.cal .blur[hidden] { display: none; }
+
+.clean { position: absolute; inset: 0; z-index: 4; background: var(--cream); padding: 18px; display: grid; align-content: start; gap: 10px; opacity: 0; pointer-events: none; transition: opacity .35s .35s; }
+.cal.clean-on .clean { opacity: 1; pointer-events: auto; position: relative; inset: auto; padding: 4px; }
+.cal.clean-on > :not(.clean) { display: none; }
+.clean .hi { font-size: 14px; font-weight: 600; color: var(--mute-l); }
+.clean .hero { background: var(--ink); color: var(--cream); border-radius: var(--r); padding: 18px; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px; align-items: center; }
+.clean .hero b { font-size: 22px; letter-spacing: -.03em; display: block; }
+.clean .hero small { color: var(--mute-d); font-size: 14px; }
+.clean .hero .chip { min-width: 0; }
+.clean .lrow { display: flex; gap: 12px; align-items: center; background: var(--paper); border-radius: var(--r); padding: 10px 12px; font-weight: 700; }
+.clean .done-note { font: 700 17px/1.3 var(--pixel); color: var(--mute-l); margin-top: 8px; transform: rotate(-1deg); }
+.clean .lrow span:last-child { margin-left: auto; color: var(--mute-l); font-weight: 600; font-size: 14px; }
+
+.scoreboard { display: grid; gap: 12px; }
+.timer { font: 700 clamp(56px, 6vw, 76px)/.9 var(--pixel); font-variant-numeric: tabular-nums; }
+.timer.done { color: var(--go); }
+.scoreboard .card p { margin-top: 8px; color: var(--mute-d); font-size: 15px; line-height: 1.45; }
+.whys { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 40px; }
+.whys .card h3 { font-size: 24px; letter-spacing: -.04em; }
+.whys .card p { margin-top: 8px; color: var(--mute-l); font-size: 16px; line-height: 1.45; }
+.whys .big { font: 700 44px/1 var(--pixel); display: block; margin-bottom: 14px; }
+
+/* 03 principles */
+.b-rules { background: var(--sky-night); color: var(--paper); }
+.b-rules .lede { color: #EDE4FF; }
+.rules { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 40px; }
+.law { background: var(--paper); color: var(--ink); border-radius: var(--r); padding: 22px; display: grid; gap: 10px; align-content: start; position: relative; }
+.law .n { font: 700 15px/1 var(--pixel); background: var(--ink); color: var(--paper); padding: 5px 7px; border-radius: 2px; justify-self: start; }
+.law h3 { font-size: 24px; letter-spacing: -.04em; }
+.law p { color: var(--mute-l); font-size: 15px; line-height: 1.45; }
+.law .art { display: block; width: 72px; height: 72px; position: absolute; top: 12px; right: 14px; }
+.law .art svg { width: 100%; height: 100%; }
+.law h3 { margin-top: 44px; }
+
+/* 04 note */
+.b-note { background: var(--butter); }
+.note { max-width: 760px; margin: 0 auto; background: var(--paper); border-radius: var(--r); padding: clamp(28px, 5vw, 56px); position: relative; transform: rotate(-.6deg); background-image: repeating-linear-gradient(transparent 0 33px, #E9E1D4 33px 34px); background-position: 0 22px; }
+.note::before { content: ""; position: absolute; top: -14px; left: 50%; width: 120px; height: 28px; margin-left: -60px; background: rgba(238, 79, 168, .75); transform: rotate(-3deg); }
+.note p { font-size: clamp(18px, 1.8vw, 21px); line-height: 34px; letter-spacing: -.01em; }
+.note p + p { margin-top: 34px; }
+.note .sig { font: 700 22px/34px var(--pixel); margin-top: 34px; display: flex; gap: 12px; align-items: center; }
+.note .sig span[data-art] { width: 64px; height: 64px; display: block; }
+.note .sig svg { width: 100%; height: 100%; }
+
+@media (max-width: 980px) {
+  .conf, .calgame { grid-template-columns: 1fr; }
+  .meter { position: sticky; top: auto; bottom: 12px; z-index: 5; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 14px; align-items: center; padding: 14px 16px; box-shadow: 0 10px 30px rgba(35, 27, 27, .25); }
+  .meter .face, .meter .rx { display: none; }
+  .meter .read { font-size: 44px; grid-row: span 2; }
+  .meter .lvl { text-align: left; min-height: 0; font-size: 18px; margin: 0; }
+  .meter .bar { margin: 0; gap: 3px; }
+  .meter .bar i { height: 12px; }
+  .rules { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .scoreboard { grid-template-columns: auto minmax(0, 1fr); align-items: center; }
+}
+@media (max-width: 680px) {
+  .confs { grid-template-columns: 1fr; }
+  .confs button { min-height: 0; }
+  .whys, .rules { grid-template-columns: 1fr; }
+  .day { min-height: 74px; padding: 2px; }
+  .ev { font-size: 0; height: 7px; padding: 0; }
+  .ev.found { font-size: 9px; height: auto; padding: 2px; white-space: normal; }
+  .ev.more { font-size: 9px; height: auto; }
+  .scoreboard { grid-template-columns: 1fr; }
+  .clean .hero { grid-template-columns: auto minmax(0, 1fr); }
+  .clean .hero .chip { grid-column: 1 / -1; justify-self: start; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .phead h1 .strike::after { animation: none; transform: rotate(-3deg); }
+  .bar i.on.max { animation: none; }
+}
+</style>
+</head>
+<body>
+
+<header class="band sky-night phead" id="top">
+  <div class="wrap">
+    <nav class="nav" aria-label="Main">
+      <a class="brand" href="index.html"><span class="tile t-go js-mark"></span><span class="js-wm"></span></a>
+      <div class="links"><a href="tour.html">the tour</a><a href="features.html">features</a><a href="compare.html">compare</a><a href="about.html" aria-current="page">about</a></div>
+      <a class="btn cream small" href="https://github.com/Viral-Sachde/bloop-bday/releases/latest">download</a>
+    </nav>
+    <div class="ph-grid">
+      <div>
+        <div class="kicker">about · a confession</div>
+        <h1 class="t-poster">i forget birthdays. <span class="strike">sometimes.</span> a lot.</h1>
+        <p class="lede">not because i don't care. because my brain files them next to wifi passwords and where i parked. so i built the reminder i actually needed.</p>
+        <span class="scrawl">made by a forgetter, for forgetters.</span>
+      </div>
+      <div class="ph-art" aria-hidden="true"><span data-art="mumble"></span></div>
+    </div>
+  </div>
+</header>
+
+<main>
+<!-- 01 forget-o-meter -->
+<section class="band b-conf" id="meter">
+  <div class="wrap">
+    <span class="eyebrow">01 · the forget-o-meter</span>
+    <h2 class="t-h1" style="margin-top:12px">how bad is it, honestly?</h2>
+    <p class="lede">tick everything that's happened to you. nobody's watching. (i ticked all of them.)</p>
+    <div class="conf">
+      <div class="confs" id="confs">
+        <button type="button" aria-pressed="false">i've typed "happy belated" more than once this year.</button>
+        <button type="button" aria-pressed="false">i found out from their instagram story. at lunch.</button>
+        <button type="button" aria-pressed="false">my calendar reminded me at 9 am. i was in a meeting.</button>
+        <button type="button" aria-pressed="false">i wrote it on a sticky note. then lost the sticky note.</button>
+        <button type="button" aria-pressed="false">i know it's "sometime in october".</button>
+        <button type="button" aria-pressed="false">i remembered at 11:58 pm. on the wrong day.</button>
+        <button type="button" aria-pressed="false">i opened the group chat and 14 people had already wished.</button>
+        <button type="button" aria-pressed="false">i stared at a blank text box for ten minutes, then sent "hbd".</button>
+        <button type="button" aria-pressed="false">facebook used to remind me. then i stopped opening facebook.</button>
+        <button type="button" aria-pressed="false">i forgot my own mom's. once. we don't talk about it.</button>
+      </div>
+      <div class="card meter" aria-live="polite">
+        <div class="face" id="face" aria-hidden="true"><span data-art="wick"></span></div>
+        <div class="read"><span id="pct">0</span><small>%</small></div>
+        <div class="lvl" id="lvl">perfectly normal human</div>
+        <div class="bar" id="bar" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <p class="rx" id="rx">tick a few. be honest.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 02 the calendar is unusable -->
+<section class="band b-cal" id="calendar">
+  <div class="wrap">
+    <span class="eyebrow">02 · exhibit a</span>
+    <h2 class="t-h1" style="margin-top:12px">the calendar is unusable.</h2>
+    <p class="lede">somewhere in this month is aman's birthday. it's in there, i promise. press start and find it.</p>
+    <div class="calgame">
+      <div class="cal" id="cal">
+        <div class="cal-hd"><b>october</b><span class="label" style="color:var(--mute-l)">2026</span><span class="fake" aria-hidden="true"><span></span><span></span></span></div>
+        <div class="dow" aria-hidden="true"><span>mon</span><span>tue</span><span>wed</span><span>thu</span><span>fri</span><span>sat</span><span>sun</span></div>
+        <div class="month" id="month"></div>
+        <div class="blur" id="blur"><button type="button" class="btn" id="go">start the clock</button></div>
+        <div class="clean" id="clean" aria-hidden="true">
+          <span class="hi">good evening</span>
+          <div class="hero"><span class="tile t-pink" data-art="mikan" data-hat="1" style="width:64px;height:64px"></span><div><b>aman turns 25</b><small>tomorrow · ping at 12:00 am</small></div><span class="chip">wish ready</span></div>
+          <div class="lrow"><span class="tile t-mint" style="width:32px;height:32px" data-art="wick"></span><span>neha</span><span>oct 20</span></div>
+          <div class="lrow"><span class="tile t-lilac" style="width:32px;height:32px" data-art="pair"></span><span>riya &amp; kabir</span><span>nov 3</span></div>
+          <div class="lrow"><span class="tile t-butter" style="width:32px;height:32px" data-art="star"></span><span>zoe's new job</span><span>nov 9</span></div>
+          <div class="lrow"><span class="tile t-sky" style="width:32px;height:32px" data-art="flower"></span><span>mom</span><span>dec 1</span></div>
+          <div class="lrow"><span class="tile t-peach" style="width:32px;height:32px" data-art="mikan"></span><span>dev</span><span>dec 14</span></div>
+          <p class="done-note">that's the whole list. no dentist. no rent. just people.</p>
+        </div>
+      </div>
+      <div class="scoreboard">
+        <div class="card">
+          <div class="label">time spent looking</div>
+          <div class="timer" id="timer">0.0<small style="font-size:.45em">s</small></div>
+          <p id="verdict">and that's when you're actively looking. on a busy tuesday, you aren't.</p>
+        </div>
+        <button type="button" class="btn ink wide" id="tidy" hidden>now let bloop tidy it</button>
+        <button type="button" class="btn cream small" id="again" hidden>play again</button>
+      </div>
+    </div>
+
+    <div class="whys">
+      <article class="card cream sticker" data-reveal><span class="big">9:00</span><h3>it pings at 9 am.</h3><p>by then the group chat has 14 wishes and yours is number 15. midnight is when it counts.</p></article>
+      <article class="card cream sticker" data-reveal style="--d:.08s"><span class="big">=</span><h3>a birthday looks like a dentist.</h3><p>same little colored bar, same font, same size. your best friend gets the same respect as "pay rent".</p></article>
+      <article class="card cream sticker" data-reveal style="--d:.16s"><span class="big">…</span><h3>it reminds you, then leaves.</h3><p>no wish, no idea what to say, no button to send it. you still have to do the hard part at 9 am in a meeting.</p></article>
+    </div>
+  </div>
+</section>
+
+<!-- 03 principles -->
+<section class="band b-rules" id="rules">
+  <div class="wrap">
+    <span class="eyebrow">03 · so bloop has rules</span>
+    <h2 class="t-h1" style="margin-top:12px">four rules i built it on.</h2>
+    <p class="lede">every feature has to pass all four, or it doesn't go in.</p>
+    <div class="rules">
+      <article class="law sticker" data-reveal><span class="n">01</span><span class="art" data-art="wick" aria-hidden="true"></span><h3>the night before, not the morning after.</h3><p>a heads-up at 11:55 pm, the ping at 12:00. you can pull either earlier, per person.</p></article>
+      <article class="law sticker" data-reveal style="--d:.06s"><span class="n">02</span><span class="art" data-art="sparkle" aria-hidden="true"></span><h3>the wish is already written.</h3><p>five tones, picked for who they are to you. edit it or just send it.</p></article>
+      <article class="law sticker" data-reveal style="--d:.12s"><span class="n">03</span><span class="art" data-art="gang" aria-hidden="true"></span><h3>birthdays only. nothing else.</h3><p>no meetings, no rent, no dentist. one list of people you love, sorted by who's next.</p></article>
+      <article class="law sticker" data-reveal style="--d:.18s"><span class="n">04</span><span class="art" data-art="cloud" aria-hidden="true"></span><h3>no account, no server.</h3><p>your list lives on your phone and works in airplane mode. nothing to sign into, nothing to leak.</p></article>
+    </div>
+  </div>
+</section>
+
+<!-- 04 note -->
+<section class="band b-note" id="note">
+  <div class="wrap">
+    <div class="note" data-reveal>
+      <p>i've lost count of the "happy belated" texts i've sent. every single one felt worse than the last, because the people on the other end weren't strangers. they were the ones i'd move a flight for.</p>
+      <p>the problem was never caring. it was timing. a calendar alert at 9 am is a reminder that you're already late. so bloop wakes you the night before, hands you the words, and gets out of the way.</p>
+      <p>if you're a forgetter too: hi. this one's for us.</p>
+      <div class="sig"><span data-art="mumble" aria-hidden="true"></span>— the person who made bloop</div>
+    </div>
+  </div>
+</section>
+</main>
+
+<a class="nextup" href="tour.html"><div><span class="label">next</span><b>see how it fixes all this, one scroll at a time.</b></div><span class="arrow" aria-hidden="true">→</span></a>
+
+<footer class="band" style="padding-block:56px">
+  <div class="wrap">
+    <div><a class="brand" href="index.html"><span class="tile t-go js-mark" style="width:52px;height:52px"></span><span class="js-wm"></span></a><p>birthday and anniversary reminders timed for midnight, with the wish already written.</p></div>
+    <nav aria-label="Footer">
+      <a href="tour.html">the tour</a><a href="https://github.com/Viral-Sachde/bloop-bday/releases/latest">download</a>
+      <a href="features.html">features</a><a href="https://github.com/Viral-Sachde/bloop-bday">source on github</a>
+      <a href="compare.html">compare</a><a href="https://github.com/Viral-Sachde/bloop-bday/issues">report a problem</a>
+      <a href="about.html">about</a><a href="design-system.html">brand kit</a>
+    </nav>
+  </div>
+</footer>
+
+<script src="art.js"></script>
+<script src="site.js"></script>
+<script>
+{
+  const B = window.Bloop, $ = id => document.getElementById(id);
+
+  /* 01 forget-o-meter */
+  const LV = [
+    [0, 'perfectly normal human', 'tick a few. be honest.'],
+    [20, 'a little forgetful', 'happens to everyone. bloop would still save you a "belated".'],
+    [50, 'certified forgetter', 'welcome. you\'re among friends here.'],
+    [80, 'legendary forgetter', 'same. this is exactly who bloop is for.'],
+    [100, 'you are me', 'okay, you need this more than anyone. <a href="https://github.com/Viral-Sachde/bloop-bday/releases/latest">get bloop</a>.'],
+  ];
+  const confs = $('confs'), bars = [...$('bar').children], face = $('face');
+  confs.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true');
+    const n = confs.querySelectorAll('[aria-pressed="true"]').length, pct = n * 10;
+    $('pct').textContent = pct;
+    bars.forEach((i, k) => { i.className = k < n ? 'on' + (n >= 10 ? ' max' : k >= 6 ? ' hot' : '') : ''; });
+    const lv = LV.filter(l => pct >= l[0]).pop();
+    $('lvl').textContent = lv[1]; $('rx').innerHTML = lv[2];
+    const who = pct >= 80 ? 'mumble' : 'wick';
+    if (face.firstElementChild.dataset.art !== who) { face.innerHTML = `<span data-art="${who}"></span>`; B.paint(face); }
+    face.style.transform = `rotate(${pct >= 50 ? (n % 2 ? -8 : 8) : 0}deg) scale(${1 + pct / 500})`;
+    if (B.sound) B.sound(n ? 'pop' : 'default');
+  });
+
+  /* 02 calendar game: oct 2026 starts on a thursday */
+  const TARGET = 12;
+  const pool = [['standup', 1], ['team sync', 1], ['gym', 3], ['1:1 w/ priya', 2], ['dentist', 4], ['pay rent', 6], ['flight to pune', 5], ['laundry', 5], ['design review', 2], ['call landlord', 4], ['yoga', 3], ['sprint planning', 1], ['groceries', 5], ['bill due', 6], ['coffee w/ sam', 2], ['physio', 4], ['quarterly review', 2], ['pick up parcel', 5], ['book club', 3], ['all-hands', 1]];
+  let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  const month = $('month'); let html = '';
+  for (let c = 0; c < 35; c++) {
+    const d = c - 2; // mon 28 sep, tue 29 sep, wed 30 sep, thu 1 oct
+    const dim = d < 1 || d > 31, num = dim ? (d < 1 ? 30 + d : d - 31) : d;
+    let evs = [];
+    if (!dim) {
+      const k = 1 + Math.floor(rnd() * 3.4) + ((c % 7) < 5 ? 1 : 0);
+      for (let j = 0; j < k; j++) { const p = pool[Math.floor(rnd() * pool.length)]; evs.push([(8 + Math.floor(rnd() * 10)) * 60 + (rnd() > .5 ? 30 : 0), p[0], p[1]]); }
+      if (d === TARGET) evs = [[480, 'standup', 1], [510, 'gym', 3], [510, 'design review', 2], [540, 'aman bday', 4, 1], [600, 'call landlord', 4], [930, 'pay rent', 6]];
+      evs.sort((a, b) => a[0] - b[0]);
+      const more = evs.length - 4;
+      evs = evs.slice(0, 4).map(([m, t, col, hit]) => `<button type="button" class="ev c${col}"${hit ? ' data-hit="1"' : ''}>${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')} ${t}</button>`);
+      if (more > 0) evs.push(`<span class="ev more">+${more} more</span>`);
+    }
+    html += `<div class="day${dim ? ' dim' : ''}${d === 9 ? ' today' : ''}"><span class="d">${num}</span>${evs.join('')}</div>`;
+  }
+  month.innerHTML = html;
+  month.querySelectorAll('.ev').forEach(e => { e.style.setProperty('--fx', ((rnd() - .5) * 80).toFixed(0) + 'px'); e.style.setProperty('--fr', ((rnd() - .5) * 40).toFixed(0) + 'deg'); e.setAttribute('tabindex', '-1'); });
+
+  const cal = $('cal'), timer = $('timer'); let t0 = 0, raf = 0, playing = false;
+  const show = s => (timer.innerHTML = `${s.toFixed(1)}<small style="font-size:.45em">s</small>`);
+  const tick = () => { show((performance.now() - t0) / 1000); raf = requestAnimationFrame(tick); };
+  $('go').addEventListener('click', () => {
+    $('blur').hidden = true; playing = true; t0 = performance.now(); tick();
+    month.querySelectorAll('.ev:not(.more)').forEach(e => e.removeAttribute('tabindex'));
+    month.querySelector('.ev').focus({ preventScroll: true });
+  });
+  month.addEventListener('click', e => {
+    const ev = e.target.closest('.ev'); if (!ev || !playing || ev.classList.contains('more')) return;
+    if (!ev.dataset.hit) { ev.classList.remove('miss'); void ev.offsetWidth; ev.classList.add('miss'); if (B.sound) B.sound('pop'); return; }
+    playing = false; cancelAnimationFrame(raf);
+    const s = (performance.now() - t0) / 1000; show(s); timer.classList.add('done'); ev.classList.add('found');
+    if (B.sound) B.sound('chime');
+    $('verdict').textContent = s < 4 ? `${s.toFixed(1)} seconds. fast! and it'd still ping you at 9 am, after everyone else.` : s < 12 ? `${s.toFixed(1)} seconds of squinting. now imagine doing that every single day.` : `${s.toFixed(1)} seconds. yeah. that's the problem.`;
+    $('tidy').hidden = false;
+  });
+  $('tidy').addEventListener('click', () => {
+    cal.classList.add('cleaning'); $('tidy').hidden = true;
+    setTimeout(() => { cal.classList.add('clean-on'); $('clean').setAttribute('aria-hidden', 'false'); $('verdict').textContent = 'one list. just people. and the ping comes at midnight, with the wish ready.'; $('again').hidden = false; if (B.sound) B.sound('twinkle'); }, 450);
+  });
+  $('again').addEventListener('click', () => {
+    cal.classList.remove('cleaning', 'clean-on'); $('clean').setAttribute('aria-hidden', 'true');
+    month.querySelectorAll('.found').forEach(e => e.classList.remove('found'));
+    timer.classList.remove('done'); show(0); $('again').hidden = true; $('blur').hidden = false;
+    $('verdict').textContent = "and that's when you're actively looking. on a busy tuesday, you aren't.";
+  });
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Features · bloop</title>
+<meta name="description" content="Everything Bloop does: midnight pings, your own reminder times and sounds, screenshot import, swipe navigation, written wishes in five tones, wish cards for WhatsApp and Instagram, memories, and no account.">
+<meta name="theme-color" content="#2B3FD4">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='11.5' fill='%2322D36B'/%3E%3Cellipse cx='32' cy='27' rx='19' ry='21' fill='%23EE4FA8'/%3E%3Ccircle cx='32' cy='28' r='12' fill='%23FBF8F2'/%3E%3Cpath d='M32 28V19' stroke='%23231B1B' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..900&family=Pixelify+Sans:wght@500..700&display=swap">
+<link rel="stylesheet" href="bloop.css">
+<link rel="stylesheet" href="site.css">
+<style>
+/* VOICE   a toy catalogue. every feature is something you can poke
+   IDEA    four bands (remember, bring them in, send it, keep it), each a sheet of stickers
+   LAYOUT  12-column sticker grid on laptop, one column on phones */
+
+.jump { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 30px; }
+.jump a { text-decoration: none; background: rgba(251, 248, 242, .16); color: var(--paper); font-weight: 700; padding: 10px 14px; border-radius: var(--r); display: inline-flex; gap: 8px; align-items: center; }
+.jump a:hover { background: var(--paper); color: var(--ink); }
+.jump a b { font: 700 13px/1 var(--pixel); background: var(--paper); color: var(--ink); padding: 3px 5px; border-radius: 2px; }
+
+.sheet-hd { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 20px; align-items: end; margin-bottom: 36px; }
+.sheet-hd .no { font: 700 clamp(56px, 8vw, 110px)/.8 var(--pixel); }
+.sheet-hd .lede { margin-top: 10px; }
+.grid12 { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px; align-items: start; }
+.c4 { grid-column: span 4; } .c5 { grid-column: span 5; } .c6 { grid-column: span 6; } .c7 { grid-column: span 7; } .c8 { grid-column: span 8; } .c12 { grid-column: span 12; }
+@media (max-width: 960px) { .c4, .c5 { grid-column: span 6; } .c7, .c8 { grid-column: span 12; } }
+@media (max-width: 680px) { .grid12 > * { grid-column: span 12; } }
+.feat h3 { font-size: 26px; letter-spacing: -.04em; }
+.feat p { margin-top: 8px; color: var(--mute-d); font-size: 16px; line-height: 1.45; }
+.feat.cream p, .feat.paper p { color: var(--mute-l); }
+.feat .toy { margin-top: 18px; }
+.feat .new { position: absolute; top: -12px; right: 14px; background: var(--pink); color: var(--paper); font: 700 13px/1 var(--pixel); padding: 6px 8px; border-radius: 2px; transform: rotate(4deg); }
+
+.b-remember { background: var(--cream); }
+.b-bring { background: var(--butter); }
+.b-send { background: var(--pink); color: var(--paper); }
+.b-send .lede { color: #FFE3F0; }
+.b-keep { background: var(--sky-night); color: var(--paper); }
+.b-keep .lede { color: #EDE4FF; }
+
+/* 01 notification toggle */
+.notif2 { background: var(--paper); color: var(--ink); border-radius: 14px; padding: 12px 14px; }
+.notif2 .nh { display: flex; gap: 8px; align-items: center; font-size: 13px; color: var(--mute-l); font-weight: 600; }
+.notif2 .nh .tile { width: 20px; height: 20px; border-radius: 4px; }
+.notif2 .nh span:last-child { margin-left: auto; font-family: var(--pixel); }
+.notif2 b { display: block; margin-top: 6px; font-size: 17px; letter-spacing: -.02em; }
+.notif2 p { margin-top: 2px; font-size: 14px; color: var(--mute-l); }
+.notif2.pop { animation: pop .4s cubic-bezier(.2, 1.6, .4, 1); }
+@keyframes pop { from { transform: translateY(-14px) scale(.96); opacity: .3; } }
+
+/* 02 stepper */
+.stepper { display: flex; align-items: center; gap: 10px; }
+.stepper button { width: 48px; height: 48px; border: 0; border-radius: var(--r); background: var(--paper); flex: none; font-size: 26px; font-weight: 700; cursor: pointer; color: var(--ink); }
+.stepper output { flex: 1; text-align: center; font-size: 34px; font-weight: 800; letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
+
+/* 03 occasion */
+.occ { display: flex; gap: 10px; }
+.occ button { flex: 1; border: 2px solid var(--ink); border-radius: var(--r); background: var(--paper); padding: 10px 4px 8px; cursor: pointer; display: grid; justify-items: center; gap: 6px; font-weight: 700; font-size: 14px; color: var(--ink); }
+.occ button .tile { width: 52px; height: 52px; }
+.occ button[aria-pressed="true"] { background: var(--ink); color: var(--cream); }
+.occ-out { margin-top: 12px; font-weight: 750; font-size: 22px; letter-spacing: -.03em; }
+
+
+/* 07 swipe: a real scroll-snap strip you can drag */
+.swipewrap { position: relative; }
+.panes { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; border-radius: 12px; scrollbar-width: none; background: var(--ink); }
+.panes::-webkit-scrollbar { display: none; }
+.pane { flex: 0 0 100%; scroll-snap-align: center; min-height: 230px; padding: 16px; display: grid; align-content: start; gap: 8px; }
+.pane h4 { font-size: 22px; letter-spacing: -.04em; }
+.pane.p-add { background: var(--cream); color: var(--ink); }
+.pane.p-home { background: var(--sky-day); color: var(--paper); }
+.pane.p-circle { background: var(--paper); color: var(--ink); }
+.pane .fake { border: 2px solid var(--ink); border-radius: 3px; padding: 8px 10px; background: var(--paper); font-size: 15px; }
+.pane .mini-hero { background: var(--ink); color: var(--cream); border-radius: 3px; padding: 12px; }
+.pane .mini-hero b { font-size: 34px; letter-spacing: -.06em; display: block; line-height: 1; margin-top: 4px; }
+.pane .nm { display: flex; justify-content: space-between; padding: 6px 0; border-top: 1px solid var(--line, #E2D8C8); font-weight: 600; font-size: 15px; }
+.tabsmini { display: flex; gap: 4px; justify-content: center; margin-top: 10px; }
+.tabsmini button { border: 0; border-radius: var(--r); background: rgba(35, 27, 27, .12); padding: 8px 12px; font-weight: 700; font-size: 14px; cursor: pointer; color: var(--ink); }
+.tabsmini button[aria-pressed="true"] { background: var(--ink); color: var(--cream); }
+
+/* 08 tones */
+.chatbox { background: #E9E1D2; border-radius: 14px; padding: 14px; color: var(--ink); }
+.chatbox .bubble2 { background: #CDEFD9; border-radius: 14px 14px 3px 14px; padding: 12px 14px; font-size: 16px; line-height: 1.45; min-height: 74px; margin-left: 10%; }
+.b-send .pill { border-color: var(--paper); color: var(--paper); }
+.b-send .pill[aria-pressed="true"] { background: var(--paper); color: var(--ink); }
+
+/* 09 wish card maker */
+.maker { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+.wcard { aspect-ratio: 4 / 5; border-radius: var(--r); overflow: hidden; position: relative; display: grid; align-content: end; padding: 18px; color: var(--paper); transition: background .3s; }
+.wcard .who { position: absolute; top: 12%; left: 50%; width: 46%; transform: translateX(-50%); }
+.wcard small { font-weight: 600; font-size: 13px; opacity: .9; position: relative; }
+.wcard b { position: relative; font-size: 20px; line-height: 1.2; letter-spacing: -.03em; margin-top: 4px; }
+.wcard .wm { position: relative; font-size: 16px; margin-top: 12px; }
+.wcard.night { background: var(--sky-night); } .wcard.day { background: var(--sky-day); } .wcard.peach { background: linear-gradient(180deg, #F9D1AF, #F5A9A6 60%, #D877B0); color: var(--ink); } .wcard.photo { background: radial-gradient(circle at 30% 30%, #FFE58A, #F7821F 45%, #8A3A12); }
+.wcard.peach .wm .clk::before, .wcard.peach .wm .clk::after { background: var(--pink-deep); }
+.swatches { display: flex; gap: 8px; flex-wrap: wrap; }
+.swatches button { width: 46px; height: 46px; border-radius: var(--r); border: 3px solid transparent; cursor: pointer; }
+.swatches button[aria-pressed="true"] { border-color: var(--paper); box-shadow: 0 0 0 2px var(--ink); }
+.dests { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 16px; }
+.dests button { border: 0; border-radius: var(--r); background: var(--ink); color: var(--cream); padding: 12px; text-align: left; font-weight: 700; font-size: 15px; cursor: pointer; display: grid; gap: 2px; }
+.dests button small { font-weight: 500; color: var(--mute-d); font-size: 12px; }
+.dests button.sent { background: var(--go); color: var(--ink); }
+.dests button.sent small { color: var(--ink); }
+@media (max-width: 680px) { .maker { grid-template-columns: minmax(0, 1fr); } .wcard { max-width: 320px; } }
+
+/* 11 polaroid stack */
+.stack { position: relative; height: 230px; cursor: pointer; }
+.stack figure { position: absolute; left: 50%; top: 10px; width: 170px; margin: 0 0 0 -85px; background: var(--paper); padding: 9px 9px 12px; border-radius: 2px; color: var(--ink); transition: transform .45s cubic-bezier(.2, 1.4, .4, 1); }
+.stack figure .pic { aspect-ratio: 1; display: grid; place-items: center; }
+.stack figure .pic svg { width: 74%; }
+.stack figure small { display: block; margin-top: 6px; font-weight: 600; font-size: 13px; }
+
+/* 12 airplane switch */
+.switch { display: flex; align-items: center; gap: 14px; cursor: pointer; font-weight: 700; user-select: none; }
+.switch .tr { width: 64px; height: 36px; border-radius: 18px; background: #3A302E; position: relative; transition: background .2s; flex: none; }
+.switch .tr::after { content: ""; position: absolute; top: 4px; left: 4px; width: 28px; height: 28px; border-radius: 50%; background: var(--cream); transition: transform .25s cubic-bezier(.2, 1.4, .4, 1); }
+.switch input { position: absolute; opacity: 0; pointer-events: none; }
+.switch input:checked + .tr { background: var(--go); }
+.switch input:checked + .tr::after { transform: translateX(28px); }
+.switch input:focus-visible + .tr { outline: 3px solid var(--butter); outline-offset: 3px; }
+.airout { margin-top: 14px; font-weight: 750; font-size: 20px; letter-spacing: -.03em; min-height: 54px; }
+
+/* 13 search */
+.srch { display: grid; gap: 8px; }
+.srch .row { padding: 8px 0; gap: 10px; }
+.srch .row .tile { width: 32px; height: 32px; }
+.srch .row .who b { font-size: 16px; }
+</style>
+</head>
+<body>
+
+<header class="band sky-day phead" id="top">
+  <div class="wrap">
+    <nav class="nav" aria-label="Main">
+      <a class="brand" href="index.html"><span class="tile t-go js-mark"></span><span class="js-wm"></span></a>
+      <div class="links"><a href="tour.html">the tour</a><a href="features.html" aria-current="page">features</a><a href="compare.html">compare</a><a href="about.html">about</a></div>
+      <a class="btn cream small" href="https://github.com/Viral-Sachde/bloop-bday/releases/latest">download</a>
+    </nav>
+    <div class="ph-grid">
+      <div>
+        <div class="kicker">features · version 1.3</div>
+        <h1 class="t-poster">everything it does. poke it.</h1>
+        <p class="lede">every sticker on this page is a little piece of the app. press things. drag things. turn the sound on.</p>
+        <div class="jump"><a href="#remember"><b>01</b>remember</a><a href="#bring"><b>02</b>bring them in</a><a href="#send"><b>03</b>send it</a><a href="#keep"><b>04</b>keep it</a></div>
+      </div>
+      <div class="ph-art" aria-hidden="true"><span data-art="gang"></span></div>
+    </div>
+  </div>
+</header>
+
+<!-- 01 remember -->
+<section class="band b-remember" id="remember">
+  <div class="wrap">
+    <div class="sheet-hd"><span class="no">01</span><div><h2 class="t-h1">remember.</h2><p class="lede" style="color:var(--mute-l)">the part your brain was supposed to do.</p></div></div>
+    <div class="grid12">
+      <article class="card feat c7 sticker" data-reveal>
+        <h3>midnight pings</h3>
+        <p>a heads-up the night before, and a ping at 12:00 am sharp. exact alarms, so it's on the minute.</p>
+        <div class="toy">
+          <div class="tabs dark" role="group" aria-label="Which ping"><button type="button" data-n="0" aria-pressed="true">11:55 pm</button><button type="button" data-n="1" aria-pressed="false">12:00 am</button><button type="button" data-n="2" aria-pressed="false">8:00 am</button></div>
+          <div class="notif2" id="n2" style="margin-top:14px"><div class="nh"><span class="tile t-go js-mark"></span>bloop<span>11:55 pm</span></div><b>aman turns 25 tonight</b><p>heads-up: your ping is at 12:00 am. the wish is ready.</p></div>
+        </div>
+      </article>
+      <article class="card feat c5 sticker" data-reveal style="--d:.08s">
+        <h3>your times, your way</h3>
+        <p>keep 11:55 pm for everyone, or give mom an earlier heads-up because she sleeps at ten.</p>
+        <div class="toy">
+          <div class="stepper"><button type="button" id="tm" aria-label="Five minutes earlier">−</button><output id="tv" aria-live="polite">11:55 pm</output><button type="button" id="tp" aria-label="Five minutes later">+</button></div>
+          <p id="tl" style="text-align:center;margin-top:8px">the night before, for everyone</p>
+        </div>
+      </article>
+      <article class="card paper feat c5 sticker" data-reveal>
+        <h3>any occasion</h3>
+        <p>the avatar tells you what kind of day it is. the tile colour tells you who they are to you.</p>
+        <div class="toy">
+          <div class="occ" id="occ">
+            <button type="button" aria-pressed="true" data-o="birthday"><span class="tile t-pink" data-art="wick" data-calm="1"></span>birthday</button>
+            <button type="button" aria-pressed="false" data-o="anniversary"><span class="tile t-red" data-art="pair"></span>anniversary</button>
+            <button type="button" aria-pressed="false" data-o="custom"><span class="tile t-sky" data-art="star"></span>your day</button>
+          </div>
+          <div class="occ-out" id="occout">aman turns 25.</div>
+        </div>
+      </article>
+      <article class="card cream feat c7 sticker" data-reveal style="--d:.08s;background:var(--sand)">
+        <span class="new">new</span>
+        <h3>pick the sound</h3>
+        <p>what a bloop sounds like. tap to hear each one (turn your sound on). they're made for this app, not borrowed.</p>
+        <div class="toy"><div class="pads js-pads"></div></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- 02 bring them in -->
+<section class="band b-bring" id="bring">
+  <div class="wrap">
+    <div class="sheet-hd"><span class="no">02</span><div><h2 class="t-h1">bring them in.</h2><p class="lede">however your birthdays live right now, there's a way in.</p></div></div>
+    <div class="grid12">
+      <article class="card feat c8 sticker" data-reveal>
+        <span class="new">new</span>
+        <h3>screenshot it</h3>
+        <p>snapchat shows your friends' birthdays but won't hand them to other apps. so screenshot the list, share it to bloop, and it reads the names and dates on your phone.</p>
+        <div class="toy">
+          <div class="js-shot"></div>
+        </div>
+      </article>
+      <article class="card cream feat c4 sticker" data-reveal style="--d:.08s">
+        <h3>and the classics</h3>
+        <p>everything that already works keeps working.</p>
+        <ul class="ticks" style="margin-top:16px">
+          <li>phone contacts with birthdays</li>
+          <li>.vcf and .ics files</li>
+          <li>paste a list: "aman 12 oct"</li>
+          <li>paste a copied screenshot</li>
+          <li>add one by hand</li>
+        </ul>
+      </article>
+      <article class="card paper feat c12 sticker" data-reveal>
+        <span class="new">new</span>
+        <div class="grid12" style="align-items:center">
+          <div class="c5"><h3>swipe around</h3><p>coming up, circle and settings sit side by side: swipe between them. swipe right from home and you land on a quick-add page. the pink plus is on every screen too.</p><p style="margin-top:12px;font-weight:700;color:var(--ink)">drag the strip →</p></div>
+          <div class="c7 swipewrap">
+            <div class="panes" id="panes" tabindex="0" aria-label="Swipeable demo of the app's pages">
+              <div class="pane p-add"><h4>quick add</h4><div class="fake">name: <b>Aman</b></div><div class="fake">date: <b>12 oct</b></div><span class="btn small" style="justify-self:start">add to bloop</span></div>
+              <div class="pane p-home"><small style="font-weight:600">good evening</small><div class="mini-hero">aman's birthday<b>2 days</b></div></div>
+              <div class="pane p-circle"><h4>circle · 6 people</h4><div class="nm"><span>aman</span><span>12 oct</span></div><div class="nm"><span>mom</span><span>27 apr</span></div><div class="nm"><span>riya &amp; kabir</span><span>3 jan</span></div></div>
+            </div>
+            <div class="tabsmini" id="tabsmini"><button type="button" data-i="0" aria-pressed="false">add</button><button type="button" data-i="1" aria-pressed="true">coming up</button><button type="button" data-i="2" aria-pressed="false">circle</button></div>
+          </div>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- 03 send it -->
+<section class="band b-send" id="send">
+  <div class="wrap">
+    <div class="sheet-hd"><span class="no">03</span><div><h2 class="t-h1">send it.</h2><p class="lede">the wish is written, and it goes where people actually say happy birthday.</p></div></div>
+    <div class="grid12">
+      <article class="card feat c5 sticker" data-reveal>
+        <h3>five tones</h3>
+        <p>tuned to whether they're your partner, family, a friend or a colleague.</p>
+        <div class="toy">
+          <div class="pills" id="ftones"></div>
+          <div class="chatbox" style="margin-top:14px"><div class="bubble2" id="fwish"></div></div>
+        </div>
+      </article>
+      <article class="card cream feat c7 sticker" data-reveal style="--d:.08s">
+        <span class="new">new</span>
+        <h3>wish cards</h3>
+        <p>the wish, set on their photo or a painted sky. straight to a whatsapp chat or status, an instagram story or dm.</p>
+        <div class="toy maker">
+          <div class="wcard night" id="wcard"><span class="who" data-art="gang"></span><small>aman's birthday</small><b id="wcardtxt">happy birthday aman!!! cake, chaos and zero responsibilities today.</b><span class="js-wm"></span></div>
+          <div>
+            <div class="label" style="margin-bottom:8px">background</div>
+            <div class="swatches" id="sw">
+              <button type="button" data-b="night" aria-pressed="true" aria-label="Night sky" style="background:var(--sky-night)"></button>
+              <button type="button" data-b="day" aria-pressed="false" aria-label="Day sky" style="background:var(--sky-day)"></button>
+              <button type="button" data-b="peach" aria-pressed="false" aria-label="Peach" style="background:linear-gradient(#F9D1AF,#D877B0)"></button>
+              <button type="button" data-b="photo" aria-pressed="false" aria-label="Their photo" style="background:radial-gradient(circle at 30% 30%,#FFE58A,#F7821F 45%,#8A3A12)"></button>
+            </div>
+            <div class="dests" id="dests">
+              <button type="button">whatsapp chat<small>straight to their number</small></button>
+              <button type="button">whatsapp status<small>tap "my status"</small></button>
+              <button type="button">insta story<small>wish copied too</small></button>
+              <button type="button">insta dm<small>opens @their dms</small></button>
+            </div>
+          </div>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- 04 keep it -->
+<section class="band b-keep" id="keep">
+  <span class="star" style="position:absolute;top:50px;left:10%;width:16px" data-art="sparkle"></span>
+  <span class="star" style="position:absolute;top:120px;right:12%;width:22px" data-art="sparkle"></span>
+  <div class="wrap">
+    <div class="sheet-hd"><span class="no">04</span><div><h2 class="t-h1">keep it.</h2><p class="lede">your people, your photos, on your phone. nobody else's business.</p></div></div>
+    <div class="grid12">
+      <article class="card cream feat c4 sticker" data-reveal>
+        <h3>memories</h3>
+        <p>pin photos to a person, and see what you shot on their date in past years. tap the stack.</p>
+        <div class="toy stack" id="stack" role="button" tabindex="0" aria-label="Shuffle the photos"></div>
+      </article>
+      <article class="card feat c4 sticker" data-reveal style="--d:.06s">
+        <h3>no account. no server.</h3>
+        <p>everything lives on your phone. go on, turn the internet off.</p>
+        <div class="toy">
+          <label class="switch"><input type="checkbox" id="air"><span class="tr"></span>airplane mode</label>
+          <div class="airout" id="airout">all good. reminders are on this phone.</div>
+        </div>
+      </article>
+      <article class="card paper feat c4 sticker" data-reveal style="--d:.12s">
+        <h3>your circle</h3>
+        <p>search and filter by relation, occasion or how soon.</p>
+        <div class="toy srch">
+          <input class="input" id="sq" placeholder="search your circle" autocomplete="off" aria-label="Search the sample circle">
+          <div id="sres"></div>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<a class="nextup" href="compare.html"><div><span class="label">next</span><b>bloop vs. everything you've tried.</b></div><span class="arrow" aria-hidden="true">→</span></a>
+
+<footer class="band" style="padding-block:56px">
+  <div class="wrap">
+    <div><a class="brand" href="index.html"><span class="tile t-go js-mark" style="width:52px;height:52px"></span><span class="js-wm"></span></a><p>birthday and anniversary reminders timed for midnight, with the wish already written.</p></div>
+    <nav aria-label="Footer">
+      <a href="tour.html">the tour</a><a href="https://github.com/Viral-Sachde/bloop-bday/releases/latest">download</a>
+      <a href="features.html">features</a><a href="https://github.com/Viral-Sachde/bloop-bday">source on github</a>
+      <a href="compare.html">compare</a><a href="https://github.com/Viral-Sachde/bloop-bday/issues">report a problem</a>
+      <a href="about.html">about</a><a href="design-system.html">brand kit</a>
+    </nav>
+  </div>
+</footer>
+
+<script src="art.js"></script>
+<script src="site.js"></script>
+<script>
+{
+  const B = window.Bloop, $ = id => document.getElementById(id);
+  const pressGroup = (el, fn) => el.addEventListener('click', e => { const b = e.target.closest('button'); if (!b || !el.contains(b)) return; el.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); fn(b); });
+
+  /* 01 pings */
+  const N = [['11:55 pm', 'aman turns 25 tonight', 'heads-up: your ping is at 12:00 am. the wish is ready.'], ['12:00 am', "it's aman's birthday!", '12:00 am sharp. be the first to wish.'], ['8:00 am', 'still time to wish aman', 'a morning nudge, if you want one. off by default.']];
+  const n2 = $('n2');
+  pressGroup(n2.previousElementSibling, b => {
+    const [t, h, p] = N[+b.dataset.n];
+    n2.querySelector('.nh span:last-child').textContent = t; n2.querySelector('b').textContent = h; n2.querySelector('p').textContent = p;
+    n2.classList.remove('pop'); void n2.offsetWidth; n2.classList.add('pop');
+  });
+
+  /* 02 stepper */
+  let mins = 23 * 60 + 55;
+  const fmt = m => { m = (m + 1440) % 1440; const h = Math.floor(m / 60), mm = m % 60; return `${h % 12 || 12}:${String(mm).padStart(2, '0')} ${h < 12 ? 'am' : 'pm'}`; };
+  const step = d => { mins = Math.min(23 * 60 + 55, Math.max(20 * 60, mins + d)); $('tv').textContent = fmt(mins); $('tl').textContent = mins === 23 * 60 + 55 ? 'the night before, for everyone' : mins <= 22 * 60 ? "early. perfect for mom." : 'the night before, just for them'; };
+  $('tm').addEventListener('click', () => step(-5)); $('tp').addEventListener('click', () => step(5));
+
+  /* 03 occasion */
+  const OCC = { birthday: 'aman turns 25.', anniversary: 'riya & kabir, 5 years.', custom: "zoe's first day at the new job." };
+  pressGroup($('occ'), b => ($('occout').textContent = OCC[b.dataset.o]));
+
+  /* 07 swipe strip */
+  const panes = $('panes'), tm = $('tabsmini');
+  const go = i => panes.scrollTo({ left: panes.clientWidth * i, behavior: 'smooth' });
+  requestAnimationFrame(() => (panes.scrollLeft = panes.clientWidth));
+  pressGroup(tm, b => go(+b.dataset.i));
+  panes.addEventListener('scroll', () => { const i = Math.round(panes.scrollLeft / panes.clientWidth); tm.querySelectorAll('button').forEach((x, k) => x.setAttribute('aria-pressed', k === i)); }, { passive: true });
+  /* mouse drag for laptops */
+  let drag = null;
+  panes.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') return; drag = { x: e.clientX, l: panes.scrollLeft }; panes.style.scrollSnapType = 'none'; panes.setPointerCapture(e.pointerId); });
+  panes.addEventListener('pointermove', e => { if (drag) panes.scrollLeft = drag.l - (e.clientX - drag.x); });
+  const end = () => { if (!drag) return; const i = Math.round(panes.scrollLeft / panes.clientWidth); drag = null; panes.style.scrollSnapType = ''; go(i); };
+  panes.addEventListener('pointerup', end); panes.addEventListener('pointercancel', end);
+
+  /* 08 tones */
+  const T = { sweet: 'happy birthday, aman! hope today feels as warm as you make everyone around you feel.', funny: "happy birthday aman! you're not getting older, you're just leveling up. loading... 98%.", short: 'happy birthday, aman!', hype: "IT'S YOUR DAY, AMAN! make it loud, make it legendary!", formal: 'wishing you a very happy birthday, aman. may the year ahead bring you health and success.' };
+  const ft = $('ftones');
+  ft.innerHTML = Object.keys(T).map(k => `<button class="pill" type="button" aria-pressed="${k === 'hype'}" data-t="${k}">${k}</button>`).join('');
+  pressGroup(ft, b => { $('fwish').textContent = T[b.dataset.t]; $('wcardtxt').textContent = T[b.dataset.t]; });
+  $('fwish').textContent = T.hype;
+
+  /* 09 wish card */
+  pressGroup($('sw'), b => ($('wcard').className = 'wcard ' + b.dataset.b));
+  $('dests').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const sm = b.querySelector('small'), old = sm.textContent;
+    b.classList.add('sent'); sm.textContent = 'sent!';
+    setTimeout(() => { b.classList.remove('sent'); sm.textContent = old; }, 1600);
+  });
+
+  /* 11 polaroids */
+  const stack = $('stack'), y = new Date().getFullYear();
+  const P = [['#FFB8D6', 'wick', { calm: 1 }], ['#BFD6FF', 'mikan', { hat: 1 }], ['#FFE58A', 'gang', {}], ['#CDEFD9', 'pair', {}]];
+  stack.innerHTML = P.map(([bg, a, o], i) => `<figure><div class="pic" style="background:${bg}">${B.art[a](o)}</div><small>12 oct ${y - 1 - i}</small></figure>`).join('');
+  let order = [0, 1, 2, 3];
+  const lay = () => [...stack.children].forEach((f, i) => { const k = order.indexOf(i); f.style.zIndex = 10 - k; f.style.transform = `rotate(${[-4, 3, -1.5, 5][k]}deg) translate(${k * 10 - 12}px, ${k * 5}px)`; });
+  lay();
+  const shuffle = () => { order.push(order.shift()); lay(); };
+  stack.addEventListener('click', shuffle);
+  stack.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); shuffle(); } });
+
+  /* 12 airplane */
+  $('air').addEventListener('change', e => ($('airout').textContent = e.target.checked ? 'still works. nothing to upload, nothing to sync.' : 'all good. reminders are on this phone.'));
+
+  /* 13 search */
+  const people = [['aman', 'birthday · friend', 't-pink', 'wick'], ['riya & kabir', 'anniversary · friend', 't-pink', 'pair'], ['mom', 'birthday · family', 't-peach', 'wick'], ['zoe', 'new job · work', 't-sky', 'star'], ['sam', 'anniversary · partner', 't-red', 'pair'], ['nani', 'birthday · family', 't-peach', 'wick']];
+  const sres = $('sres');
+  const search = () => {
+    const q = $('sq').value.trim().toLowerCase();
+    const list = people.filter(p => !q || p[0].includes(q) || p[1].includes(q)).slice(0, 4);
+    sres.innerHTML = list.length ? list.map(([n, s, t, a]) => `<div class="row"><span class="tile ${t}">${B.art[a]({ calm: 1 })}</span><div class="who"><b>${B.esc(n)}</b><span>${s}</span></div><div></div></div>`).join('') : '<p class="small" style="color:var(--mute-l);padding:10px 0">no one matches. try "family".</p>';
+  };
+  $('sq').addEventListener('input', search);
+  search();
+}
+</script>
+</body>
+</html>
