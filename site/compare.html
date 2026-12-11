@@ -127,17 +127,6 @@
 .total b { font: 800 32px/1 var(--sans); letter-spacing: -.04em; color: var(--go); }
 
 .vs-key { display: none; font-size: 13px; color: var(--mute-d); margin-top: 6px; }
-@media (min-width: 1001px) {
-  .h2h { grid-template-columns: 1fr; gap: 14px; }
-  .opp { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .opp button { padding: 10px 14px; }
-  .vs ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1px; background: var(--sand); }
-  .vs li { background: var(--paper) !important; border-top: 1px solid var(--sand); }
-  .vs-hd { grid-template-columns: minmax(0, 1fr) auto; padding-block: 14px 12px; }
-  .vs-hd .col { display: none; }
-  .vs-key { display: block; }
-  .vs-hd .score { font-size: 40px; }
-}
 @media (max-width: 1000px) {
   .board { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .h2h { grid-template-columns: 1fr; }
@@ -172,9 +161,9 @@
 </head>
 <body>
 
-<header class="band sky-day phead" id="top">
+<header class="band phead vs-hero" id="top">
   <div class="wrap">
-    <nav class="nav" aria-label="Main">
+    <nav class="nav ink-text" aria-label="Main">
       <a class="brand" href="/"><span class="tile t-go js-mark"></span><span class="js-wm"></span></a>
       <div class="links"><a href="/tour">the tour</a><a href="/features">features</a><a href="/compare" aria-current="page">compare</a><a href="/about">about</a></div>
       <a class="btn cream small" href="https://github.com/Viral-Sachde/bloop-bday/releases/latest">download</a>
@@ -185,7 +174,13 @@
         <h1 class="t-poster">bloop vs. everything you've tried.</h1>
         <p class="lede">the calendar, the social apps, the sticky note, your own brain. we raced them all to aman's birthday. <span style="opacity:.75">*very biased.</span></p>
       </div>
-      <div class="ph-art" aria-hidden="true"><span data-art="burst" data-l2="1st!"></span></div>
+      <div class="podium" aria-hidden="true">
+        <span class="pd-burst" data-art="burst" data-l2="1st!"></span>
+        <span class="pd-spark s1" data-art="sparkle" data-color="#EE4FA8"></span><span class="pd-spark s2" data-art="sparkle" data-color="#231B1B"></span><span class="pd-spark s3" data-art="sparkle" data-color="#F26B1D"></span>
+        <figure class="p2"><span class="who" data-art="wick"></span><div class="step"><b>2</b><small>calendar</small></div></figure>
+        <figure class="p1"><span class="who" data-art="mikan" data-hat="1"></span><div class="step"><b>1</b><small>bloop</small></div></figure>
+        <figure class="p3"><span class="who" data-art="mumble"></span><div class="step"><b>3</b><small>memory</small></div></figure>
+      </div>
     </div>
   </div>
 </header>
@@ -212,7 +207,7 @@
 </section>
 
 <!-- 02 head to head -->
-<section class="band b-h2h" id="h2h">
+<section class="band b-h2h" data-nofit id="h2h">
   <div class="wrap">
     <span class="eyebrow">02 · head to head</span>
     <h2 class="t-h1" style="margin-top:12px">pick an opponent.</h2>

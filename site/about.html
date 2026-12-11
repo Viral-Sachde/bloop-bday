@@ -37,8 +37,8 @@
    LAYOUT  confession → meter, calendar game → clean-up, principles, a note */
 
 .phead h1 .strike { position: relative; white-space: nowrap; }
-.phead h1 .strike::after { content: ""; position: absolute; left: -2%; right: -2%; top: 52%; height: .09em; background: var(--alarm); transform: rotate(-3deg) scaleX(0); transform-origin: left; animation: strike .5s .9s cubic-bezier(.3, 1.4, .5, 1) forwards; }
-@keyframes strike { to { transform: rotate(-3deg) scaleX(1); } }
+.phead h1 .strike::after { content: ""; position: absolute; left: -2%; right: -2%; top: 56%; height: .09em; background: var(--alarm); transform: scaleX(0); transform-origin: left; animation: strike .5s .9s cubic-bezier(.3, 1.4, .5, 1) forwards; }
+@keyframes strike { to { transform: scaleX(1); } }
 .phead .scrawl { display: inline-block; margin-top: 18px; font: 700 clamp(18px, 2vw, 24px)/1.2 var(--pixel); background: var(--butter); color: var(--ink); padding: 8px 12px; border-radius: 2px; }
 
 /* 01 forget-o-meter */
@@ -162,7 +162,7 @@
   .clean .hero .chip { grid-column: 1 / -1; justify-self: start; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .phead h1 .strike::after { animation: none; transform: rotate(-3deg); }
+  .phead h1 .strike::after { animation: none; transform: none; }
   .bar i.on.max { animation: none; }
 }
 </style>

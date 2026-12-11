@@ -82,3 +82,31 @@ body { min-height: 100vh; }
 /* checkbox stays level with its sentence */
 .confs button::before { top: calc(50% - 11px); }
 .confs button[aria-pressed="true"]::after { top: calc(50% - 5px); }
+
+/* on laptops the opening section fills the screen */
+@media (min-width: 861px) {
+  .phead { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; justify-content: center; }
+  .phead > .wrap { width: 100%; }
+}
+
+/* compare opening: butter yellow, ink type, a winners' podium */
+.vs-hero { background: var(--butter); color: var(--ink); }
+.vs-hero h1, .vs-hero .kicker, .vs-hero .lede { color: var(--ink); }
+.vs-hero .nav .links a[aria-current="page"] { text-decoration-color: var(--pink); }
+.vs-hero .ph-grid { align-items: end; }
+.podium { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: 6px; width: 100%; max-width: 440px; justify-self: end; padding-top: 130px; }
+.podium figure { margin: 0; display: grid; justify-items: center; }
+.podium .who { display: block; width: 82%; position: relative; z-index: 1; animation: bob 3s ease-in-out infinite; }
+.podium .p2 .who { width: 62%; animation-duration: 1.1s; }
+.podium .p3 .who { width: 78%; animation-duration: 4.6s; }
+.podium .who svg { width: 100%; height: auto; display: block; }
+.podium .step { width: 100%; background: var(--ink); color: var(--cream); border-radius: var(--r) var(--r) 0 0; display: grid; justify-items: center; align-content: center; gap: 2px; height: 96px; }
+.podium .p1 .step { height: 140px; background: var(--pink-deep); }
+.podium .p3 .step { height: 70px; }
+.podium .step b { font-size: 34px; font-weight: 850; line-height: 1; }
+.podium .step small { font-weight: 700; font-size: 14px; }
+.pd-burst { position: absolute; top: 0; right: 2%; width: 34%; transform: rotate(8deg); }
+.pd-burst svg { width: 100%; height: auto; }
+.pd-spark { position: absolute; width: 22px; }
+.pd-spark.s1 { top: 36px; left: 8%; width: 30px; } .pd-spark.s2 { top: 4px; left: 42%; width: 16px; } .pd-spark.s3 { top: 128px; right: -4px; }
+@media (max-width: 860px) { .podium { justify-self: start; max-width: 340px; padding-top: 96px; } .podium .step { height: 64px; } .podium .p1 .step { height: 92px; } .podium .p3 .step { height: 48px; } }
