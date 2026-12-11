@@ -28,8 +28,7 @@
 .confs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .confs button { text-align: left; border: 0; border-radius: var(--r); background: var(--paper); color: var(--ink); padding: 16px 16px 16px 52px; font: 600 17px/1.3 var(--sans); letter-spacing: -.01em; cursor: pointer; position: relative; min-height: 76px; transition: transform .12s, background .15s; }
 .confs button::before { content: ""; position: absolute; left: 16px; top: 18px; width: 22px; height: 22px; border-radius: 2px; box-shadow: inset 0 0 0 2.5px var(--ink); }
-.confs button[aria-pressed="true"] { background: var(--ink); color: var(--cream); transform: rotate(var(--rot, -.6deg)); }
-.confs button:nth-child(2n)[aria-pressed="true"] { --rot: .7deg; }
+.confs button[aria-pressed="true"] { background: var(--ink); color: var(--cream); }
 .confs button[aria-pressed="true"]::before { background: var(--alarm); box-shadow: none; }
 .confs button[aria-pressed="true"]::after { content: ""; position: absolute; left: 23px; top: 24px; width: 9px; height: 5px; border: solid var(--paper); border-width: 0 0 2.5px 2.5px; transform: rotate(-45deg); }
 .confs button:hover { transform: translateY(-2px); }
@@ -109,7 +108,7 @@
 
 /* 04 note */
 .b-note { background: var(--butter); }
-.note { max-width: 760px; margin: 0 auto; background: var(--paper); border-radius: var(--r); padding: clamp(28px, 5vw, 56px); position: relative; transform: rotate(-.6deg); background-image: repeating-linear-gradient(transparent 0 33px, #E9E1D4 33px 34px); background-position: 0 22px; }
+.note { max-width: 760px; margin: 0 auto; background: var(--paper); border-radius: var(--r); padding: clamp(28px, 5vw, 56px); position: relative; background-image: repeating-linear-gradient(transparent 0 33px, #E9E1D4 33px 34px); background-position: 0 22px; }
 .note::before { content: ""; position: absolute; top: -14px; left: 50%; width: 120px; height: 28px; margin-left: -60px; background: rgba(238, 79, 168, .75); transform: rotate(-3deg); }
 .note p { font-size: clamp(18px, 1.8vw, 21px); line-height: 34px; letter-spacing: -.01em; }
 .note p + p { margin-top: 34px; }

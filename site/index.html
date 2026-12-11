@@ -148,8 +148,9 @@ details p { margin-top: 10px; color: var(--mute-l); max-width: 36em; }
 .tg-pads { grid-column: span 2; }
 .tg-pads .pads { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .tg-link { grid-column: span 2; display: grid; gap: 14px; align-content: start; text-decoration: none; color: var(--paper); border-radius: var(--r); padding: 24px; min-height: 230px; position: relative; overflow: hidden; transition: transform .2s cubic-bezier(.2, 1.4, .4, 1); }
-.tg-link:hover { transform: translateY(-4px) rotate(-.6deg); }
-.tg-link b { font-size: clamp(26px, 2.6vw, 34px); font-weight: 800; letter-spacing: -.05em; line-height: .98; }
+.tg-link:hover { transform: translateY(-4px); }
+.tg-link > * { position: relative; z-index: 1; }
+.tg-link b { max-width: 72%; font-size: clamp(26px, 2.6vw, 34px); font-weight: 800; letter-spacing: -.05em; line-height: .98; }
 .tg-k { font-weight: 700; font-size: 14px; opacity: .85; }
 .tg-go { font-weight: 700; margin-top: auto; }
 .tg-tour { background: var(--sky-night); }
@@ -181,6 +182,35 @@ details p { margin-top: 10px; color: var(--mute-l); max-width: 36em; }
   .tg-pads .pads { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .tg-link { min-height: 0; }
 }
+/* the cast in the toy box */
+.pal { position: absolute; pointer-events: none; z-index: 2; }
+.pal > span { display: block; }
+.pal svg { width: 100%; height: auto; display: block; }
+.tg-link .pal { position: absolute; z-index: 0; }
+.pal-shot { width: 78px; top: -58px; right: 86px; }
+.pal-shot > span { animation: bob 2.8s ease-in-out infinite; }
+.pal-pads { width: 96px; top: -64px; right: 60px; }
+.pal-pads > span { animation: bob 3.2s ease-in-out infinite; }
+.pal-pads.dance > span { animation: dance .32s ease-in-out infinite alternate; }
+.toygrid .card h3 { padding-right: 60px; }
+.pal-tour { width: 108px; right: 14px; bottom: 12px; }
+.pal-tour > span { animation: float 4s ease-in-out infinite; }
+.pal-cloud { width: 150px; right: -40px; top: 18px; opacity: .9; }
+.pal-cloud > span { animation: drift 9s ease-in-out infinite alternate; }
+.pal-about { width: 70px; right: 22px; top: 18px; }
+.pal-about > span { animation: panic .22s ease-in-out infinite alternate; }
+.pal-burst { width: 130px; right: -18px; top: -18px; opacity: .95; }
+.pal-burst > span { animation: spin 14s linear infinite; }
+.pal-cmp { width: 74px; right: 18px; top: 14px; }
+.pal-cmp > span { animation: hop 1.6s cubic-bezier(.3, 1.6, .5, 1) infinite; }
+@keyframes dance { from { transform: translateY(0) rotate(-12deg) scale(1.02); } to { transform: translateY(-14px) rotate(12deg) scale(1.08); } }
+@keyframes float { 0%, 100% { transform: translate(0, 0) rotate(-4deg); } 50% { transform: translate(-10px, -12px) rotate(4deg); } }
+@keyframes drift { from { transform: translateX(0); } to { transform: translateX(-60px); } }
+@keyframes panic { from { transform: translateX(-3px) rotate(-6deg); } to { transform: translateX(3px) rotate(6deg); } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes hop { 0%, 60%, 100% { transform: translateY(0); } 30% { transform: translateY(-16px); } }
+@media (max-width: 600px) { .pal-shot { right: 70px; width: 64px; top: -48px; } .pal-pads { width: 80px; top: -54px; right: 58px; } }
+@media (prefers-reduced-motion: reduce) { .pal > span { animation: none !important; } }
 @media (prefers-reduced-motion: reduce) { .tg-scroll i, .tg-meter i, .tg-race em { animation: none; } }
 @media (max-width: 960px) {
   .duel .stats b { font-size: 20px; }
@@ -406,12 +436,14 @@ Dev 31 Feb</textarea></div>
     <div class="toygrid">
       <article class="card tg-shot sticker" data-reveal>
         <span class="new">new</span>
+        <span class="pal pal-shot" aria-hidden="true"><span data-art="wick"></span></span>
         <h3>screenshot it.</h3>
         <p>a screenshot of any birthday list becomes people in bloop. read on your phone, never uploaded.</p>
         <div class="js-shot" style="margin-top:18px"></div>
       </article>
       <article class="card cream tg-pads sticker" data-reveal style="--d:.06s">
         <span class="new">new</span>
+        <span class="pal pal-pads" id="dancer" aria-hidden="true"><span data-art="mikan" data-hat="1"></span></span>
         <h3>pick its ring.</h3>
         <p>six reminder sounds. tap to hear them.</p>
         <div class="pads js-pads" style="margin-top:18px"></div>
@@ -421,18 +453,23 @@ Dev 31 Feb</textarea></div>
         <b>learn bloop by scrolling.</b>
         <span class="tg-scroll" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
         <span class="tg-go">start scrolling →</span>
+        <span class="pal pal-cloud" aria-hidden="true"><span data-art="cloud"></span></span>
+        <span class="pal pal-tour" aria-hidden="true"><span data-art="mumble"></span></span>
       </a>
       <a class="tg-link tg-about sticker" data-reveal style="--d:.14s" href="about.html">
         <span class="tg-k">about</span>
         <b>are you a forgetter too?</b>
         <span class="tg-meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
         <span class="tg-go">take the forget-o-meter →</span>
+        <span class="pal pal-about" aria-hidden="true"><span data-art="wick"></span></span>
       </a>
       <a class="tg-link tg-cmp sticker" data-reveal style="--d:.18s" href="compare.html">
         <span class="tg-k">compare</span>
         <b>who tells you first?</b>
         <span class="tg-race" aria-hidden="true"><span><em style="--w:17%"></em>bloop · 12:00 am</span><span><em style="--w:92%"></em>calendar · 9:00 am</span></span>
         <span class="tg-go">run the race →</span>
+        <span class="pal pal-burst" aria-hidden="true"><span data-art="burst" data-l2="1st!"></span></span>
+        <span class="pal pal-cmp" aria-hidden="true"><span data-art="mikan"></span></span>
       </a>
     </div>
   </div>
@@ -536,6 +573,8 @@ Dev 31 Feb</textarea></div>
 <script>
 {
   const B = window.Bloop;
+  const dancer = document.getElementById('dancer');
+  document.querySelector('#toys .js-pads').addEventListener('pick', e => { dancer.classList.add('dance'); clearTimeout(dancer._t); dancer._t = setTimeout(() => dancer.classList.remove('dance'), (B.soundLength[e.detail] || 1200)); });
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const MON = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
   const WD = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
