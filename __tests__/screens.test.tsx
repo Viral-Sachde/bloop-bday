@@ -305,6 +305,32 @@ describe('new in 1.3', () => {
     }
   });
 
+  test('contact cards: email in the editor, share one person, export everyone', async () => {
+    const { Share } = require('react-native');
+    const spy = jest.spyOn(Share, 'share').mockResolvedValue({ action: 'sharedAction' } as any);
+    await render(<EditorScreen />);
+    await fireEvent.changeText(screen.getByTestId('editor-name'), 'Neha');
+    await fireEvent.changeText(screen.getByTestId('editor-email'), ' neha@example.com ');
+    await fireEvent.press(screen.getByTestId('editor-save'));
+    const neha = useStore.getState().events[0];
+    expect(neha.email).toBe('neha@example.com');
+
+    mockParams = { id: neha.id };
+    await render(<PersonScreen />);
+    await fireEvent.press(screen.getByTestId('person-share-card'));
+    await waitFor(() => expect(spy).toHaveBeenCalledTimes(1));
+    expect((spy.mock.calls[0][0] as { message: string }).message).toContain('EMAIL;TYPE=INTERNET:neha@example.com');
+
+    person();
+    await render(<SettingsScreen />);
+    await fireEvent.press(screen.getByTestId('export-all'));
+    await waitFor(() => expect(spy).toHaveBeenCalledTimes(2));
+    const all = (spy.mock.calls[1][0] as { message: string }).message;
+    expect(all.match(/BEGIN:VCARD/g)).toHaveLength(2);
+    expect(all).toContain('instagram.com/mili.s');
+    spy.mockRestore();
+  });
+
   test('tab bar shows three tabs and hides the add page', async () => {
     const navigation = { emit: jest.fn(() => ({ defaultPrevented: false })), navigate: jest.fn() };
     const state = { index: 1, routes: ['Add', 'Home', 'Circle', 'Settings'].map(name => ({ key: name, name })) };

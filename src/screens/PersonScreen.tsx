@@ -27,6 +27,7 @@ import { maybeShowInterstitial, showRewardedVideo } from '../services/ads';
 import { ADS_ENABLED } from '../config';
 import { findMemoryPhotos, GalleryPhoto, requestGalleryPermission } from '../services/gallery';
 import { copyText, sendViaWhatsApp } from '../services/share';
+import { shareCards } from '../services/cards';
 import { useStore } from '../store';
 import { colors, lc, radius, skies, spacing, type } from '../theme';
 import { ReminderRule, Tone } from '../types';
@@ -304,6 +305,18 @@ export function PersonScreen() {
               )}
             </View>
           </View>
+
+          <Button
+            label="share contact card"
+            kind="outline"
+            icon="share"
+            onPress={() => shareCards([event]).catch(() => showToast('could not share the card'))}
+            style={{ marginTop: spacing.xl }}
+            testID="person-share-card"
+          />
+          <Text style={[type.small, { marginTop: spacing.sm, textAlign: 'center' }]}>
+            a .vcf with their name, {[event.phone && 'number', event.email && 'email', event.instagram && 'instagram'].filter(Boolean).concat(eventNoun(event)).join(', ')}. opens in any phone's contacts, or in bloop.
+          </Text>
 
           <Tap onPress={() => setConfirmRemove(true)} testID="person-remove" accessibilityLabel="Remove from Bloop" style={styles.remove}>
             <Icon name="trash" size={18} color={colors.alarm} strokeWidth={2.4} />

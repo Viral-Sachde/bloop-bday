@@ -156,3 +156,15 @@ footer p { color: var(--mute-d); font-size: 15px; margin-top: 10px; max-width: 3
 @keyframes c-wave { from { transform: rotate(-4deg) skewY(-3deg); } to { transform: rotate(5deg) skewY(4deg); } }
 @keyframes c-spark { 0%, 100% { transform: scale(.2) rotate(0); opacity: 0; } 50% { transform: scale(1.2) rotate(90deg); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .cast svg * { animation: none !important; } .cast .a-flash { opacity: 0; } .cast .a-note, .cast .a-pic, .cast .a-q { opacity: 1; } }
+
+/* ---------- fit to the screen ----------
+   Type and spacing follow the screen's height as well as its width, so a wide but short
+   laptop screen gets smaller headlines. site.js then scales any section that is still taller
+   than the screen (laptops and tablets) so every section fits in one view. */
+.band { padding-block: clamp(40px, min(8vw, 10vh), 112px); }
+.t-poster { font-size: clamp(46px, min(9.4vw, 14vh), 136px); }
+.t-h1 { font-size: clamp(34px, min(5.6vw, 8.4vh), 72px); }
+.t-h2 { font-size: clamp(28px, min(4vw, 6.4vh), 52px); }
+.big { font-size: clamp(56px, min(9vw, 12vh), 120px); }
+.lede { font-size: clamp(16px, min(1.6vw, 2.5vh), 20px); }
+[data-fit-wrap] { transform-origin: top center; }

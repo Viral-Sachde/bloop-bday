@@ -1,4 +1,4 @@
-import { NativeModules, Platform } from 'react-native';
+import { NativeModules, Platform, Share } from 'react-native';
 
 /** Bloop's own Android module (android/app/src/main/java/com/bloop/app/BloopNativeModule.kt). */
 interface BloopNativeApi {
@@ -7,6 +7,7 @@ interface BloopNativeApi {
   consumeSharedImages(): Promise<string[]>;
   saveBase64Image(data: string): Promise<string>;
   previewSound(name: string): Promise<boolean>;
+  shareVCard(text: string, fileName: string): Promise<'ok'>;
 }
 
 export type ShareTarget = 'whatsapp' | 'whatsapp_status' | 'instagram_story' | 'instagram' | 'any';
@@ -54,4 +55,14 @@ export async function previewSound(name: string): Promise<boolean> {
   } catch {
     return false;
   }
+}
+
+/** Shares a .vcf through the system share sheet. Without the native module, shares the card as text. */
+export async function shareVCardFile(text: string, fileName: string): Promise<'file' | 'text'> {
+  if (mod) {
+    await mod.shareVCard(text, fileName);
+    return 'file';
+  }
+  await Share.share({ message: text, title: fileName });
+  return 'text';
 }

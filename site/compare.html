@@ -20,7 +20,7 @@
 /* 01 the race */
 .b-race { background: var(--ink); color: var(--cream); }
 .b-race .lede { color: var(--mute-d); }
-.race-top { display: flex; flex-wrap: wrap; gap: 16px 24px; align-items: center; margin-top: 36px; }
+.race-top { display: flex; flex-wrap: wrap; gap: 16px 24px; align-items: center; margin-top: clamp(18px, 3.4vh, 36px); }
 .race-clock { font: 700 clamp(44px, 5vw, 64px)/1 var(--pixel); font-variant-numeric: tabular-nums; color: var(--paper); min-width: 5.2em; }
 .race-clock small { font-size: .45em; color: var(--mute-d); margin-left: 6px; }
 .race-top .btn { margin-left: auto; }
@@ -30,10 +30,10 @@
 .track .scale span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
 .track .scale span:first-child { transform: none; }
 .track .scale span:last-child { transform: translateX(-100%); }
-.lane { display: grid; grid-template-columns: 168px minmax(0, 1fr); align-items: center; min-height: 56px; }
+.lane { display: grid; grid-template-columns: 168px minmax(0, 1fr); align-items: center; min-height: clamp(40px, 6.4vh, 56px); }
 .lane .who { display: flex; gap: 10px; align-items: center; font-weight: 700; font-size: 16px; letter-spacing: -.02em; padding-right: 12px; }
 .lane .who .tile { width: 36px; height: 36px; }
-.lane .road { position: relative; height: 44px; background: #2E2524; border-radius: var(--r); }
+.lane .road { position: relative; height: clamp(32px, 4.8vh, 44px); background: #2E2524; border-radius: var(--r); }
 .lane .road::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: 2px dashed #463A38; }
 .lane .mid { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--pink); }
 .mk2 { position: absolute; top: 50%; transform: translate(-50%, -50%) scale(.6); opacity: .25; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; font: 700 12px/1 var(--sans); letter-spacing: -.01em; background: var(--sand); color: var(--ink); padding: 6px 8px; border-radius: 2px; transition: transform .35s cubic-bezier(.2, 1.6, .4, 1), opacity .2s; }
@@ -57,9 +57,9 @@
 .midlabel { position: absolute; top: -26px; transform: translateX(-50%); font: 700 12px/1 var(--sans); background: var(--pink); color: var(--paper); padding: 4px 6px; border-radius: 2px; white-space: nowrap; }
 
 .board { margin: 28px 0 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; counter-reset: place; }
-.board li { list-style: none; background: #2E2524; border-radius: var(--r); padding: 14px; min-height: 92px; display: grid; align-content: space-between; gap: 8px; opacity: .35; transform: translateY(6px); transition: opacity .25s, transform .35s cubic-bezier(.2, 1.6, .4, 1); }
+.board li { list-style: none; background: #2E2524; border-radius: var(--r); padding: 12px 14px; min-height: 0; display: grid; align-content: space-between; gap: 8px; opacity: .35; transform: translateY(6px); transition: opacity .25s, transform .35s cubic-bezier(.2, 1.6, .4, 1); }
 .board li.in { opacity: 1; transform: none; }
-.board li b { font: 700 28px/1 var(--pixel); }
+.board li b { font: 700 24px/1 var(--pixel); }
 .board li span { font-weight: 700; font-size: 15px; letter-spacing: -.01em; }
 .board li small { color: var(--mute-d); font-size: 13px; }
 .board li:first-child.in { background: var(--go); color: var(--ink); }
@@ -68,7 +68,7 @@
 
 /* 02 head to head */
 .b-h2h { background: var(--cream); }
-.h2h { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 24px; margin-top: 40px; align-items: start; }
+.h2h { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 24px; margin-top: clamp(20px, 3.6vh, 40px); align-items: start; }
 .opp { display: grid; gap: 8px; }
 .opp button { all: unset; box-sizing: border-box; cursor: pointer; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px; align-items: center; background: var(--paper); border-radius: var(--r); padding: 14px 16px; font-weight: 700; font-size: 18px; letter-spacing: -.02em; transition: transform .15s; }
 .opp button small { display: block; font-weight: 500; font-size: 14px; color: var(--mute-l); letter-spacing: 0; margin-top: 2px; }
@@ -85,10 +85,10 @@
 .vs-hd .col { text-align: center; font-weight: 700; font-size: 14px; }
 .vs-hd .col .tile { width: 40px; height: 40px; margin: 0 auto 6px; }
 .vs ul { margin: 0; padding: 0; }
-.vs li { list-style: none; display: grid; grid-template-columns: minmax(0, 1fr) 88px 88px; gap: 8px; align-items: center; padding: 14px 20px; border-top: 1px solid var(--sand); animation: rowin .35s backwards; }
+.vs li { list-style: none; display: grid; grid-template-columns: minmax(0, 1fr) 88px 88px; gap: 8px; align-items: center; padding: clamp(7px, 1.2vh, 14px) 20px; border-top: 1px solid var(--sand); animation: rowin .35s backwards; }
 .vs li:nth-child(odd) { background: #F7F2EA; }
 .vs li b { display: block; font-size: 17px; letter-spacing: -.02em; }
-.vs li small { display: block; color: var(--mute-l); font-size: 14px; margin-top: 2px; }
+.vs li small { display: block; color: var(--mute-l); font-size: 13px; margin-top: 1px; }
 .vs li .cell { display: grid; justify-items: center; gap: 4px; font-size: 12px; color: var(--mute-l); text-align: center; line-height: 1.2; }
 @keyframes rowin { from { opacity: 0; transform: translateX(-10px); } }
 .vs .foot { padding: 14px 20px; font-size: 13px; color: var(--mute-l); border-top: 1px solid var(--sand); }
@@ -107,6 +107,18 @@
 .total { margin-top: 28px; display: inline-flex; gap: 14px; align-items: center; background: var(--ink); color: var(--cream); padding: 14px 20px; border-radius: var(--r); font-weight: 700; font-size: 18px; }
 .total b { font: 800 32px/1 var(--sans); letter-spacing: -.04em; color: var(--go); }
 
+.vs-key { display: none; font-size: 13px; color: var(--mute-d); margin-top: 6px; }
+@media (min-width: 1001px) {
+  .h2h { grid-template-columns: 1fr; gap: 14px; }
+  .opp { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .opp button { padding: 10px 14px; }
+  .vs ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1px; background: var(--sand); }
+  .vs li { background: var(--paper) !important; border-top: 1px solid var(--sand); }
+  .vs-hd { grid-template-columns: minmax(0, 1fr) auto; padding-block: 14px 12px; }
+  .vs-hd .col { display: none; }
+  .vs-key { display: block; }
+  .vs-hd .score { font-size: 40px; }
+}
 @media (max-width: 1000px) {
   .board { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .h2h { grid-template-columns: 1fr; }
@@ -164,7 +176,7 @@
   <div class="wrap">
     <span class="eyebrow">01 · race to midnight</span>
     <h2 class="t-h1" style="margin-top:12px">aman turns 25 at midnight. who tells you first?</h2>
-    <p class="lede">six contestants, one night, 10 pm to 10 am. press go and watch. your memory is different every run, which is sort of the point.</p>
+    <p class="lede">six contestants, 10 pm to 10 am. press go. your memory is different every run.</p>
     <div class="race-top">
       <div class="race-clock" id="rclock" aria-live="off">10:00<small>pm</small></div>
       <div class="tabs dark" role="group" aria-label="Race speed" id="speed"><button type="button" data-s="1" aria-pressed="true">normal</button><button type="button" data-s="2.5" aria-pressed="false">fast</button></div>
@@ -184,7 +196,7 @@
   <div class="wrap">
     <span class="eyebrow">02 · head to head</span>
     <h2 class="t-h1" style="margin-top:12px">pick an opponent.</h2>
-    <p class="lede">same nine questions for each. green is a yes, yellow is sort of, red is no.</p>
+    <p class="lede">same ten questions for each. green is a yes, yellow is sort of, red is no.</p>
     <div class="h2h">
       <div class="opp" id="opp" role="group" aria-label="Opponent"></div>
       <div>
@@ -315,20 +327,21 @@
     ['imports from a screenshot', 'or contacts, files, a list'],
     ['no account needed', 'nothing to sign into'],
     ['works offline', 'airplane mode included'],
+    ['never mixes up 12 am and 12 pm', 'midnight means the start of their day'],
   ];
   const OPP = [
-    { id: 'cal', name: 'phone calendar', sub: 'google, samsung, etc.', tile: 't-sky', art: 'cloud', v: ['M', 'M', 'N', 'N', 'N', 'M', 'N', 'M', 'Y'], n: ['if you add an alert', 'if you set one', '', '', 'mixed with everything', 'per event, by hand', '', 'usually a google account', ''] },
-    { id: 'social', name: 'social apps', sub: 'facebook, snapchat', tile: 't-lilac', art: 'pair', v: ['N', 'N', 'M', 'M', 'N', 'N', 'N', 'N', 'N'], n: ['', 'on the day, if you open it', 'generic prompts', 'inside that app only', 'it\'s a feed', '', '', '', ''] },
-    { id: 'note', name: 'sticky note', sub: 'or a notes app', tile: 't-peach', art: 'flower', v: ['N', 'N', 'N', 'N', 'Y', 'N', 'N', 'Y', 'Y'], n: ['', '', '', '', 'if you don\'t lose it', '', '', '', ''] },
-    { id: 'mem', name: 'your memory', sub: 'good luck', tile: 't-mint', art: 'mumble', v: ['M', 'M', 'N', 'N', 'Y', 'N', 'N', 'Y', 'Y'], n: ['sometimes', 'on a good night', '', '', '', '', '', '', ''] },
+    { id: 'cal', name: 'phone calendar', sub: 'google, samsung, etc.', tile: 't-sky', art: 'cloud', v: ['M', 'M', 'N', 'N', 'N', 'M', 'N', 'M', 'Y', 'M'], n: ['if you add an alert', 'if you set one', '', '', 'mixed with everything', 'per event, by hand', '', 'usually a google account', '', 'one am/pm tap from 12 pm'] },
+    { id: 'social', name: 'social apps', sub: 'facebook, snapchat', tile: 't-lilac', art: 'pair', v: ['N', 'N', 'M', 'M', 'N', 'N', 'N', 'N', 'N', 'N'], n: ['', 'on the day, if you open it', 'generic prompts', 'inside that app only', 'it\'s a feed', '', '', '', '', 'no time at all'] },
+    { id: 'note', name: 'sticky note', sub: 'or a notes app', tile: 't-peach', art: 'flower', v: ['N', 'N', 'N', 'N', 'Y', 'N', 'N', 'Y', 'Y', 'N'], n: ['', '', '', '', 'if you don\'t lose it', '', '', '', '', 'no time at all'] },
+    { id: 'mem', name: 'your memory', sub: 'good luck', tile: 't-mint', art: 'mumble', v: ['M', 'M', 'N', 'N', 'Y', 'N', 'N', 'Y', 'Y', 'M'], n: ['sometimes', 'on a good night', '', '', '', '', '', '', '', 'it\'s 2 am. probably'] },
   ];
   const mk = { Y: 'yes', M: 'meh', N: 'no' }, pts = { Y: 1, M: .5, N: 0 };
   const score = o => o.v.reduce((s, x) => s + pts[x], 0);
   const opp = $('opp'), vs = $('vs');
-  opp.innerHTML = OPP.map((o, i) => `<button type="button" data-i="${i}" aria-pressed="${i === 0}"><span class="tile ${o.tile}" data-art="${o.art}"></span><span>${o.name}<small>${o.sub}</small></span><span class="sc">${9}–${score(o)}</span></button>`).join('');
+  opp.innerHTML = OPP.map((o, i) => `<button type="button" data-i="${i}" aria-pressed="${i === 0}"><span class="tile ${o.tile}" data-art="${o.art}"></span><span>${o.name}<small>${o.sub}</small></span><span class="sc">${Q.length}–${score(o)}</span></button>`).join('');
   B.paint(opp);
   const render = o => {
-    vs.innerHTML = `<div class="vs-hd"><div><div class="label">bloop vs. ${o.name}</div><div class="score"><em>9</em>–${score(o)}</div></div><div class="col"><span class="tile t-go" data-art="mikan"></span>bloop</div><div class="col"><span class="tile ${o.tile}" data-art="${o.art}"></span>${o.name.split(' ').pop()}</div></div>
+    vs.innerHTML = `<div class="vs-hd"><div><div class="label">bloop vs. ${o.name}</div><div class="score"><em>${Q.length}</em>–${score(o)}</div><div class="vs-key">in each row, the first mark is bloop, the second is ${o.name}</div></div><div class="col"><span class="tile t-go" data-art="mikan"></span>bloop</div><div class="col"><span class="tile ${o.tile}" data-art="${o.art}"></span>${o.name.split(' ').pop()}</div></div>
       <ul>${Q.map((q, i) => `<li style="animation-delay:${i * 40}ms"><div><b>${q[0]}</b><small>${q[1]}</small></div><div class="cell"><i class="mk yes" aria-label="yes"></i></div><div class="cell"><i class="mk ${mk[o.v[i]]}" aria-label="${{ Y: 'yes', M: 'sort of', N: 'no' }[o.v[i]]}"></i>${o.n[i] ? `<span>${o.n[i]}</span>` : ''}</div></li>`).join('')}</ul>
       <div class="foot">half a point for "sort of". based on how these usually work out of the box; your phone may differ.</div>`;
     B.paint(vs);

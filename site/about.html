@@ -58,7 +58,7 @@
 .cal-hd .fake span { width: 30px; height: 30px; border-radius: 50%; background: var(--sand); }
 .dow, .month { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
 .dow span { font-size: 12px; font-weight: 700; color: var(--mute-l); padding: 4px; }
-.day { min-height: 96px; background: var(--cream); border-radius: 2px; padding: 4px; display: flex; flex-direction: column; gap: 2px; overflow: hidden; }
+.day { min-height: clamp(58px, 10vh, 96px); background: var(--cream); border-radius: 2px; padding: 4px; display: flex; flex-direction: column; gap: 2px; overflow: hidden; }
 .day .d { font-size: 12px; font-weight: 700; color: var(--mute-l); padding: 0 2px 2px; }
 .day.dim { opacity: .45; }
 .day.today .d { background: var(--blue); color: var(--paper); border-radius: 50%; width: 20px; height: 20px; display: grid; place-items: center; padding: 0; }
@@ -91,8 +91,11 @@
 .scoreboard .card p { margin-top: 8px; color: var(--mute-d); font-size: 15px; line-height: 1.45; }
 .whys { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 40px; }
 .whys .card h3 { font-size: 24px; letter-spacing: -.04em; }
-.whys .card p { margin-top: 8px; color: var(--mute-l); font-size: 16px; line-height: 1.45; }
+.whys .card p { margin-top: 8px; color: var(--mute-d); font-size: 16px; line-height: 1.45; }
 .whys .big { font: 700 44px/1 var(--pixel); display: block; margin-bottom: 14px; }
+
+.b-why { background: var(--cream); }
+.whys .big { color: var(--butter); }
 
 /* 03 principles */
 .b-rules { background: var(--sky-night); color: var(--paper); }
@@ -231,10 +234,17 @@
       </div>
     </div>
 
+  </div>
+</section>
+
+<section class="band b-why" id="why-calendar">
+  <div class="wrap">
+    <span class="eyebrow">02½ · why it fails</span>
+    <h2 class="t-h1" style="margin-top:12px">three reasons it fails you.</h2>
     <div class="whys">
-      <article class="card cream sticker" data-reveal><span class="big">9:00</span><h3>it pings at 9 am.</h3><p>by then the group chat has 14 wishes and yours is number 15. midnight is when it counts.</p></article>
-      <article class="card cream sticker" data-reveal style="--d:.08s"><span class="big">=</span><h3>a birthday looks like a dentist.</h3><p>same little colored bar, same font, same size. your best friend gets the same respect as "pay rent".</p></article>
-      <article class="card cream sticker" data-reveal style="--d:.16s"><span class="big">…</span><h3>it reminds you, then leaves.</h3><p>no wish, no idea what to say, no button to send it. you still have to do the hard part at 9 am in a meeting.</p></article>
+      <article class="card sticker" data-reveal><span class="big">9:00</span><h3>it pings at 9 am.</h3><p>by then the group chat has 14 wishes and yours is number 15. midnight is when it counts.</p></article>
+      <article class="card sticker" data-reveal style="--d:.08s"><span class="big">=</span><h3>a birthday looks like a dentist.</h3><p>same little colored bar, same font, same size. your best friend gets the same respect as "pay rent".</p></article>
+      <article class="card sticker" data-reveal style="--d:.16s"><span class="big">…</span><h3>it reminds you, then leaves.</h3><p>no wish, no idea what to say, no button to send it. you still have to do the hard part at 9 am in a meeting.</p></article>
     </div>
   </div>
 </section>

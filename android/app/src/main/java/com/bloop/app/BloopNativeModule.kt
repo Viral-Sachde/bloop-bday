@@ -24,6 +24,7 @@ import java.io.File
  *  - read screenshots other apps shared into Bloop ("share to bloop")
  *  - write a pasted clipboard image to a file so text recognition can read it
  *  - preview the reminder sounds bundled in res/raw
+ *  - share contact cards (.vcf) of the people in Bloop
  */
 class BloopNativeModule(private val ctx: ReactApplicationContext) : ReactContextBaseJavaModule(ctx) {
 
@@ -130,6 +131,36 @@ class BloopNativeModule(private val ctx: ReactApplicationContext) : ReactContext
       promise.resolve("ok")
     } catch (e: ActivityNotFoundException) {
       promise.resolve("missing")
+    } catch (e: Exception) {
+      promise.reject("share_failed", e.message, e)
+    }
+  }
+
+  /**
+   * Writes contact cards to cache/cards/<fileName> and opens the share sheet for it,
+   * so it can go to WhatsApp, Gmail, Nearby Share, or straight into Contacts.
+   */
+  @ReactMethod
+  fun shareVCard(text: String, fileName: String, promise: Promise) {
+    val activity = ctx.currentActivity
+    if (activity == null) {
+      promise.reject("no_activity", "Bloop is not in the foreground")
+      return
+    }
+    try {
+      val dir = File(ctx.cacheDir, "cards").apply { mkdirs() }
+      val safe = fileName.replace(Regex("[^A-Za-z0-9._-]"), "-").ifBlank { "bloop.vcf" }
+      val file = File(dir, safe)
+      file.writeText(text, Charsets.UTF_8)
+      val uri = FileProvider.getUriForFile(ctx, "${ctx.packageName}.bloopfiles", file)
+      val send = Intent(Intent.ACTION_SEND).apply {
+        type = "text/x-vcard"
+        putExtra(Intent.EXTRA_STREAM, uri)
+        clipData = ClipData.newRawUri(safe, uri)
+        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+      }
+      activity.startActivity(Intent.createChooser(send, "share contact card"))
+      promise.resolve("ok")
     } catch (e: Exception) {
       promise.reject("share_failed", e.message, e)
     }

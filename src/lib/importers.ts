@@ -1,4 +1,5 @@
 import { isValidDate, MONTHS } from './dates';
+import { EventKind, Relation } from '../types';
 
 export interface ParsedPerson {
   name: string;
@@ -6,7 +7,16 @@ export interface ParsedPerson {
   day: number;
   year?: number;
   phone?: string;
+  email?: string;
+  instagram?: string;
+  /** Only set by cards Bloop exported itself (X-BLOOP-*) or by vCard anniversaries. */
+  kind?: EventKind;
+  title?: string;
+  relation?: Relation;
 }
+
+const KINDS: EventKind[] = ['birthday', 'anniversary', 'custom'];
+const RELATIONS: Relation[] = ['friend', 'family', 'partner', 'work', 'other'];
 
 /** Unfold RFC 5545/6350 continuation lines (a line starting with space/tab continues the previous). */
 function unfold(text: string): string[] {
@@ -36,15 +46,31 @@ function build(month: number, day: number, year?: number) {
 
 export function parseVCard(text: string): ParsedPerson[] {
   const out: ParsedPerson[] = [];
-  let cur: { name?: string; n?: string; bday?: string; phone?: string } | null = null;
+  type Card = {
+    name?: string; n?: string; bday?: string; anniv?: string; phone?: string; email?: string; instagram?: string;
+    kind?: EventKind; date?: string; title?: string; relation?: Relation;
+  };
+  let cur: Card | null = null;
   for (const line of unfold(text)) {
     const upper = line.toUpperCase();
     if (upper.startsWith('BEGIN:VCARD')) cur = {};
     else if (upper.startsWith('END:VCARD')) {
       if (cur) {
         const name = (cur.name || cur.n || '').trim();
-        const date = cur.bday ? parseCompactDate(cur.bday) : null;
-        if (name && date) out.push({ name, ...date, phone: cur.phone });
+        // A Bloop card says exactly what the occasion is; otherwise prefer the birthday.
+        const kind: EventKind | undefined = cur.kind && cur.date ? cur.kind : cur.bday ? 'birthday' : cur.anniv ? 'anniversary' : undefined;
+        const raw = cur.kind && cur.date ? cur.date : cur.bday ?? cur.anniv;
+        const date = raw ? parseCompactDate(raw) : null;
+        if (name && date) {
+          const p: ParsedPerson = { name, ...date };
+          if (cur.phone) p.phone = cur.phone;
+          if (cur.email) p.email = cur.email;
+          if (cur.instagram) p.instagram = cur.instagram;
+          if (kind && kind !== 'birthday') p.kind = kind;
+          if (kind === 'custom' && cur.title) p.title = cur.title;
+          if (cur.relation) p.relation = cur.relation;
+          out.push(p);
+        }
       }
       cur = null;
     } else if (cur) {
@@ -57,7 +83,22 @@ export function parseVCard(text: string): ParsedPerson[] {
         const [family = '', given = ''] = value.split(';');
         cur.n = `${given} ${family}`.trim();
       } else if (key === 'BDAY') cur.bday = value;
+      else if (key === 'ANNIVERSARY' || key === 'X-ANNIVERSARY') cur.anniv = value;
       else if (key === 'TEL' && !cur.phone) cur.phone = value.trim();
+      else if (key === 'EMAIL' && !cur.email) cur.email = value.trim();
+      else if ((key === 'X-SOCIALPROFILE' || key === 'URL' || key === 'X-INSTAGRAM') && !cur.instagram) {
+        const m = /instagram\.com\/([A-Za-z0-9._]+)/i.exec(value);
+        if (m) cur.instagram = m[1];
+        else if (key === 'X-INSTAGRAM' || /type=instagram/i.test(line.slice(0, idx))) cur.instagram = value.replace(/^@/, '').trim() || undefined;
+      } else if (key === 'X-BLOOP-KIND') {
+        const k = value.trim().toLowerCase() as EventKind;
+        if (KINDS.includes(k)) cur.kind = k;
+      } else if (key === 'X-BLOOP-DATE') cur.date = value.trim();
+      else if (key === 'X-BLOOP-TITLE') cur.title = unescapeText(value);
+      else if (key === 'X-BLOOP-RELATION') {
+        const r = value.trim().toLowerCase() as Relation;
+        if (RELATIONS.includes(r)) cur.relation = r;
+      }
     }
   }
   return out;

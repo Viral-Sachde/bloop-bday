@@ -177,13 +177,16 @@ export function ImportScreen() {
     const added = useStore.getState().addMany(
       chosen.map(c => ({
         name: c.name,
-        kind: 'birthday' as const,
+        kind: c.kind ?? ('birthday' as const),
+        title: c.kind === 'custom' ? c.title ?? 'special day' : undefined,
         month: c.month,
         day: c.day,
         year: c.year,
         phone: c.phone,
+        email: c.email,
+        instagram: c.instagram,
         contactId: c.contactId,
-        relation: 'friend' as const,
+        relation: c.relation ?? ('friend' as const),
         source,
       })),
     );

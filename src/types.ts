@@ -24,6 +24,7 @@ export interface BloopEvent {
   year?: number; // birth / start year, optional
   relation: Relation;
   phone?: string;
+  email?: string;
   /** Instagram username without the @, for DMs and their profile. */
   instagram?: string;
   notes?: string;

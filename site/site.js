@@ -97,4 +97,37 @@
       }, 1450);
     });
   });
+
+  /* Fit each section to the screen. Sections taller than the window are scaled down (CSS zoom on
+     their .wrap) until they fit. Laptops and tablets only: on phones that would make text too small,
+     so long sections there scroll as usual. A section opts out with data-nofit. */
+  const fitAll = () => {
+    const W = innerWidth, H = innerHeight;
+    const min = W >= 900 ? .58 : W >= 700 ? .7 : 1;
+    document.querySelectorAll('body > header.band, main > section.band, body > section.band, body > section.duel').forEach(sec => {
+      if (sec.hasAttribute('data-nofit')) return;
+      // Sections without a .wrap (a full-bleed split) scale as a whole.
+      const wrap = sec.querySelector(':scope > .wrap') || sec;
+      wrap.style.zoom = '';
+      wrap.setAttribute('data-fit-wrap', '');
+      if (min >= 1) return;
+      const cs = getComputedStyle(sec);
+      const room = wrap === sec ? H : H - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+      let h = wrap.getBoundingClientRect().height;
+      if (h <= room + 1) return;
+      let z = Math.max(min, room / h);
+      wrap.style.zoom = z;
+      // Zoom lets text reflow into wider lines, so measure once more and settle.
+      h = wrap.getBoundingClientRect().height;
+      if (h > room + 1 && z > min) { z = Math.max(min, z * room / h); wrap.style.zoom = z; }
+    });
+  };
+  let fitT = 0;
+  B.fit = () => { clearTimeout(fitT); fitT = setTimeout(fitAll, 60); };
+  fitAll();
+  addEventListener('resize', B.fit);
+  addEventListener('load', B.fit);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(B.fit);
+  // Toys change their own height (a list fills in, a calendar tidies up): refit after a click settles.
+  document.addEventListener('click', () => setTimeout(B.fit, 700));
 })();

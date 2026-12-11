@@ -11,6 +11,7 @@ import { DEFAULT_RULES, describeRule } from '../lib/reminders';
 import { TONES } from '../lib/wishes';
 import { SOUNDS } from '../lib/sounds';
 import { hasNative, previewSound } from '../services/native';
+import { shareCards } from '../services/cards';
 import {
   hasExactAlarmPermission,
   hasNotificationPermission,
@@ -214,6 +215,13 @@ export function SettingsScreen() {
         <SectionLabel style={{ marginTop: spacing.xxl }}>your data</SectionLabel>
         <View style={styles.card}>
           <Row title="stays on this phone" body="no account, no uploads. birthdays, photos and settings are stored locally." />
+          <Row
+            title="export everyone"
+            body={events.length ? `one .vcf with all ${events.length}: names, numbers, emails, instagram and dates. import it on any phone.` : 'add someone first'}
+            onPress={events.length ? () => shareCards(events).catch(() => showToast('could not export')) : undefined}
+            testID="export-all"
+            right={<Icon name="share" size={18} color={colors.ink} strokeWidth={2.4} />}
+          />
           <Row title="erase everything" body={`${events.length} ${events.length === 1 ? 'person' : 'people'} and all settings`} onPress={() => setConfirmReset(true)} testID="erase-all" right={<Icon name="trash" size={18} color={colors.alarm} strokeWidth={2.4} />} />
         </View>
 

@@ -113,6 +113,30 @@
 .s1.on .form .go { animation: tap .5s 3.1s ease 2; }
 @keyframes tap { 50% { transform: scale(.95); filter: brightness(1.1); } }
 
+/* the calendar way: a generic new-event form, the am/pm toggle that never sits still */
+.scal { background: #F4F4F6; color: #1D1D22; font-family: var(--sans); }
+.scal .ch { padding: 44px 14px 8px; display: flex; justify-content: space-between; font-size: 14px; color: #6B6B76; }
+.scal .ch b { color: #1D1D22; font-size: 15px; }
+.scal .ch em { font-style: normal; color: #3A6FF0; font-weight: 700; }
+.scal .grp { background: #fff; margin: 8px 12px; border-radius: 10px; }
+.scal .f { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; font-size: 14px; border-top: 1px solid #ECECF0; }
+.scal .f:first-child { border-top: 0; }
+.scal .f span { color: #8A8A95; } .scal .f b { font-weight: 600; }
+.scal .tg { width: 36px; height: 22px; border-radius: 99px; background: #34C759; position: relative; flex: none; }
+.scal .tg::after { content: ""; position: absolute; right: 2px; top: 2px; width: 18px; height: 18px; border-radius: 50%; background: #fff; }
+.scal .ampm { display: inline-flex; background: #ECECF0; border-radius: 7px; padding: 2px; font-size: 12px; font-weight: 700; }
+.scal .ampm i { font-style: normal; padding: 3px 8px; border-radius: 5px; }
+.scal .ampm i.a { background: #fff; }
+.scal.on .ampm i { animation: flip 1.2s steps(1) infinite; }
+.scal.on .ampm i + i { animation-delay: .6s; }
+@keyframes flip { 0% { background: #fff; } 50% { background: transparent; } }
+.scal .bad b { color: #E0392B; }
+.scal .huh { position: absolute; left: 14px; right: 14px; bottom: 18px; background: var(--ink); color: var(--cream); border-radius: 3px; padding: 12px; display: grid; gap: 6px; font-size: 13px; line-height: 1.3; }
+.scal .huh p { display: flex; gap: 8px; opacity: 0; }
+.scal .huh p::before { content: "✕"; color: var(--pink); font-weight: 800; }
+.scal.on .huh p { animation: fadein .35s forwards; animation-delay: calc(.9s + var(--i) * .7s); }
+@keyframes fadein { to { opacity: 1; } }
+
 .s2 { background: #121019; color: #F2EEF8; }
 .s2 .hd { padding: 44px 16px 8px; font-weight: 800; font-size: 20px; letter-spacing: -.03em; }
 .s2 .hd small { display: block; font-weight: 500; font-size: 12px; opacity: .6; letter-spacing: 0; }
@@ -239,7 +263,7 @@
   .step .inner { max-width: none; }
 }
 @media (max-width: 860px) and (max-height: 700px) { .device.tall { width: min(160px, 40vw); } .steps { padding-top: calc(min(160px, 40vw) * 2.15 + 40px); } }
-@media (prefers-reduced-motion: reduce) { .scr *, .scr { animation: none !important; } .s1 .swipe { display: none; } .s2 .r .ok, .s5 .burst, .s8 .m.me .first { transform: none; } .notif { transform: none; } .s2 .found { transform: none; } .form .in .typed { width: auto; } }
+@media (prefers-reduced-motion: reduce) { .scr *, .scr { animation: none !important; } .s1 .swipe { display: none; } .s2 .r .ok, .s5 .burst, .s8 .m.me .first { transform: none; } .notif { transform: none; } .s2 .found { transform: none; } .form .in .typed { width: auto; } .scal .huh p { opacity: 1; } }
 </style>
 </head>
 <body>
@@ -286,30 +310,37 @@
           <p>aman's birthday is tonight. there's a sticky note somewhere, a calendar alert set for 9 am, and a brain that's busy. this is where bloop comes in.</p>
         </div>
       </article>
+      <article class="step" data-s="cal">
+        <div class="inner">
+          <div class="num"><b>9:43 pm</b><span>chapter 2 · the calendar way</span></div>
+          <h2>the calendar way: a form and a guess.</h2>
+          <p>new event, title, all-day or not, then the trap: is midnight 12 am or 12 pm? pick wrong and the alert fires at lunch. leave it all-day and it buzzes at 9 am, between a dentist and a standup. no wish, no "first", and forget to set "repeat yearly" and it's gone next year.</p>
+        </div>
+      </article>
       <article class="step" data-s="1">
         <div class="inner">
-          <div class="num"><b>9:45 pm</b><span>chapter 2 · add them</span></div>
+          <div class="num"><b>9:45 pm</b><span>chapter 3 · add them</span></div>
           <h2>swipe right from home. type a name.</h2>
           <p>the add page lives one swipe to the left of home (or tap the pink plus, it's on every screen). a name, a date, who they are to you. ten seconds.</p>
         </div>
       </article>
       <article class="step" data-s="2">
         <div class="inner">
-          <div class="num"><b>9:52 pm</b><span>chapter 3 · or screenshot it</span></div>
+          <div class="num"><b>9:52 pm</b><span>chapter 4 · or screenshot it</span></div>
           <h2>got a list somewhere? screenshot it.</h2>
           <p>snapchat's birthday list, facebook's, a group chat, your notes. share the screenshot to bloop and it reads the names and dates right on your phone. tick who to keep. done.</p>
         </div>
       </article>
       <article class="step" data-s="3">
         <div class="inner">
-          <div class="num"><b>10:10 pm</b><span>chapter 4 · your circle</span></div>
+          <div class="num"><b>10:10 pm</b><span>chapter 5 · your circle</span></div>
           <h2>everyone, in order of who's next.</h2>
           <p>today, this week, this month, later. the card on top counts down to the next one. swipe left for your whole circle, with search and filters.</p>
         </div>
       </article>
       <article class="step ink" data-s="4">
         <div class="inner">
-          <div class="num"><b>11:55 pm</b><span>chapter 5 · the heads-up</span></div>
+          <div class="num"><b>11:55 pm</b><span>chapter 6 · the heads-up</span></div>
           <h2>five minutes early, on purpose.</h2>
           <p>the heads-up lands the night before, while you're still awake. phone unlocked, wish ready, thumb hovering. pick the sound it makes: chime, pop, twinkle, party, or ring ring for deep sleepers.</p>
           <div class="tryit"><button class="btn small cream" type="button" data-play="chime">play chime</button><button class="btn small line" type="button" data-play="ring" style="color:var(--cream)">play ring ring</button></div>
@@ -317,7 +348,7 @@
       </article>
       <article class="step ink" data-s="5">
         <div class="inner">
-          <div class="num"><b>12:00 am</b><span>chapter 6 · the ping</span></div>
+          <div class="num"><b>12:00 am</b><span>chapter 7 · the ping</span></div>
           <h2>12:00 am sharp. not 12:03.</h2>
           <p>bloop uses exact alarms, so the ping goes off on the minute. tap <b style="color:var(--pink)">send wish</b> right from the notification.</p>
           <div class="tryit"><button class="btn small" type="button" data-play="party">play the ping</button></div>
@@ -325,21 +356,21 @@
       </article>
       <article class="step" data-s="6">
         <div class="inner">
-          <div class="num"><b>12:00 am</b><span>chapter 7 · the wish</span></div>
+          <div class="num"><b>12:00 am</b><span>chapter 8 · the wish</span></div>
           <h2>the wish is already written.</h2>
           <p>five tones, tuned to whether they're your partner, family, a friend or a colleague. pick one, tweak it if you want, send.</p>
         </div>
       </article>
       <article class="step" data-s="7">
         <div class="inner">
-          <div class="num"><b>12:01 am</b><span>chapter 8 · make it a card</span></div>
+          <div class="num"><b>12:01 am</b><span>chapter 9 · make it a card</span></div>
           <h2>put it on their photo.</h2>
           <p>bloop sets the wish on a photo of them (or a painted sky) and sends it straight to a whatsapp chat or status, an instagram story or dm.</p>
         </div>
       </article>
       <article class="step" data-s="8">
         <div class="inner">
-          <div class="num"><b>12:01 am</b><span>chapter 9 · first</span></div>
+          <div class="num"><b>12:01 am</b><span>chapter 10 · first</span></div>
           <h2>first in the chat. every time.</h2>
           <p>while everyone else wakes up to a 9 am calendar alert, your wish is already sitting at the top. that's the whole app.</p>
         </div>
@@ -364,6 +395,23 @@
                 <div class="note">aman bday?? <s>thursday</s> friday?? <br>set alarm!!!</div>
                 <span class="q">?</span>
                 <span class="mum" data-art="mumble"></span>
+              </div>
+
+              <div class="scr scal">
+                <div class="ch"><em>cancel</em><b>new event</b><em>add</em></div>
+                <div class="grp"><div class="f"><b>aman bday???</b></div><div class="f"><span>location</span></div></div>
+                <div class="grp">
+                  <div class="f"><b>all-day</b><span class="tg"></span></div>
+                  <div class="f"><b>starts</b><span>sat 12 dec · 12:00 <span class="ampm"><i class="a">am</i><i>pm</i></span></span></div>
+                  <div class="f"><b>time zone</b><span>auto?</span></div>
+                  <div class="f bad"><b>repeat</b><span>never</span></div>
+                </div>
+                <div class="grp"><div class="f bad"><b>alert</b><span>on day (9:00 am)</span></div><div class="f"><b>calendar</b><span>work</span></div></div>
+                <div class="huh">
+                  <p style="--i:0">12 am or 12 pm? one tap from lunch.</p>
+                  <p style="--i:1">all-day alerts ring at 9 am.</p>
+                  <p style="--i:2">looks like every other meeting.</p>
+                </div>
               </div>
 
               <div class="scr s1">
@@ -487,7 +535,7 @@
   const dots = [...prog.children];
 
   /* minutes after 9 pm at each chapter; the clock interpolates between them as you scroll */
-  const T = [41, 45, 52, 70, 175, 180, 180.4, 181, 181.6];
+  const T = [41, 43, 45, 52, 70, 175, 180, 180.4, 181, 181.6];
   const fmt = m => { const t = 21 * 60 + m, h = Math.floor(t / 60) % 24, mm = Math.floor(t % 60); const h12 = h % 12 || 12; return [`${h12}:${String(mm).padStart(2, '0')}`, h >= 12 && h < 24 ? 'pm' : 'am']; };
   let active = -1;
   const tones = [...document.querySelectorAll('#tones span')], wbub = document.getElementById('wbub');
@@ -501,10 +549,10 @@
       if (k === i) { s.classList.remove('on'); void s.offsetWidth; s.classList.add('on'); } else s.classList.remove('on');
     });
     dots.forEach((d, k) => d.classList.toggle('on', k === i));
-    sbar.classList.toggle('dark', [1, 3, 6, 8].includes(i));
-    pin.classList.toggle('ringing', i === 5);
+    sbar.classList.toggle('dark', [1, 2, 4, 7, 9].includes(i));
+    pin.classList.toggle('ringing', i === 6);
     clearInterval(toneTimer);
-    if (i === 6) {
+    if (i === 7) {
       let k = 3;
       toneTimer = setInterval(() => { k = (k + 1) % tones.length; tones.forEach((t, j) => t.classList.toggle('sel', j === k)); wbub.textContent = WISH[tones[k].textContent]; }, 1500);
     }

@@ -76,6 +76,7 @@ export function EditorForm({
   const [relation, setRelation] = useState<Relation>(existing?.relation ?? 'friend');
   const [phone, setPhone] = useState(existing?.phone ?? '');
   const [instagram, setInstagram] = useState(existing?.instagram ?? '');
+  const [email, setEmail] = useState(existing?.email ?? '');
   const [error, setError] = useState('');
 
   const save = () => {
@@ -93,6 +94,7 @@ export function EditorForm({
       relation,
       phone: phone.trim() || undefined,
       instagram: cleanHandle(instagram) || undefined,
+      email: email.trim() || undefined,
     };
     if (existing) {
       updateEvent(existing.id, payload);
@@ -205,6 +207,19 @@ export function EditorForm({
             testID="editor-instagram"
           />
         </View>
+
+        <SectionLabel style={{ marginTop: spacing.xl }}>email (optional)</SectionLabel>
+        <TextInput
+          value={email}
+          onChangeText={setEmail}
+          placeholder="goes on their contact card when you share it"
+          placeholderTextColor={colors.muteL}
+          style={styles.input}
+          keyboardType="email-address"
+          autoCapitalize="none"
+          autoCorrect={false}
+          testID="editor-email"
+        />
 
         <View style={styles.hint}>
           <Icon name="bell" size={16} color={colors.ink} strokeWidth={2.4} />
