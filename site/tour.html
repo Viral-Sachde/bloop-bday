@@ -255,6 +255,14 @@
 .prog a.on { background: var(--go); transform: scale(1.4); }
 
 @media (max-width: 1100px) { .clock { left: -150px; width: 130px; } .clock .face i { transform: rotate(calc(var(--n) * 30deg)) translateY(-46px); } .clock .h { height: 30px; } .clock .m { height: 44px; } }
+/* desktop: the clock sits to the right of the phone, away from the chapter cards, with the dots under it */
+@media (min-width: 861px) {
+  .pinwrap { grid-template-columns: auto auto; grid-template-areas: "dev clock" "dev prog"; column-gap: clamp(20px, 2.4vw, 36px); align-items: center; }
+  .pinwrap .device { grid-area: dev; }
+  .clock { grid-area: clock; position: relative; left: auto; top: auto; align-self: end; }
+  .prog { grid-area: prog; position: static; transform: none; align-self: start; grid-auto-flow: column; justify-content: center; margin-top: 26px; }
+  .device.tall { width: min(300px, 22vw, calc((100svh - 60px) / 2.15)); }
+}
 @media (max-width: 860px) {
   .sgrid { grid-template-columns: minmax(0, 1fr); }
   .rail { order: -1; position: sticky; top: 0; z-index: 2; height: 0; }
@@ -326,21 +334,21 @@
         <div class="inner">
           <div class="num"><b>9:41 pm</b><span>chapter 1 · the forgetting</span></div>
           <h2>you forget. it's fine. everyone does.</h2>
-          <p>aman's birthday is tonight. there's a sticky note somewhere, a calendar alert set for 9 am, and a brain that's busy. this is where bloop comes in.</p>
+          <p>aman's birthday is at midnight. there's a sticky note somewhere, a calendar alert set for 9 am, and a busy brain. watch the clock.</p>
         </div>
       </article>
       <article class="step" data-s="cal">
         <div class="inner">
           <div class="num"><b>9:43 pm</b><span>chapter 2 · the calendar way</span></div>
-          <h2>the calendar way: a form and a guess.</h2>
-          <p>new event, title, all-day or not, then the trap: is midnight 12 am or 12 pm? pick wrong and the alert fires at lunch. leave it all-day and it buzzes at 9 am, between a dentist and a standup. no wish, no "first", and forget to set "repeat yearly" and it's gone next year.</p>
+          <h2>the calendar way: eight fields and a guess.</h2>
+          <p>is midnight 12 am or 12 pm? pick wrong and the alert fires at lunch. make it all-day and it buzzes at 9 am, between the dentist and standup. skip "repeat yearly" and it's gone next year. and it never writes the wish.</p>
         </div>
       </article>
       <article class="step" data-s="1">
         <div class="inner">
           <div class="num"><b>9:45 pm</b><span>chapter 3 · add them</span></div>
           <h2>swipe right from home. type a name.</h2>
-          <p>the add page lives one swipe to the left of home (or tap the pink plus, it's on every screen). a name, a date, who they are to you. ten seconds.</p>
+          <p>quick add sits one swipe from home, and the pink plus is on every screen. a name, a date, who they are to you. ten seconds.</p>
         </div>
       </article>
       <article class="step" data-s="2">
@@ -361,7 +369,7 @@
         <div class="inner">
           <div class="num"><b>11:55 pm</b><span>chapter 6 · the heads-up</span></div>
           <h2>five minutes early, on purpose.</h2>
-          <p>the heads-up lands the night before, while you're still awake. phone unlocked, wish ready, thumb hovering. pick the sound it makes: chime, pop, twinkle, party, or ring ring for deep sleepers.</p>
+          <p>the heads-up lands at 11:55 pm, while you're still awake. pick its sound: chime, pop, twinkle, party, or ring ring for deep sleepers.</p>
           <div class="tryit"><button class="btn small cream" type="button" data-play="chime">play chime</button><button class="btn small line" type="button" data-play="ring" style="color:var(--cream)">play ring ring</button></div>
         </div>
       </article>
@@ -391,7 +399,7 @@
         <div class="inner">
           <div class="num"><b>12:01 am</b><span>chapter 10 · first</span></div>
           <h2>first in the chat. every time.</h2>
-          <p>while everyone else wakes up to a 9 am calendar alert, your wish is already sitting at the top. that's the whole app.</p>
+          <p>everyone else wakes up to a 9 am alert. your wish is already at the top. that's the whole app.</p>
         </div>
       </article>
     </div>
@@ -482,7 +490,7 @@
               <div class="scr s6">
                 <div class="ptop"><span class="tile t-pink" data-art="wick" data-calm="1"></span><b>Aman</b></div>
                 <div class="tones" id="tones"><span>sweet</span><span>funny</span><span>short</span><span class="sel">hype</span><span>formal</span></div>
-                <div class="wbub" id="wbub">IT'S YOUR DAY, AMAN! Make it loud, make it legendary!</div>
+                <div class="wbub" id="wbub">IT'S YOUR DAY, AMAN! make it loud, make it legendary!</div>
                 <div class="wbtn"><span style="background:var(--go)">whatsapp</span><span style="background:var(--ink);color:var(--cream)">photo + more</span></div>
               </div>
 

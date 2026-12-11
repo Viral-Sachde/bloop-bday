@@ -39,7 +39,7 @@
 .phead h1 .strike { position: relative; white-space: nowrap; }
 .phead h1 .strike::after { content: ""; position: absolute; left: -2%; right: -2%; top: 52%; height: .09em; background: var(--alarm); transform: rotate(-3deg) scaleX(0); transform-origin: left; animation: strike .5s .9s cubic-bezier(.3, 1.4, .5, 1) forwards; }
 @keyframes strike { to { transform: rotate(-3deg) scaleX(1); } }
-.phead .scrawl { display: inline-block; margin-top: 18px; font: 700 clamp(18px, 2vw, 24px)/1.2 var(--pixel); background: var(--butter); color: var(--ink); padding: 8px 12px; border-radius: 2px; transform: rotate(-2deg); }
+.phead .scrawl { display: inline-block; margin-top: 18px; font: 700 clamp(18px, 2vw, 24px)/1.2 var(--pixel); background: var(--butter); color: var(--ink); padding: 8px 12px; border-radius: 2px; }
 
 /* 01 forget-o-meter */
 .b-conf { background: var(--cream); }
@@ -101,7 +101,7 @@
 .clean .hero small { color: var(--mute-d); font-size: 14px; }
 .clean .hero .chip { min-width: 0; }
 .clean .lrow { display: flex; gap: 12px; align-items: center; background: var(--paper); border-radius: var(--r); padding: 10px 12px; font-weight: 700; }
-.clean .done-note { font: 700 17px/1.3 var(--pixel); color: var(--mute-l); margin-top: 8px; transform: rotate(-1deg); }
+.clean .done-note { font: 700 17px/1.3 var(--pixel); color: var(--mute-l); margin-top: 8px; }
 .clean .lrow span:last-child { margin-left: auto; color: var(--mute-l); font-weight: 600; font-size: 14px; }
 
 .scoreboard { display: grid; gap: 12px; }
@@ -179,8 +179,8 @@
     <div class="ph-grid">
       <div>
         <div class="kicker">about · a confession</div>
-        <h1 class="t-poster">i forget birthdays. <span class="strike">sometimes.</span> a lot.</h1>
-        <p class="lede">not because i don't care. because my brain files them next to wifi passwords and where i parked. so i built the reminder i actually needed.</p>
+        <h1 class="t-poster">i forget birthdays. <span class="strike">sometimes.</span> a&nbsp;lot.</h1>
+        <p class="lede">i'm viral sachde. i care about my people; my brain just files their birthdays next to wifi passwords and where i parked. so i built the reminder i needed.</p>
         <span class="scrawl">made by a forgetter, for forgetters.</span>
       </div>
       <div class="ph-art" aria-hidden="true"><span data-art="mumble"></span></div>
@@ -222,7 +222,7 @@
 <!-- 02 the calendar is unusable -->
 <section class="band b-cal" id="calendar">
   <div class="wrap">
-    <span class="eyebrow">02 · exhibit a</span>
+    <span class="eyebrow">02 · the calendar</span>
     <h2 class="t-h1" style="margin-top:12px">the calendar is unusable.</h2>
     <p class="lede">somewhere in this month is aman's birthday. it's in there, i promise. press start and find it.</p>
     <div class="calgame">
@@ -258,11 +258,11 @@
 
 <section class="band b-why" id="why-calendar">
   <div class="wrap">
-    <span class="eyebrow">02½ · why it fails</span>
+    <span class="eyebrow">03 · why it fails</span>
     <h2 class="t-h1" style="margin-top:12px">three reasons it fails you.</h2>
     <div class="whys">
       <article class="card sticker" data-reveal><span class="big">9:00</span><h3>it pings at 9 am.</h3><p>by then the group chat has 14 wishes and yours is number 15. midnight is when it counts.</p></article>
-      <article class="card sticker" data-reveal style="--d:.08s"><span class="big">=</span><h3>a birthday looks like a dentist.</h3><p>same little colored bar, same font, same size. your best friend gets the same respect as "pay rent".</p></article>
+      <article class="card sticker" data-reveal style="--d:.08s"><span class="big">=</span><h3>a birthday looks like a dentist.</h3><p>same little coloured bar, same font, same size. your best friend gets the same respect as "pay rent".</p></article>
       <article class="card sticker" data-reveal style="--d:.16s"><span class="big">…</span><h3>it reminds you, then leaves.</h3><p>no wish, no idea what to say, no button to send it. you still have to do the hard part at 9 am in a meeting.</p></article>
     </div>
   </div>
@@ -271,14 +271,14 @@
 <!-- 03 principles -->
 <section class="band b-rules" id="rules">
   <div class="wrap">
-    <span class="eyebrow">03 · so bloop has rules</span>
+    <span class="eyebrow">04 · the rules</span>
     <h2 class="t-h1" style="margin-top:12px">four rules i built it on.</h2>
     <p class="lede">every feature has to pass all four, or it doesn't go in.</p>
     <div class="rules">
       <article class="law sticker" data-reveal><span class="n">01</span><span class="art" data-art="wick" aria-hidden="true"></span><h3>the night before, not the morning after.</h3><p>a heads-up at 11:55 pm, the ping at 12:00. you can pull either earlier, per person.</p></article>
       <article class="law sticker" data-reveal style="--d:.06s"><span class="n">02</span><span class="art" data-art="sparkle" aria-hidden="true"></span><h3>the wish is already written.</h3><p>five tones, picked for who they are to you. edit it or just send it.</p></article>
       <article class="law sticker" data-reveal style="--d:.12s"><span class="n">03</span><span class="art" data-art="gang" aria-hidden="true"></span><h3>birthdays only. nothing else.</h3><p>no meetings, no rent, no dentist. one list of people you love, sorted by who's next.</p></article>
-      <article class="law sticker" data-reveal style="--d:.18s"><span class="n">04</span><span class="art" data-art="cloud" aria-hidden="true"></span><h3>no account, no server.</h3><p>your list lives on your phone and works in airplane mode. nothing to sign into, nothing to leak.</p></article>
+      <article class="law sticker" data-reveal style="--d:.18s"><span class="n">04</span><span class="art" data-art="mikan" aria-hidden="true"></span><h3>no account, no server.</h3><p>your list lives on your phone and works in airplane mode. nothing to sign into, nothing to leak.</p></article>
     </div>
   </div>
 </section>
@@ -287,10 +287,10 @@
 <section class="band b-note" id="note">
   <div class="wrap">
     <div class="note" data-reveal>
-      <p>i've lost count of the "happy belated" texts i've sent. every single one felt worse than the last, because the people on the other end weren't strangers. they were the ones i'd move a flight for.</p>
-      <p>the problem was never caring. it was timing. a calendar alert at 9 am is a reminder that you're already late. so bloop wakes you the night before, hands you the words, and gets out of the way.</p>
-      <p>if you're a forgetter too: hi. this one's for us.</p>
-      <div class="sig"><span data-art="mumble" aria-hidden="true"></span>— the person who made bloop</div>
+      <p>i've lost count of the "happy belated" texts i've sent. each one stung more, because they went to people i'd move a flight for.</p>
+      <p>caring was never the problem. timing was. a 9 am calendar alert only tells you you're late. bloop warns you the night before, hands you the words, and gets out of the way.</p>
+      <p>if you forget too: hi. this one's for us.</p>
+      <div class="sig"><span data-art="mumble" aria-hidden="true"></span>— viral sachde, forgetter, and the person who built bloop</div>
     </div>
   </div>
 </section>
