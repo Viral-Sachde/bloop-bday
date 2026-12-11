@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /og/_card
+
+Sitemap: https://bloop-bday.vercel.app/sitemap.xml

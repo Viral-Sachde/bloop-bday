@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..900&family=Pixelify+Sans:wght@500..700&display=swap">
+<link rel="stylesheet" href="../bloop.css">
+<style>
+html, body { margin: 0; }
+.og { width: 1200px; height: 630px; position: relative; overflow: hidden; padding: 64px 72px; box-sizing: border-box; display: grid; grid-template-columns: 1fr 380px; gap: 32px; align-items: center; color: var(--paper); }
+.og.day { background: var(--sky-day); } .og.night { background: var(--sky-night); }
+.og.butter { background: var(--butter); color: var(--ink); } .og.ink { background: var(--ink); color: var(--cream); } .og.pink { background: var(--pink); }
+.og::after { content: ""; position: absolute; inset: 0; background: url(../img/grain.png); opacity: .35; mix-blend-mode: overlay; pointer-events: none; }
+.brand { display: flex; align-items: center; gap: 16px; }
+.brand .tile { width: 64px; height: 64px; }
+.brand { font-size: 48px; }
+.eb { margin-top: 44px; font: 600 22px/1 var(--pixel); opacity: .9; }
+h1 { margin: 14px 0 0; font: 850 82px/.92 var(--sans); letter-spacing: -.065em; }
+p { margin: 22px 0 0; font: 500 26px/1.3 var(--sans); max-width: 640px; opacity: .92; }
+.cast { position: relative; height: 420px; }
+.cast span { position: absolute; display: block; }
+.ping { position: absolute; left: 72px; bottom: 40px; display: none; }
+</style>
+<body>
+<div class="og" id="og">
+  <div>
+    <div class="brand"><span class="tile t-go js-mark"></span><span class="wm js-wm"></span></div>
+    <div class="eb" id="eb"></div>
+    <h1 id="h"></h1>
+    <p id="p"></p>
+  </div>
+  <div class="cast" id="cast"></div>
+</div>
+<script src="../art.js"></script>
+<script>
+const q = new URLSearchParams(location.search);
+const og = document.getElementById('og');
+og.classList.add(q.get('bg') || 'day');
+document.getElementById('eb').textContent = q.get('eb') || '';
+document.getElementById('h').innerHTML = (q.get('h') || '').replace(/\|/g, '<br>');
+document.getElementById('p').textContent = q.get('p') || '';
+const A = window.Bloop.art;
+document.querySelectorAll('.js-mark').forEach(e => (e.innerHTML = A.mark()));
+document.querySelectorAll('.js-wm').forEach(e => (e.innerHTML = A.wordmark()));
+/* cast: comma list of name:left:top:width */
+document.getElementById('cast').innerHTML = (q.get('c') || '').split(',').filter(Boolean).map(s => { const [n, l, t, w] = s.split(':'); return `<span style="left:${l}px;top:${t}px;width:${w}px" data-art="${n}" data-calm="1"></span>`; }).join('');
+window.Bloop.paint();
+</script>

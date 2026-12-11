@@ -3,11 +3,31 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Bloop · never miss a midnight</title>
+<title>Bloop · midnight birthday reminders, wish already written</title>
+<meta name="description" content="Bloop pings you at 11:55 pm and 12:00 am sharp, with the wish already written, so your birthday wish lands first. Import from a screenshot, share contact cards. Free for Android, no account.">
+<link rel="canonical" href="https://bloop-bday.vercel.app/">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Bloop">
+<meta property="og:locale" content="en_US">
+<meta property="og:url" content="https://bloop-bday.vercel.app/">
+<meta property="og:title" content="Bloop · midnight birthday reminders, wish already written">
+<meta property="og:description" content="Bloop pings you at 11:55 pm and 12:00 am sharp, with the wish already written, so your birthday wish lands first. Import from a screenshot, share contact cards. Free for Android, no account.">
+<meta property="og:image" content="https://bloop-bday.vercel.app/og/home.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Bloop · midnight birthday reminders, wish already written">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Bloop · midnight birthday reminders, wish already written">
+<meta name="twitter:description" content="Bloop pings you at 11:55 pm and 12:00 am sharp, with the wish already written, so your birthday wish lands first. Import from a screenshot, share contact cards. Free for Android, no account.">
+<meta name="twitter:image" content="https://bloop-bday.vercel.app/og/home.jpg">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/icon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="manifest" href="/site.webmanifest">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "MobileApplication", "name": "Bloop", "url": "https://bloop-bday.vercel.app/", "description": "Bloop pings you at 11:55 pm and 12:00 am sharp, with the wish already written, so your birthday wish lands first. Import from a screenshot, share contact cards. Free for Android, no account.", "operatingSystem": "Android", "applicationCategory": "LifestyleApplication", "image": "https://bloop-bday.vercel.app/icon-512.png", "downloadUrl": "https://github.com/Viral-Sachde/bloop-bday/releases/latest", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}, {"@context": "https://schema.org", "@type": "WebSite", "name": "Bloop", "url": "https://bloop-bday.vercel.app/"}, {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "is it free?", "acceptedAnswer": {"@type": "Answer", "text": "yes. a small banner and the odd short video keep it free. the premium wish pack unlocks for a day after one short video, and ads never touch your reminders."}}, {"@type": "Question", "name": "my ping didn't arrive at exactly 12:00.", "acceptedAnswer": {"@type": "Answer", "text": "on android 12 and later, exact times need the \"alarms & reminders\" permission. bloop's settings show whether it's on and link straight to the toggle."}}, {"@type": "Question", "name": "can it import from snapchat, facebook or instagram?", "acceptedAnswer": {"@type": "Answer", "text": "not directly: none of them share friends' birthdays with other apps. but you can screenshot the birthday list in any of them and share it to bloop (or copy it and paste it on the import screen). bloop reads the names and dates on your phone, and nothing is uploaded."}}, {"@type": "Question", "name": "is there an iphone version?", "acceptedAnswer": {"@type": "Answer", "text": "it's in the works. for now bloop runs on android 7.0 and later."}}, {"@type": "Question", "name": "where is my data stored?", "acceptedAnswer": {"@type": "Answer", "text": "only on your phone. there's no account and no server, so there's nothing to sign into and nothing to leak."}}]}]</script>
 <meta name="claude:search" content="Landing page for Bloop, a free Android app that reminds you of birthdays and anniversaries at 11:55 pm and midnight with the wish already written. Grainy airbrushed cartoon style: painted skies, a tangerine mascot, a panicking candle, dark cards with dot-matrix charts. Includes a live midnight countdown, a wish writer by tone and relation, a paste-a-list importer, install steps and FAQ.">
-<meta name="description" content="Bloop pings you at 11:55 pm and 12:00 am sharp, with the wish already written, so your birthday wish lands first. Free for Android, no account.">
 <meta name="theme-color" content="#2B3FD4">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='11.5' fill='%2322D36B'/%3E%3Cellipse cx='32' cy='27' rx='19' ry='21' fill='%23EE4FA8'/%3E%3Cpath d='M28 50h8l-4-4z' fill='%23C92F86'/%3E%3Ccircle cx='32' cy='28' r='12' fill='%23FBF8F2'/%3E%3Cpath d='M32 28V19' stroke='%23231B1B' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M32 50q-4 4 0 8' stroke='%23231B1B' stroke-width='2' fill='none'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..900&family=Pixelify+Sans:wght@500..700&display=swap">
@@ -313,7 +333,7 @@ details p { margin-top: 10px; color: var(--mute-l); max-width: 36em; }
   <div class="wrap">
     <nav class="nav" aria-label="Main">
       <a class="brand" href="#top"><span class="tile t-go js-mark"></span><span class="js-wm"></span></a>
-      <div class="links"><a href="tour.html">the tour</a><a href="features.html">features</a><a href="compare.html">compare</a><a href="about.html">about</a></div>
+      <div class="links"><a href="/tour">the tour</a><a href="/features">features</a><a href="/compare">compare</a><a href="/about">about</a></div>
       <a class="btn cream small" href="https://github.com/Viral-Sachde/bloop-bday/releases/latest">download</a>
     </nav>
     <div class="hero-grid">
@@ -322,7 +342,7 @@ details p { margin-top: 10px; color: var(--mute-l); max-width: 36em; }
         <p class="lede">bloop pings you at 11:55 pm and again at 12:00 am sharp, with the wish already written. so yours lands first, not thirty-first.</p>
         <div class="cta">
           <a class="btn" href="https://github.com/Viral-Sachde/bloop-bday/releases/latest">get it for android</a>
-          <a class="btn line" href="tour.html">take the tour</a>
+          <a class="btn line" href="/tour">take the tour</a>
         </div>
         <p class="fine">free, no account. android 7 and up; iphone is on the way.</p>
       </div>
@@ -549,21 +569,21 @@ Dev 31 Feb</textarea></div>
         <div class="pads js-pads" style="margin-top:18px"></div>
       </article>
       <div class="tg-links">
-      <a class="tg-link tg-tour sticker" data-reveal style="--d:.1s" href="tour.html">
+      <a class="tg-link tg-tour sticker" data-reveal style="--d:.1s" href="/tour">
         <span class="tg-k">the tour</span>
         <b>learn bloop by scrolling.</b>
         <span class="tg-scroll" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
         <span class="tg-go">start scrolling →</span>
         <span class="pal pal-tour cast" aria-hidden="true"><span data-art="scrolly"></span></span>
       </a>
-      <a class="tg-link tg-about sticker" data-reveal style="--d:.14s" href="about.html">
+      <a class="tg-link tg-about sticker" data-reveal style="--d:.14s" href="/about">
         <span class="tg-k">about</span>
         <b>are you a forgetter too?</b>
         <span class="tg-meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
         <span class="tg-go">take the forget-o-meter →</span>
         <span class="pal pal-about cast" aria-hidden="true"><span data-art="goldie"></span></span>
       </a>
-      <a class="tg-link tg-cmp sticker" data-reveal style="--d:.18s" href="compare.html">
+      <a class="tg-link tg-cmp sticker" data-reveal style="--d:.18s" href="/compare">
         <span class="tg-k">compare</span>
         <b>who tells you first?</b>
         <span class="tg-race" aria-hidden="true"><span><em style="--w:17%"></em>bloop · 12:00 am</span><span><em style="--w:92%"></em>calendar · 9:00 am</span></span>
@@ -660,10 +680,10 @@ Dev 31 Feb</textarea></div>
   <div class="wrap">
     <div><a class="brand" href="#top"><span class="tile t-go js-mark" style="width:52px;height:52px"></span><span class="js-wm"></span></a><p>birthday and anniversary reminders timed for midnight, with the wish already written.</p></div>
     <nav aria-label="Footer">
-      <a href="tour.html">the tour</a><a href="https://github.com/Viral-Sachde/bloop-bday/releases/latest">download</a>
-      <a href="features.html">features</a><a href="https://github.com/Viral-Sachde/bloop-bday">source on github</a>
-      <a href="compare.html">compare</a><a href="https://github.com/Viral-Sachde/bloop-bday/issues">report a problem</a>
-      <a href="about.html">about</a><a href="design-system.html">brand kit</a>
+      <a href="/tour">the tour</a><a href="https://github.com/Viral-Sachde/bloop-bday/releases/latest">download</a>
+      <a href="/features">features</a><a href="https://github.com/Viral-Sachde/bloop-bday">source on github</a>
+      <a href="/compare">compare</a><a href="https://github.com/Viral-Sachde/bloop-bday/issues">report a problem</a>
+      <a href="/about">about</a><a href="/brand">brand kit</a>
     </nav>
   </div>
 </footer>

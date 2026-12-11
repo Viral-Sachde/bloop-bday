@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lost at midnight · Bloop</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..900&family=Pixelify+Sans:wght@500..700&display=swap">
+<link rel="stylesheet" href="/bloop.css">
+<link rel="stylesheet" href="/site.css">
+<style>
+body { margin: 0; min-height: 100vh; min-height: 100svh; display: grid; place-items: center; background: var(--sky-night); color: var(--paper); text-align: center; padding: 24px; box-sizing: border-box; }
+.lost { max-width: 560px; }
+.lost .who { width: 160px; margin: 0 auto 18px; display: block; }
+.lost .code { font: 600 18px/1 var(--pixel); opacity: .8; }
+.lost h1 { font: 850 clamp(44px, 9vw, 84px)/.92 var(--sans); letter-spacing: -.065em; margin: 12px 0 0; }
+.lost p { font-size: 18px; line-height: 1.45; opacity: .9; margin: 18px 0 0; }
+.lost .cta { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 28px; }
+</style>
+</head>
+<body>
+<main class="lost">
+  <span class="who" data-art="mumble"></span>
+  <div class="code">404 · 12:00 am</div>
+  <h1>this page forgot<br>to show up.</h1>
+  <p>happens to the best of us. bloop can't remind you about pages, but it can remind you about people.</p>
+  <div class="cta"><a class="btn cream" href="/">go home</a><a class="btn line" href="/tour">take the tour</a></div>
+</main>
+<script src="/art.js"></script>
+<script>window.Bloop && window.Bloop.paint();</script>
+</body>
+</html>

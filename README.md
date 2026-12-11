@@ -89,7 +89,7 @@ scripts        icon generator
 qa             emulator end-to-end suite
 ```
 
-Brand: painted skies (blue to violet to peach), ink `#231B1B` cards on cream `#F4EEE3`, pink `#EE4FA8` for the one action, small crisp green `#22D36B` dots, light moving grain over everything. Type is Geist, lowercase. The mark is a pink balloon whose face is a clock stuck at 12:00, on a green tile. Characters carry meaning: the candle is a birthday, the pair an anniversary, the star a day you name; the tile colour is who they are to you. Full kit: `site/design-system.html`. Art PNGs live in `src/assets/art`, rendered from `site/art.js`.
+Brand: painted skies (blue to violet to peach), ink `#231B1B` cards on cream `#F4EEE3`, pink `#EE4FA8` for the one action, small crisp green `#22D36B` dots, light moving grain over everything. Type is Geist, lowercase. The mark is a pink balloon whose face is a clock stuck at 12:00, on a green tile. Characters carry meaning: the candle is a birthday, the pair an anniversary, the star a day you name; the tile colour is who they are to you. Full kit: `site/brand`. Art PNGs live in `src/assets/art`, rendered from `site/art.js`.
 
 ### Ads
 
