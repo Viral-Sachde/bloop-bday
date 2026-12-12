@@ -1,4 +1,4 @@
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, useIsFocused } from '@react-navigation/native';
 import React, { useMemo, useState } from 'react';
 import { FlatList, StatusBar, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -30,6 +30,7 @@ const STEPS = [
 ];
 
 export function CircleScreen() {
+  const focused = useIsFocused();
   const nav = useNavigation();
   const insets = useSafeAreaInsets();
   const events = useStore(s => s.events);
@@ -54,7 +55,7 @@ export function CircleScreen() {
 
   return (
     <View style={[styles.root, { paddingTop: insets.top + spacing.md }]} testID="circle">
-      <StatusBar barStyle="dark-content" />
+      {focused ? <StatusBar barStyle="dark-content" /> : null}
       <View style={styles.header}>
         <View style={styles.titleRow}>
           <Text style={type.h1}>circle</Text>

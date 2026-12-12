@@ -1,4 +1,4 @@
-import { useFocusEffect, useNavigation } from '@react-navigation/native';
+import { useFocusEffect, useNavigation, useIsFocused } from '@react-navigation/native';
 import React, { useCallback, useState } from 'react';
 import { Linking, ScrollView, StatusBar, StyleSheet, Switch, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -7,7 +7,7 @@ import { Icon } from '../components/Icon';
 import { TimePickerSheet } from '../components/TimePickerSheet';
 import { showToast } from '../components/Toast';
 import { Button, Chip, IconButton, SectionLabel, Tap } from '../components/ui';
-import { DEFAULT_RULES, describeRule } from '../lib/reminders';
+import { DEFAULT_RULES, describeRule, upsertRule } from '../lib/reminders';
 import { TONES } from '../lib/wishes';
 import { SOUNDS } from '../lib/sounds';
 import { hasNative, previewSound } from '../services/native';
@@ -24,12 +24,13 @@ import { useStore } from '../store';
 import { LogoTile, Wordmark } from '../components/Logo';
 import { StatusScrim } from '../components/StatusScrim';
 import { ADS_ENABLED } from '../config';
+import { useAdsLive } from '../services/adGate';
 import { colors, lc, radius, spacing, type } from '../theme';
 import { ReminderRule } from '../types';
 
 function Row({ title, body, right, onPress, testID }: { title: string; body?: string; right?: React.ReactNode; onPress?: () => void; testID?: string }) {
   const content = (
-    <View style={styles.row}>
+    <View style={styles.row} testID={onPress ? undefined : testID}>
       <View style={{ flex: 1 }}>
         <Text style={[type.h3, { fontSize: 16 }]}>{title}</Text>
         {body ? <Text style={[type.small, { marginTop: 1 }]}>{body}</Text> : null}
@@ -55,6 +56,8 @@ function Status({ ok, label }: { ok: boolean; label: string }) {
 }
 
 export function SettingsScreen() {
+  const focused = useIsFocused();
+  const adsOn = useAdsLive();
   const nav = useNavigation();
   const insets = useSafeAreaInsets();
   const settings = useStore(s => s.settings);
@@ -83,14 +86,13 @@ export function SettingsScreen() {
 
   const saveRule = (rule: ReminderRule) => {
     const base = settings.defaultRules;
-    const next = sheet.editing ? base.map(r => (r.id === sheet.editing!.id ? rule : r)) : [...base.filter(r => r.id !== rule.id), rule];
-    setDefaultRules(next.sort((a, b) => b.daysBefore - a.daysBefore || a.hour - b.hour || a.minute - b.minute));
+    setDefaultRules(upsertRule(base, rule, sheet.editing?.id));
     setSheet({ open: false });
   };
 
   return (
     <View style={styles.root} testID="settings">
-      <StatusBar barStyle="dark-content" />
+      {focused ? <StatusBar barStyle="dark-content" /> : null}
       <ScrollView contentContainerStyle={{ paddingTop: insets.top + spacing.md, paddingHorizontal: spacing.xl, paddingBottom: spacing.xl }} showsVerticalScrollIndicator={false}>
         <View style={styles.header}>
           <Text style={type.h1}>settings</Text>
@@ -229,7 +231,7 @@ export function SettingsScreen() {
           <LogoTile size={44} />
           <Wordmark height={26} />
           <Text style={[type.small, { textAlign: 'center', marginTop: 4 }]}>
-            version 1.3 · made for midnight people{ADS_ENABLED ? '\nfree, kept running by a few ads' : ''}
+            version 1.3 · made for midnight people{adsOn ? '\nfree, kept running by a few ads' : ADS_ENABLED ? '\nno ads in your first week' : ''}
           </Text>
         </View>
       </ScrollView>

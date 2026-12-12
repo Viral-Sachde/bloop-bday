@@ -7,7 +7,7 @@ import mobileAds, {
   AdEventType,
   TestIds,
 } from 'react-native-google-mobile-ads';
-import { ADS_ENABLED } from '../config';
+import { adsLive } from './adGate';
 
 /**
  * Ad units. These are Google's public TEST ids: they always fill and are safe
@@ -24,7 +24,7 @@ export const AD_UNITS = {
 let initPromise: Promise<void> | null = null;
 
 export function initAds(): Promise<void> {
-  if (!ADS_ENABLED) return Promise.resolve();
+  if (!adsLive()) return Promise.resolve();
   if (!initPromise) {
     initPromise = (async () => {
       try {
@@ -71,13 +71,13 @@ function loadInterstitial() {
 }
 
 export function preloadInterstitial() {
-  if (!ADS_ENABLED) return;
+  if (!adsLive()) return;
   if (!interstitial) loadInterstitial();
 }
 
 /** Shows a full-screen video ad at a natural pause. Silent no-op when capped or not ready. */
 export function maybeShowInterstitial(): boolean {
-  if (!ADS_ENABLED) return false;
+  if (!adsLive()) return false;
   if (!interstitial || !interstitialLoaded) return false;
   if (!shouldShowInterstitial(Date.now(), lastInterstitialAt)) return false;
   lastInterstitialAt = Date.now();
@@ -93,7 +93,7 @@ export function maybeShowInterstitial(): boolean {
 
 /** Resolves true only if the viewer actually earned the reward. */
 export function showRewardedVideo(): Promise<boolean> {
-  if (!ADS_ENABLED) return Promise.resolve(true);
+  if (!adsLive()) return Promise.resolve(true);
   return new Promise(resolve => {
     const ad = RewardedAd.createForAdRequest(AD_UNITS.rewardedVideo);
     let earned = false;

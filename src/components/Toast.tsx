@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Animated, StyleSheet, Text } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, radius, spacing, type } from '../theme';
+import { useAdsLive } from '../services/adGate';
 
 type Listener = (msg: string) => void;
 const listeners = new Set<Listener>();
@@ -13,6 +14,7 @@ export function showToast(message: string) {
 /** Mount once near the root. */
 export function ToastHost() {
   const insets = useSafeAreaInsets();
+  const adsOn = useAdsLive();
   const [message, setMessage] = useState('');
   const opacity = useRef(new Animated.Value(0)).current;
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -37,7 +39,7 @@ export function ToastHost() {
   return (
     <Animated.View
       pointerEvents="none"
-      style={[styles.toast, { bottom: insets.bottom + 110, opacity }]}
+      style={[styles.toast, { bottom: insets.bottom + (adsOn ? 148 : 96), opacity }]}
       accessibilityLiveRegion="polite"
       testID="toast">
       <Text style={styles.text}>{message}</Text>

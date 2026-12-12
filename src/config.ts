@@ -6,10 +6,14 @@
  * unlocks the premium wish pack for 24 hours. false ships an ad-free build with
  * the premium pack open to everyone.
  *
+ * AD_FREE_DAYS: with ads on, a new install sees none of the above for this many
+ * days and has the premium pack open. See services/adGate.ts.
+ *
  * Real AdMob ids go in services/ads.ts (unit ids), app.json and
  * android/app/src/main/AndroidManifest.xml (app id). Until then Google test ads show.
  */
 export const ADS_ENABLED = true;
+export const AD_FREE_DAYS = 7;
 
 /**
  * Instagram asks apps that open its story composer to name a Facebook App ID

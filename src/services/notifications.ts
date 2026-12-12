@@ -2,6 +2,7 @@ import notifee, {
   AndroidImportance,
   AndroidNotificationSetting,
   AndroidVisibility,
+  Event,
   EventType,
   TimestampTrigger,
   TriggerType,
@@ -54,21 +55,51 @@ export async function openExactAlarmSettings(): Promise<void> {
   if (Platform.OS === 'android') await notifee.openAlarmPermissionSettings();
 }
 
+const TEST_ID = 'bloop-test';
+
+type ScheduleSettings = Pick<Settings, 'defaultRules' | 'notificationsEnabled'> & { sound?: SoundId };
+
+let queue: Promise<unknown> = Promise.resolve();
+
 /**
- * Cancel everything Bloop scheduled and rebuild it from the current events.
- * Ids are deterministic so this is idempotent.
+ * Brings the scheduled reminders in line with the current events. Ids are
+ * deterministic, so a reminder that still applies is replaced in place and only
+ * ones that no longer apply are cancelled: there is never a moment with nothing
+ * scheduled, even if Android kills the app halfway. Runs one at a time.
  */
-export async function rescheduleAll(
+export function rescheduleAll(events: BloopEvent[], settings: ScheduleSettings, now?: Date): Promise<number> {
+  const run = queue.then(() => reschedule(events, settings, now ?? new Date()));
+  queue = run.catch(() => {});
+  return run;
+}
+
+async function cancelStale(keep: Set<string>, now: Date): Promise<void> {
+  const scheduled = await notifee.getTriggerNotifications();
+  const stale = scheduled
+    .filter(({ notification, trigger }) => {
+      if (!notification.id || notification.id === TEST_ID || keep.has(notification.id)) return false;
+      // Due this very minute: Android may be delivering it right now.
+      const late = now.getTime() - ((trigger as TimestampTrigger).timestamp ?? 0);
+      return late < 0 || late > 60_000;
+    })
+    .map(({ notification }) => notification.id!);
+  if (stale.length) await notifee.cancelTriggerNotifications(stale);
+}
+
+async function reschedule(
   events: BloopEvent[],
-  settings: Pick<Settings, 'defaultRules' | 'notificationsEnabled'> & { sound?: SoundId },
-  now: Date = new Date(),
+  settings: ScheduleSettings,
+  now: Date,
 ): Promise<number> {
-  await notifee.cancelTriggerNotifications();
-  if (!settings.notificationsEnabled) return 0;
+  if (!settings.notificationsEnabled) {
+    await cancelStale(new Set(), now);
+    return 0;
+  }
   const channelId = await ensureChannel(settings.sound ?? 'default');
 
   const byId = new Map(events.map(e => [e.id, e]));
   const plan = planAll(events, settings.defaultRules, now);
+  await cancelStale(new Set(plan.map(i => i.id)), now);
   const canExact = await hasExactAlarmPermission();
 
   for (const item of plan) {
@@ -113,7 +144,7 @@ export async function sendTestBloop(event: BloopEvent | undefined, inSeconds = 5
   const name = event?.name ?? 'Someone special';
   await notifee.createTriggerNotification(
     {
-      id: 'bloop-test',
+      id: TEST_ID,
       title: `It's ${name}'s birthday! 🎉`,
       body: '12:00 AM sharp. Be the first to wish.',
       data: event ? { eventId: event.id } : {},
@@ -139,17 +170,37 @@ export async function getLaunchEventId(): Promise<string | undefined> {
   return typeof id === 'string' ? id : undefined;
 }
 
+function pressedEventId({ type, detail }: Event): string | undefined {
+  if (type !== EventType.PRESS && type !== EventType.ACTION_PRESS) return undefined;
+  const id = detail.notification?.data?.eventId;
+  return typeof id === 'string' ? id : undefined;
+}
+
+let pressHandler: ((eventId: string) => void) | null = null;
+
+/**
+ * Calls back when a reminder is tapped while Bloop is running. With the app on screen the tap
+ * is a foreground event; with it in the background, notifee sends it to the background handler.
+ * A tap that starts the app from nothing is read by getLaunchEventId instead.
+ */
 export function onNotificationPress(handler: (eventId: string) => void): () => void {
-  return notifee.onForegroundEvent(({ type, detail }) => {
-    if (type !== EventType.PRESS && type !== EventType.ACTION_PRESS) return;
-    const id = detail.notification?.data?.eventId;
-    if (typeof id === 'string') handler(id);
+  pressHandler = handler;
+  const unsubscribe = notifee.onForegroundEvent(e => {
+    const id = pressedEventId(e);
+    if (id) handler(id);
   });
+  return () => {
+    if (pressHandler === handler) pressHandler = null;
+    unsubscribe();
+  };
 }
 
 /** Registered once from index.js. */
 export function registerBackgroundHandler(): void {
-  notifee.onBackgroundEvent(async ({ type }) => {
+  notifee.onBackgroundEvent(async event => {
+    const { type } = event;
+    const pressed = pressedEventId(event);
+    if (pressed) pressHandler?.(pressed);
     // After any delivery, top the schedule back up so next year's alarms exist.
     if (type === EventType.DELIVERED) {
       try {

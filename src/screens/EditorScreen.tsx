@@ -1,4 +1,4 @@
-import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
+import { RouteProp, useNavigation, useRoute, useIsFocused } from '@react-navigation/native';
 import React, { useState } from 'react';
 import { KeyboardAvoidingView, ScrollView, StatusBar, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -60,6 +60,7 @@ export function EditorForm({
   embedded?: boolean;
   header?: React.ReactNode;
 }) {
+  const focused = useIsFocused(); // also lives in the quick-add tab, mounted beside Home
   const insets = useSafeAreaInsets();
   const existing = useStore(s => s.events.find(e => e.id === editingId));
   const { addEvent, updateEvent } = useStore.getState();
@@ -110,7 +111,7 @@ export function EditorForm({
 
   return (
     <KeyboardAvoidingView style={styles.root} behavior="padding" testID="editor">
-      <StatusBar barStyle="dark-content" />
+      {focused ? <StatusBar barStyle="dark-content" /> : null}
       <View style={[styles.top, { paddingTop: insets.top + spacing.sm }]}>
         {embedded ? (
           <View style={{ flex: 1 }}>{header}</View>
@@ -212,7 +213,7 @@ export function EditorForm({
         <TextInput
           value={email}
           onChangeText={setEmail}
-          placeholder="goes on their contact card when you share it"
+          placeholder="for their contact card"
           placeholderTextColor={colors.muteL}
           style={styles.input}
           keyboardType="email-address"

@@ -6,6 +6,7 @@ import { ToastHost } from './src/components/Toast';
 import { navigationRef, RootNavigator } from './src/navigation';
 import { SplashScreen } from './src/screens/SplashScreen';
 import { initAds, preloadInterstitial } from './src/services/ads';
+import { refreshAdGate } from './src/services/adGate';
 import { consumeSharedImages } from './src/services/native';
 import {
   ensureChannel,
@@ -55,7 +56,14 @@ function App() {
   useEffect(() => {
     useStore.getState().hydrate();
     ensureChannel().catch(() => {});
-    initAds().then(preloadInterstitial);
+    const startAds = () =>
+      refreshAdGate().then(live => {
+        if (live) initAds().then(preloadInterstitial);
+      });
+    startAds();
+    // The free week can end while the app sits in the background.
+    const sub = AppState.addEventListener('change', s => s === 'active' && startAds());
+    return () => sub.remove();
   }, []);
 
   useReminderSync(hydrated);

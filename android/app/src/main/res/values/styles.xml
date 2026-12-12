@@ -7,6 +7,8 @@
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@color/bloop_cream</item>
         <item name="android:windowLightNavigationBar">true</item>
+        <!-- Opens on the blue sky, so the clock and battery start white. Screens switch it from JS. -->
+        <item name="android:windowLightStatusBar">false</item>
     </style>
 
 </resources>

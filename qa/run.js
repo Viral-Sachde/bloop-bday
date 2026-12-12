@@ -57,7 +57,7 @@ function shot(name) {
 function dump() {
   for (let i = 0; i < 4; i++) {
     try {
-      sh('uiautomator dump /sdcard/ui.xml');
+      sh('rm -f /sdcard/ui.xml; uiautomator dump /sdcard/ui.xml'); // a failed dump must not leave the last screen behind
       return adb('exec-out', 'cat', '/sdcard/ui.xml');
     } catch {
       /* UI mid-animation: retry */
@@ -116,6 +116,17 @@ async function tap(q, o) {
   await sleep(450);
   return n;
 }
+/** Scrolls slowly (no fling) until q sits clear of the tab bar. */
+async function reveal(q, max = 12) {
+  const { w, h } = screenSize();
+  for (let i = 0; i < max; i++) {
+    const n = nodes(dump()).find(x => matches(x, q));
+    if (n && n.cy > h * 0.1 && n.cy < h * 0.86) return n;
+    swipe(w / 2, h * 0.7, w / 2, h * 0.5, 900);
+    await sleep(500);
+  }
+  throw new Error(`could not scroll to: ${q}`);
+}
 async function type(q, text) {
   await tap(q);
   sh(`input text "${text.replace(/ /g, '%s')}"`);
@@ -125,30 +136,46 @@ const back = () => sh('input keyevent KEYCODE_BACK');
 function swipe(x1, y1, x2, y2, ms = 300) {
   sh(`input swipe ${x1} ${y1} ${x2} ${y2} ${ms}`);
 }
+/** Reads the clock area of a raw screenshot: white digits leave bright pixels, dark ones do not. */
+function statusIconsAreWhite() {
+  const raw = execFileSync(ADB, ['exec-out', 'screencap'], { maxBuffer: 64 * 1024 * 1024 });
+  const width = raw.readUInt32LE(0);
+  const height = raw.readUInt32LE(4);
+  const start = raw.length - width * height * 4;
+  let bright = 0;
+  for (let y = Math.round(height * 0.018); y < height * 0.04; y++) {
+    for (let x = Math.round(width * 0.06); x < width * 0.15; x++) {
+      const p = start + (y * width + x) * 4;
+      if (raw[p] > 200 && raw[p + 1] > 200 && raw[p + 2] > 200) bright++;
+    }
+  }
+  return bright > 100;
+}
+/** Moves the clock. Emulators only: never touch the time on a real phone. */
+const EMULATOR = /^1/.test(sh('getprop ro.boot.qemu || getprop ro.kernel.qemu'));
+function setClock(ms) {
+  sh(`settings put global auto_time 0; cmd alarm set-time ${Math.round(ms)}`);
+}
 function screenSize() {
   const m = /(\d+)x(\d+)/.exec(sh('wm size'));
   return { w: +m[1], h: +m[2] };
 }
 /** If a Google ad activity is in front, close it (X, then BACK). Returns true if one was closed. */
 async function clearAds(maxMs = 6000) {
-  const { w, h } = screenSize();
-  let closed = false;
   const end = Date.now() + maxMs;
   while (Date.now() < end) {
-    const focus = sh('dumpsys window | grep -m1 mCurrentFocus');
-    if (!/gms\.ads|AdActivity/.test(focus)) {
-      if (closed) return true;
-      await sleep(600);
-      continue;
+    if (/gms\.ads|AdActivity/.test(sh('dumpsys window | grep -m1 mCurrentFocus'))) {
+      shot('ad-shown');
+      await sleep(5000);
+      // Test creatives put their close button anywhere. MainActivity is singleTask, so
+      // starting it again removes whatever the ad stacked on top.
+      sh(`am start -n ${PKG}/.MainActivity`);
+      await sleep(1500);
+      return true;
     }
-    closed = true;
-    shot('ad-shown');
-    tapXY(w * 0.96, h * 0.085);
-    await sleep(900);
-    if (/gms\.ads|AdActivity/.test(sh('dumpsys window | grep -m1 mCurrentFocus'))) back();
-    await sleep(900);
+    await sleep(600);
   }
-  return closed;
+  return false;
 }
 const has = q => nodes(dump()).some(n => matches(n, q));
 
@@ -170,6 +197,13 @@ function crashLog() {
 
   if (!args.includes('--skip-install')) {
     assert(fs.existsSync(apk), `APK not found: ${apk}`);
+    if (EMULATOR) {
+      try {
+        adb('uninstall', PKG); // a new install starts the ad-free week
+      } catch {
+        /* was not installed */
+      }
+    }
     adb('install', '-r', '-t', apk);
   }
   sh(`pm clear ${PKG}`);
@@ -181,13 +215,9 @@ function crashLog() {
       /* not requestable on this API level */
     }
   }
-  try {
-    sh(`appops set ${PKG} SCHEDULE_EXACT_ALARM allow`);
-  } catch {
-    /* ok */
-  }
   sh('settings put global window_animation_scale 0; settings put global transition_animation_scale 0; settings put global animator_duration_scale 0');
-  sh(`monkey -p ${PKG} -c android.intent.category.LAUNCHER 1`);
+  sh("cmd statusbar collapse");
+  sh(`am start -n ${PKG}/.MainActivity`);
 
   await check('splash then onboarding appear', async () => {
     await waitFor('splash', { timeout: 15000 }).catch(() => null);
@@ -212,10 +242,10 @@ function crashLog() {
     shot('04-home-empty');
   });
 
-  await check('banner ad slot is mounted above the tab bar', async () => {
-    // Test ads may take a few seconds to fill; the slot collapses on failure, so allow either but never a crash.
+  await check('first week: no ads', async () => {
     await sleep(4000);
-    shot('05-banner');
+    assert(!has('ad-banner') && !has('ad-inline'), 'an ad is showing on a new install');
+    shot('05-no-ads');
   });
 
   await check('add a person via the editor', async () => {
@@ -223,7 +253,10 @@ function crashLog() {
     await waitFor('editor');
     await type('editor-name', 'Aman Gupta');
     sh('input keyevent KEYCODE_BACK'); // dismiss keyboard
+    await sleep(1500);
     await sleep(300);
+    swipe(Math.round(w / 2), Math.round(h * 0.7), Math.round(w / 2), Math.round(h * 0.35));
+    await sleep(700);
     await tap('rel-friend');
     shot('06-editor');
     await tap('editor-save');
@@ -242,39 +275,26 @@ function crashLog() {
   });
 
   await check('open person: reminders show the two defaults', async () => {
-    await tap(/event-row-Aman|Aman/);
+    await tap('event-row-Aman Gupta');
     await waitFor('person');
-    await waitFor(/12:00 AM sharp/);
-    await waitFor(/11:55 PM/);
+    await waitFor(/12:00 am sharp/i);
+    await waitFor(/11:55 pm/i);
     shot('08-person');
   });
 
-  await check('person: wishes render, tone switches, premium is locked', async () => {
-    swipe(w / 2, h * 0.75, w / 2, h * 0.25);
-    await sleep(500);
-    await waitFor('tone-funny');
+  await check('person: wishes render, tone switches, premium is open in the first week', async () => {
+    await reveal('tone-funny');
     await tap('tone-funny');
-    await waitFor('wish-text');
+    await reveal('wish-text');
     shot('09-wishes');
     swipe(w / 2, h * 0.75, w / 2, h * 0.3);
     await sleep(400);
-    await waitFor('unlock-wishes');
-  });
-
-  await check('rewarded video ad plays and closes without crashing', async () => {
-    await tap('unlock-wishes');
-    const sawAd = await clearAds(40000);
-    assert(sawAd, 'rewarded video ad never appeared');
-    await sleep(1500);
-    // Still alive and in-app (either ad closed to Person, or app returned).
-    const top = sh('dumpsys activity activities | grep -m1 mResumedActivity');
-    assert(/bloop|ads/i.test(top), `unexpected foreground: ${top}`);
-    if (!has('person')) back();
+    assert(!has('unlock-wishes'), 'premium wishes are locked during the ad-free week');
   });
 
   await check('add a custom reminder time', async () => {
     if (!has('person')) {
-      sh(`monkey -p ${PKG} -c android.intent.category.LAUNCHER 1`);
+      sh(`am start -n ${PKG}/.MainActivity`);
       await sleep(1500);
     }
     swipe(w / 2, h * 0.3, w / 2, h * 0.8);
@@ -285,7 +305,7 @@ function crashLog() {
     await tap('time-save');
     await waitFor('time-sheet', { timeout: 500 }).catch(() => {});
     await sleep(700);
-    await waitFor('Custom');
+    await waitFor(/^custom$/i);
   });
 
   await check('remove person asks first; "No, nevermind" keeps them', async () => {
@@ -333,15 +353,18 @@ function crashLog() {
     sh('input text "Riya%s12%sOct"');
     sh('input keyevent KEYCODE_ENTER');
     sh('input text "Karan%s3/7"');
-    sh('input keyevent KEYCODE_BACK');
+    await sleep(500);
     await tap('paste-go');
     await waitFor('candidate-Riya');
     await waitFor('candidate-Karan');
     shot('15-import-review');
     await tap('import-confirm');
     await waitFor('home');
-    await waitFor(/Riya/);
-    await waitFor(/Karan/);
+    await reveal('event-row-Riya');
+    await reveal('event-row-Karan');
+    shot('15b-home-after-import');
+    for (let i = 0; i < 3; i++) swipe(w / 2, h * 0.3, w / 2, h * 0.8);
+    await sleep(500);
   });
 
   await check('social import explains the platform limits honestly', async () => {
@@ -360,7 +383,7 @@ function crashLog() {
     await tap('tab-Settings');
     await waitFor('settings');
     await waitFor('default-rules');
-    await waitFor('perm-notifications');
+    await reveal('perm-notifications');
     shot('17-settings');
   });
 
@@ -369,16 +392,17 @@ function crashLog() {
     const dumpsys = sh('dumpsys alarm');
     const mine = dumpsys.split('\n').filter(l => l.includes(PKG) || l.includes('notifee'));
     assert(mine.length > 0, 'no alarms registered for Bloop');
+    // Not granted by this script: a new install has to be exact without the user doing anything.
+    const exact = dumpsys.split(/\n(?=\s+RTC_WAKEUP #)/).filter(l => l.includes('tag=*walarm*:' + PKG) && l.includes('window=0'));
+    assert(exact.length >= 2, 'alarms are registered but not exact');
   });
 
   await check('test bloop notification is delivered', async () => {
-    swipe(w / 2, h * 0.8, w / 2, h * 0.2);
-    await sleep(400);
+    await reveal('send-test');
     await tap('send-test');
     sh('input keyevent KEYCODE_HOME');
     await sleep(8000);
-    const n = sh('dumpsys notification --noredact');
-    assert(/birthday/i.test(n) && n.includes(PKG), 'test notification not posted');
+    assert(sh('cmd notification list').includes(PKG), 'test notification not posted');
     sh('cmd statusbar expand-notifications');
     await sleep(900);
     shot('18-notification');
@@ -388,7 +412,8 @@ function crashLog() {
   await check('tapping the notification opens that person on the wishes', async () => {
     sh('cmd statusbar expand-notifications');
     await sleep(900);
-    const n = await find(/12:00 AM sharp/, { timeout: 4000 });
+    const n = await find(/12:00 am sharp/i, { timeout: 8000 });
+    if (!n) sh('cmd statusbar collapse');
     assert(n, 'notification not found in shade');
     tapXY(n.cx, n.cy);
     await waitFor('person', { timeout: 10000 });
@@ -397,10 +422,11 @@ function crashLog() {
 
   await check('data survives a force-stop + relaunch', async () => {
     sh(`am force-stop ${PKG}`);
-    sh(`monkey -p ${PKG} -c android.intent.category.LAUNCHER 1`);
+    sh(`am start -n ${PKG}/.MainActivity`);
     await waitFor('home', { timeout: 15000 });
     await waitFor(/Riya|Aman|Karan/, { timeout: 8000 });
     shot('20-after-relaunch');
+    assert(statusIconsAreWhite(), 'dark status icons on the blue home screen');
   });
 
   await check('rotation does not crash or lose state', async () => {
@@ -411,6 +437,73 @@ function crashLog() {
     await sleep(1200);
     await waitFor('home');
   });
+
+  if (EMULATOR) {
+    await check('both reminders fire on time: 11:55 pm and 12:00 am', async () => {
+      const eve = new Date();
+      eve.setFullYear(eve.getFullYear() + 1);
+      eve.setDate(eve.getDate() - 1); // Aman was added with today's date
+      eve.setHours(23, 54, 45, 0);
+      sh(`am start -n ${PKG}/.MainActivity`);
+      await sleep(3000);
+      sh('input keyevent KEYCODE_HOME');
+      const aman = () =>
+        sh('dumpsys notification --noredact')
+          .split('NotificationRecord(')
+          .filter(n => n.includes(`pkg=${PKG}`) && /Aman/.test(n)).length;
+      sh('cmd notification set_dnd off');
+      setClock(eve.getTime());
+      await sleep(5000);
+      const early = aman();
+      await sleep(20000);
+      const headsUp = aman();
+      shot('22-heads-up');
+      assert(headsUp > early, `11:55 pm reminder did not fire (${early} -> ${headsUp})`);
+      setClock(eve.getTime() + 5 * 60 * 1000);
+      await sleep(25000);
+      sh('cmd statusbar expand-notifications');
+      await sleep(900);
+      shot('23-midnight');
+      const atMidnight = aman();
+      sh('cmd statusbar collapse');
+      assert(atMidnight > headsUp, `12:00 am reminder did not fire (${headsUp} -> ${atMidnight})`);
+    });
+
+    await check('after seven days ads switch on by themselves', async () => {
+      setClock(Date.now() + 8 * 24 * 3600 * 1000);
+      sh(`am force-stop ${PKG}`);
+      sh(`am start -n ${PKG}/.MainActivity`);
+      await waitFor('home', { timeout: 20000 });
+      await waitFor('ad-banner', { timeout: 90000 });
+      await sleep(4000);
+      shot('24-ads-on');
+    });
+
+    await check('premium wishes lock again once ads are on', async () => {
+      await tap('event-row-Aman Gupta').catch(() => tap('hero-card'));
+      await waitFor('person');
+      for (let i = 0; i < 6 && !has('unlock-wishes'); i++) {
+        swipe(w / 2, h * 0.75, w / 2, h * 0.35);
+        await sleep(500);
+      }
+      await waitFor('unlock-wishes');
+      shot('25-premium-locked');
+    });
+
+    await check('rewarded video ad plays and closes without crashing', async () => {
+      await tap('unlock-wishes');
+      const sawAd = await clearAds(40000);
+      assert(sawAd, 'rewarded video ad never appeared');
+      await sleep(1500);
+      // Still alive and in-app (either ad closed to Person, or app returned).
+      const top = sh('dumpsys activity activities | grep -m1 -E "ResumedActivity"');
+      assert(/bloop|ads/i.test(top), `unexpected foreground: ${top}`);
+      if (!has('person')) back();
+    });
+
+    setClock(Date.now());
+    sh('settings put global auto_time 1');
+  }
 
   await check('no crashes, ANRs or red-box errors in logcat', async () => {
     const { crash, runtime } = crashLog();

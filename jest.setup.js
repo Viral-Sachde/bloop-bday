@@ -21,6 +21,7 @@ jest.mock('@notifee/react-native', () => {
   const notifee = {
     createChannel: jest.fn(async () => 'bloop-birthdays'),
     cancelTriggerNotifications: jest.fn(async () => {}),
+    getTriggerNotifications: jest.fn(async () => []),
     createTriggerNotification: jest.fn(async () => 'id'),
     requestPermission: jest.fn(async () => ({ authorizationStatus: 1 })),
     getNotificationSettings: jest.fn(async () => ({ authorizationStatus: 1, android: { alarm: 1 } })),

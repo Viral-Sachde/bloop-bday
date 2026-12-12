@@ -1,6 +1,6 @@
-import { useFocusEffect, useNavigation } from '@react-navigation/native';
+import { useFocusEffect, useNavigation, useIsFocused } from '@react-navigation/native';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { ScrollView, StatusBar, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StatusBar, StyleSheet, Text, View, Pressable } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { InlineAdCard } from '../components/AdSlots';
 import { Art, Avatar } from '../components/Art';
@@ -92,6 +92,7 @@ function useMidnightCountdown(active: boolean) {
 }
 
 export function HomeScreen() {
+  const focused = useIsFocused();
   const nav = useNavigation();
   const insets = useSafeAreaInsets();
   const events = useStore(s => s.events);
@@ -115,7 +116,7 @@ export function HomeScreen() {
 
   return (
     <View style={styles.root} testID="home">
-      <StatusBar barStyle="light-content" />
+      {focused ? <StatusBar barStyle="light-content" /> : null}
       <ScrollView contentContainerStyle={{ paddingBottom: spacing.xl }} showsVerticalScrollIndicator={false}>
         <Sky
           kind="day"
@@ -141,7 +142,11 @@ export function HomeScreen() {
               <View style={styles.peek} pointerEvents="none">
                 <Art name="mikan" width={84} />
               </View>
-              <View style={styles.card} testID="hero-card" accessibilityLabel={`Next up ${next.name}`}>
+              <Pressable
+                style={styles.card}
+                testID="hero-card"
+                accessible={false}
+                onPress={() => nav.navigate('Person', { id: next.id })}>
                 <View style={styles.cardHd}>
                   <Avatar kind={next.kind} relation={next.relation} size={44} />
                   <Text style={styles.cardName} numberOfLines={2}>
@@ -197,7 +202,7 @@ export function HomeScreen() {
                   style={{ marginTop: spacing.md }}
                   testID="hero-wish"
                 />
-              </View>
+              </Pressable>
             </View>
           ) : (
             <View style={styles.stage}>

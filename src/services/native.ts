@@ -3,6 +3,7 @@ import { NativeModules, Platform, Share } from 'react-native';
 /** Bloop's own Android module (android/app/src/main/java/com/bloop/app/BloopNativeModule.kt). */
 interface BloopNativeApi {
   isInstalled(pkg: string): Promise<boolean>;
+  firstInstallTime(): Promise<number>;
   shareImage(uri: string, text: string | null, target: ShareTarget, phone: string | null, fbAppId: string | null): Promise<'ok' | 'missing'>;
   consumeSharedImages(): Promise<string[]>;
   saveBase64Image(data: string): Promise<string>;
@@ -21,6 +22,14 @@ export async function isInstalled(pkg: string): Promise<boolean> {
     return mod ? await mod.isInstalled(pkg) : false;
   } catch {
     return false;
+  }
+}
+
+export async function firstInstallTime(): Promise<number | null> {
+  try {
+    return mod ? await mod.firstInstallTime() : null;
+  } catch {
+    return null;
   }
 }
 

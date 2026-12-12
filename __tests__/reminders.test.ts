@@ -99,3 +99,20 @@ describe('reminders', () => {
     expect(describeRule({ id: 'z', daysBefore: 7, hour: 9, minute: 0 })).toBe('9:00 AM, 7 days before');
   });
 });
+
+describe('upsertRule', () => {
+  const { upsertRule, DEFAULT_RULES } = require('../src/lib/reminders');
+
+  it('never keeps two reminders for the same moment', () => {
+    const again = { id: 'new', daysBefore: DEFAULT_RULES[0].daysBefore, hour: DEFAULT_RULES[0].hour, minute: DEFAULT_RULES[0].minute };
+    const next = upsertRule(DEFAULT_RULES, again);
+    expect(next).toHaveLength(DEFAULT_RULES.length);
+    expect(next.map((r: { id: string }) => r.id)).toContain('new');
+  });
+
+  it('replaces the rule being edited', () => {
+    const next = upsertRule(DEFAULT_RULES, { id: 'x', daysBefore: 7, hour: 9, minute: 0 }, DEFAULT_RULES[0].id);
+    expect(next).toHaveLength(DEFAULT_RULES.length);
+    expect(next[0].id).toBe('x');
+  });
+});

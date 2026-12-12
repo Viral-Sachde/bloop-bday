@@ -152,3 +152,11 @@ export function notificationCopy(
 function ordinalOrEmpty(age: number | undefined): string {
   return age ? `Turning ${ordinal(age)}. ` : '';
 }
+
+/** Adds or replaces a reminder, keeping one rule per moment, earliest first. */
+export function upsertRule(base: ReminderRule[], rule: ReminderRule, editingId?: string): ReminderRule[] {
+  const sameMoment = (r: ReminderRule) => r.daysBefore === rule.daysBefore && r.hour === rule.hour && r.minute === rule.minute;
+  return [...base.filter(r => r.id !== editingId && r.id !== rule.id && !sameMoment(r)), rule].sort(
+    (a, b) => b.daysBefore - a.daysBefore || a.hour - b.hour || a.minute - b.minute,
+  );
+}

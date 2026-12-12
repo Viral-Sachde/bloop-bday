@@ -20,11 +20,11 @@ import {
   turningAge,
   zodiac,
 } from '../lib/dates';
-import { describeRule, eventNoun, rulesFor } from '../lib/reminders';
+import { describeRule, eventNoun, rulesFor, upsertRule } from '../lib/reminders';
 import { suggestWishes, TONES, Wish } from '../lib/wishes';
 import { RootStackParamList } from '../navigation/types';
 import { maybeShowInterstitial, showRewardedVideo } from '../services/ads';
-import { ADS_ENABLED } from '../config';
+import { useAdsLive } from '../services/adGate';
 import { findMemoryPhotos, GalleryPhoto, requestGalleryPermission } from '../services/gallery';
 import { copyText, sendViaWhatsApp } from '../services/share';
 import { shareCards } from '../services/cards';
@@ -47,6 +47,7 @@ export function PersonScreen() {
   const [viewer, setViewer] = useState<string | null>(null);
   const [memories, setMemories] = useState<GalleryPhoto[] | null>(null);
   const [memoriesLoading, setMemoriesLoading] = useState(false);
+  const adsOn = useAdsLive();
   const [unlocking, setUnlocking] = useState(false);
   const [sending, setSending] = useState<string | null>(null);
   const scroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
@@ -64,7 +65,7 @@ export function PersonScreen() {
   const occ = event ? nextOccurrence(event.month, event.day, now) : now;
   const age = event?.kind === 'birthday' ? turningAge(event.year, occ) : undefined;
   const days = event ? daysUntil(event.month, event.day, now) : 0;
-  const premiumOpen = !ADS_ENABLED || settings.premiumWishesUntil > Date.now();
+  const premiumOpen = !adsOn || settings.premiumWishesUntil > Date.now();
   const wishes = useMemo(() => (event ? suggestWishes(event, tone, age) : []), [event, tone, age]);
 
   const loadMemories = useCallback(async () => {
@@ -110,8 +111,7 @@ export function PersonScreen() {
 
   const saveRule = (rule: ReminderRule) => {
     const base = customRules ?? [...settings.defaultRules];
-    const next = timeSheet.editing ? base.map(r => (r.id === timeSheet.editing!.id ? rule : r)) : [...base.filter(r => r.id !== rule.id), rule];
-    updateEvent(event.id, { reminders: next.sort((a, b) => b.daysBefore - a.daysBefore || a.hour - b.hour || a.minute - b.minute) });
+    updateEvent(event.id, { reminders: upsertRule(base, rule, timeSheet.editing?.id) });
     setTimeSheet({ open: false });
   };
 
@@ -221,7 +221,7 @@ export function PersonScreen() {
                   {w.premium ? (
                     <View style={styles.premTag}>
                       <Icon name={locked ? 'lock' : 'star'} size={13} color={colors.ink} strokeWidth={2.4} />
-                      <Text style={styles.premText}>{locked ? 'premium' : ADS_ENABLED ? 'premium · unlocked' : 'premium'}</Text>
+                      <Text style={styles.premText}>{locked ? 'premium' : adsOn ? 'premium · unlocked' : 'premium'}</Text>
                     </View>
                   ) : null}
                   {locked ? (

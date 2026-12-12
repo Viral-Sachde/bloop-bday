@@ -70,9 +70,23 @@ describe('notifications', () => {
   ];
   const now = new Date(2026, 9, 6, 10, 0);
 
-  test('cancels old alarms then schedules exact-time triggers', async () => {
-    const n = await rescheduleAll(events, { defaultRules: DEFAULT_SETTINGS.defaultRules, notificationsEnabled: true }, now);
+  const scheduled = (...items: Array<[string, Date]>) =>
+    (notifee.getTriggerNotifications as jest.Mock).mockResolvedValueOnce(
+      items.map(([id, at]) => ({ notification: { id }, trigger: { type: 0, timestamp: at.getTime() } })),
+    );
+  const later = new Date(2027, 0, 1);
+
+  test('only cancels what no longer applies: never the test bloop, a live reminder, or one due right now', async () => {
+    (notifee.cancelTriggerNotifications as jest.Mock).mockClear();
+    const rule = DEFAULT_SETTINGS.defaultRules[0].id;
+    scheduled(['gone|2026|x', later], ['bloop-test', later], [`a|2026|${rule}`, later], ['b|2026|due', new Date(now.getTime() - 2000)]);
+    await rescheduleAll(events, { defaultRules: DEFAULT_SETTINGS.defaultRules, notificationsEnabled: true }, now);
     expect(notifee.cancelTriggerNotifications).toHaveBeenCalledTimes(1);
+    expect(notifee.cancelTriggerNotifications).toHaveBeenCalledWith(['gone|2026|x']);
+  });
+
+  test('schedules exact-time triggers', async () => {
+    const n = await rescheduleAll(events, { defaultRules: DEFAULT_SETTINGS.defaultRules, notificationsEnabled: true }, now);
     expect(n).toBe(4); // Aman x 2 rules x 2 years, Riya has none
     const calls = (notifee.createTriggerNotification as jest.Mock).mock.calls;
     const stamps = calls.map(c => c[1].timestamp).sort();
@@ -83,9 +97,10 @@ describe('notifications', () => {
   });
 
   test('master switch off cancels and schedules nothing', async () => {
+    scheduled(['a|2026|x', later]);
     const n = await rescheduleAll(events, { defaultRules: DEFAULT_SETTINGS.defaultRules, notificationsEnabled: false }, now);
     expect(n).toBe(0);
-    expect(notifee.cancelTriggerNotifications).toHaveBeenCalled();
+    expect(notifee.cancelTriggerNotifications).toHaveBeenCalledWith(['a|2026|x']);
     expect(notifee.createTriggerNotification).not.toHaveBeenCalled();
   });
 
@@ -94,6 +109,19 @@ describe('notifications', () => {
     await rescheduleAll([events[0]], { defaultRules: DEFAULT_SETTINGS.defaultRules, notificationsEnabled: true }, now);
     const first = (notifee.createTriggerNotification as jest.Mock).mock.calls[0];
     expect(first[1].alarmManager).toBeUndefined();
+  });
+
+  test('a reminder tapped while the app is in the background opens that person', async () => {
+    const { onNotificationPress, registerBackgroundHandler } = require('../src/services/notifications');
+    const open = jest.fn();
+    const off = onNotificationPress(open);
+    registerBackgroundHandler();
+    const background = (notifee.onBackgroundEvent as jest.Mock).mock.calls.pop()[0];
+    await background({ type: 1, detail: { notification: { data: { eventId: 'a' } } } });
+    expect(open).toHaveBeenCalledWith('a');
+    off();
+    await background({ type: 1, detail: { notification: { data: { eventId: 'a' } } } });
+    expect(open).toHaveBeenCalledTimes(1);
   });
 
   test('test bloop fires ~5s out', async () => {

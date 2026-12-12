@@ -48,6 +48,18 @@ class BloopNativeModule(private val ctx: ReactApplicationContext) : ReactContext
   @ReactMethod
   fun isInstalled(pkg: String, promise: Promise) = promise.resolve(installed(pkg))
 
+  /** When Bloop was first installed on this phone (epoch ms). Updates and cleared data keep it. */
+  @ReactMethod
+  fun firstInstallTime(promise: Promise) {
+    try {
+      @Suppress("DEPRECATION")
+      val info = ctx.packageManager.getPackageInfo(ctx.packageName, 0)
+      promise.resolve(info.firstInstallTime.toDouble())
+    } catch (e: Exception) {
+      promise.reject("no_install_time", e.message, e)
+    }
+  }
+
   /** file:// paths become FileProvider content:// uris other apps can read; content:// passes through. */
   private fun shareable(raw: String): Uri {
     val uri = Uri.parse(raw)

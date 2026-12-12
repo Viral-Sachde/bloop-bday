@@ -10,6 +10,7 @@ jest.mock('../src/config', () => ({
   get ADS_ENABLED() {
     return mockAdsEnabled;
   },
+  AD_FREE_DAYS: 7,
 }));
 
 jest.mock('@react-navigation/native', () => {
@@ -18,9 +19,11 @@ jest.mock('@react-navigation/native', () => {
     useNavigation: () => ({ navigate: mockNavigate, goBack: mockGoBack, reset: jest.fn() }),
     useRoute: () => ({ params: mockParams }),
     useFocusEffect: (cb: () => void) => React.useEffect(cb, []),
+    useIsFocused: () => true,
   };
 });
 
+import { adFreeOver, useAdsStore } from '../src/services/adGate';
 import { EditorScreen } from '../src/screens/EditorScreen';
 import { CircleScreen } from '../src/screens/CircleScreen';
 import { HomeScreen } from '../src/screens/HomeScreen';
@@ -41,6 +44,7 @@ function daysFromNow(n: number) {
 }
 
 beforeEach(() => {
+  useAdsStore.setState({ live: true }); // past the ad-free week
   jest.clearAllMocks();
   mockParams = {};
   mockAdsEnabled = true;
@@ -338,5 +342,21 @@ describe('new in 1.3', () => {
     expect(screen.queryByTestId('tab-Add')).toBeNull();
     await fireEvent.press(screen.getByTestId('tab-Circle'));
     expect(navigation.navigate).toHaveBeenCalledWith('Circle');
+  });
+});
+
+describe('first week is ad-free', () => {
+  const day = 24 * 3600 * 1000;
+
+  test('ads switch on exactly seven days after install', () => {
+    expect(adFreeOver(0, 7 * day - 1)).toBe(false);
+    expect(adFreeOver(0, 7 * day)).toBe(true);
+  });
+
+  test('during the week there is no list ad', async () => {
+    useAdsStore.setState({ live: false });
+    const { InlineAdCard } = require('../src/components/AdSlots');
+    await render(<InlineAdCard />);
+    expect(screen.queryByTestId('ad-inline')).toBeNull();
   });
 });
