@@ -51,7 +51,7 @@
 .cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: clamp(18px, 3.4vh, 32px); }
 .fine { margin-top: 14px; font-size: 15px; color: #FFE9E4; }
 .ticket-stage { position: relative; }
-.ticket-stage .peek { top: auto; bottom: calc(100% - clamp(34px, 4vw, 62px)); right: 5%; width: clamp(170px, min(20vw, 34vh), 280px); }
+.ticket-stage .peek { top: auto; --mw: clamp(170px, min(20vw, 34vh), 280px); width: var(--mw); bottom: calc(100% - var(--mw) * .14); right: 5%; }
 .ticket { position: relative; z-index: 2; display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; align-items: center; gap: clamp(22px, 3vw, 44px); padding: clamp(18px, 3vh, 28px) clamp(20px, 2.4vw, 32px); }
 .tk-who { display: flex; align-items: center; gap: 16px; }
 .tk-who > div { display: grid; gap: 4px; }
@@ -412,7 +412,7 @@ details p { margin-top: 10px; color: var(--mute-l); max-width: 36em; }
   <div class="sky-day">
     <span class="tag">bloop</span>
     <div class="stage2">
-      <span class="peek" data-art="mikan" data-hat="1" style="width:128px;top:-150px"></span>
+      <span class="peek" data-art="mikan" data-hat="1" style="width:128px;top:-126px"></span>
       <article class="card lift">
         <div class="card-hd"><span class="tile t-pink" data-art="wick" data-calm="1"></span><span class="name">aman turns 25</span><span class="status">on time</span></div>
         <hr class="rule">
