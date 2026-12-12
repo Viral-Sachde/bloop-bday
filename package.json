@@ -1,7 +1,14 @@
 {
   "name": "bloop",
-  "version": "0.0.1",
+  "version": "1.3.0",
   "private": true,
+  "description": "Birthday reminders timed for midnight, with the wish already written.",
+  "license": "MIT",
+  "homepage": "https://bloop-bday.vercel.app",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Viral-Sachde/bloop-bday.git"
+  },
   "scripts": {
     "android": "react-native run-android",
     "ios": "react-native run-ios",
@@ -9,7 +16,9 @@
     "start": "react-native start",
     "test": "jest",
     "typecheck": "tsc --noEmit",
-    "qa:android": "node qa/run.js"
+    "qa:android": "node qa/run.js",
+    "site": "npx --yes serve site -l 4173",
+    "check": "npm run lint && npm run typecheck && npm test"
   },
   "dependencies": {
     "@notifee/react-native": "^9.1.8",

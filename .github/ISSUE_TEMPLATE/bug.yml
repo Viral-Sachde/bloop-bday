@@ -1,0 +1,45 @@
+name: Something is broken
+description: A reminder didn't arrive, a screen looks wrong, the app crashed
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Please hide real names, birthdays and phone numbers in screenshots.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to make it happen
+      placeholder: |
+        1. open...
+        2. tap...
+    validations:
+      required: true
+  - type: input
+    id: phone
+    attributes:
+      label: Phone and Android version
+      placeholder: Samsung S23, Android 15
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Bloop version
+      description: At the bottom of Settings
+      placeholder: "1.3"
+    validations:
+      required: true
+  - type: checkboxes
+    id: reminders
+    attributes:
+      label: If a reminder was late or missing
+      options:
+        - label: Notifications and exact alarms both say "on" in Bloop's Settings
+        - label: Bloop's battery use is set to "unrestricted" in Android settings
+        - label: '"Send me a test bloop" works'

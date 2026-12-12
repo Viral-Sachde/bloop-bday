@@ -4,7 +4,7 @@ module.exports = {
   rules: {
     'react-native/no-inline-styles': 'off',
   },
-  ignorePatterns: ['design/'],
+  ignorePatterns: ['design/', 'landing/'],
   overrides: [
     {
       files: ['jest.setup.js'],
@@ -13,6 +13,10 @@ module.exports = {
     {
       files: ['scripts/**', 'qa/**'],
       env: { node: true },
+    },
+    {
+      files: ['site/**'],
+      env: { browser: true },
     },
     {
       files: ['__tests__/**'],

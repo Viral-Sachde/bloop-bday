@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Security problem
+    url: https://github.com/Viral-Sachde/bloop-bday/security/advisories/new
+    about: Please report it privately.
+  - name: Install help
+    url: https://bloop-bday.vercel.app/#faq
+    about: Installing the APK, permissions and common questions.
