@@ -81,7 +81,8 @@
 .grain-lite::before { opacity: 0; }
 pre { background: var(--ink); color: var(--cream); padding: 20px; border-radius: var(--r); font: 14px/1.6 ui-monospace, Menlo, monospace; overflow-x: auto; margin: 0; }
 .copyrow { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 26px 0 10px; flex-wrap: wrap; }
-.comp { background: var(--paper); border-radius: var(--r); padding: 24px; display: grid; gap: 16px; align-content: start; }
+.comp .status { color: var(--mute-l); }
+.comp { color: var(--ink); background: var(--paper); border-radius: var(--r); padding: 24px; display: grid; gap: 16px; align-content: start; }
 .comp h3 { font-size: 20px; letter-spacing: -.03em; }
 .comp .row { border-color: var(--sand); }
 .do, .no { padding: 18px 20px; border-radius: var(--r); }
@@ -118,9 +119,9 @@ pre { background: var(--ink); color: var(--cream); padding: 20px; border-radius:
     <h2 class="t-h1">logo</h2>
     <p class="lede">the mark is a pink birthday balloon whose face is a clock stuck at 12:00, on a square of moving green with only its corners softly rounded (18% of the side). the wordmark repeats the idea quietly: the last o of bloop keeps its normal shape, with a pink hand at 12:00 inside it.</p>
     <div class="grid g3">
-      <div class="panel" style="background:var(--paper)"><span class="js-wm" style="font-size:96px"></span></div>
-      <div class="panel" style="background:var(--ink);color:var(--paper)"><span class="js-wm" style="font-size:96px"></span></div>
-      <div class="panel sky-day"><span style="display:flex;align-items:center;gap:16px"><span class="tile t-go js-mark" style="width:84px;height:84px"></span><span class="js-wm" style="font-size:80px"></span></span></div>
+      <div class="panel" style="background:var(--paper)"><span class="js-wm" style="font-size:clamp(60px,min(21vw,6vw + 20px),96px)"></span></div>
+      <div class="panel" style="background:var(--ink);color:var(--paper)"><span class="js-wm" style="font-size:clamp(60px,min(21vw,6vw + 20px),96px)"></span></div>
+      <div class="panel sky-day"><span style="display:flex;align-items:center;gap:12px"><span class="tile t-go js-mark" style="width:clamp(56px,18vw,72px);height:clamp(56px,18vw,72px)"></span><span class="js-wm" style="font-size:clamp(44px,min(15vw,6vw + 26px),64px)"></span></span></div>
     </div>
     <div class="grid g2">
       <div class="comp"><h3>mark sizes</h3>
@@ -131,9 +132,9 @@ pre { background: var(--ink); color: var(--cream); padding: 20px; border-radius:
         <p class="cap">keep one clock-o's width clear on every side. never closer to a card edge than that.</p></div>
     </div>
     <div class="grid g3">
-      <div class="panel dont" style="background:var(--paper)"><span class="js-wm" style="font-size:72px;transform:scaleX(1.5)"></span></div>
-      <div class="panel dont" style="background:var(--paper)"><span style="font-size:72px;font-weight:800;letter-spacing:-.05em">Bloop</span></div>
-      <div class="panel dont" style="background:var(--pink);color:var(--alarm)"><span class="js-wm" style="font-size:72px"></span></div>
+      <div class="panel dont" style="background:var(--paper)"><span class="js-wm" style="font-size:clamp(40px,12vw,52px);transform:scaleX(1.5)"></span></div>
+      <div class="panel dont" style="background:var(--paper)"><span style="font-size:clamp(44px,15vw,72px);font-weight:800;letter-spacing:-.05em">Bloop</span></div>
+      <div class="panel dont" style="background:var(--pink);color:var(--alarm)"><span class="js-wm" style="font-size:clamp(44px,15vw,72px)"></span></div>
     </div>
     <p class="cap">no stretching, no capital B or a plain o, and no low-contrast colour on colour.</p>
   </div>

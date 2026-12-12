@@ -176,10 +176,18 @@ details p { margin-top: 10px; color: var(--mute-l); max-width: 36em; }
 .io-dir { font: 700 14px/1 var(--pixel); background: var(--go); color: var(--ink); padding: 5px 8px; border-radius: 2px; }
 .io-dir.out { background: var(--pink); color: var(--paper); }
 .io .tabs { display: flex; flex-wrap: wrap; }
-.io-pane { margin-top: 16px; }
+/* the three panes share one cell, so switching tabs never changes the card's height */
+.io-panes { display: grid; margin-top: 16px; }
+.io-pane { grid-area: 1 / 1; min-width: 0; }
+.io-pane[hidden] { display: block !important; visibility: hidden; }
+.io-pane[data-pane="files"], .io-pane[data-pane="files"][hidden] { display: grid !important; grid-template-rows: 1fr auto; }
+.io-pane .src { background: var(--cream); align-content: center; }
+.row { transition: opacity .25s; }
+.row.later { opacity: .22; }
+#wcopy { min-width: 104px; }
 .io-steps { list-style: none; margin: 0 0 14px; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .io-steps li { background: var(--cream); border-radius: var(--r); padding: 10px 12px; font-size: 14px; line-height: 1.35; font-weight: 600; }
-.io-steps b { display: block; font: 700 18px/1 var(--pixel); margin-bottom: 6px; color: var(--pink); }
+.io-steps b { display: block; font: 700 18px/1 var(--pixel); margin-bottom: 6px; color: var(--pink-deep); }
 .io-paste { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 16px; align-items: start; }
 .io-paste .area { min-height: 190px; }
 .io-paste .parsed .row { padding: 8px 0; }
@@ -202,8 +210,9 @@ details p { margin-top: 10px; color: var(--mute-l); max-width: 36em; }
 .vc-trip { position: relative; display: flex; justify-content: space-between; align-items: center; margin-top: 14px; height: 74px; }
 .mini-ph { width: 46px; height: 74px; border-radius: 9px; background: #3A302E; position: relative; display: grid; place-items: center; }
 .mini-ph::before { content: ""; position: absolute; inset: 5px 4px; border-radius: 6px; background: var(--sky-day); }
-.mini-ph i { position: absolute; top: 100%; margin-top: 4px; font-style: normal; font-size: 11px; color: var(--mute-d); white-space: nowrap; }
-.mini-ph em { position: relative; font-style: normal; font: 700 10px/1.1 var(--sans); color: var(--ink); background: var(--go); padding: 3px 4px; border-radius: 2px; opacity: 0; transform: scale(.6); transition: .3s cubic-bezier(.2, 1.6, .4, 1); text-align: center; width: 40px; }
+.mini-ph i { position: absolute; top: 100%; margin-top: 4px; font-style: normal; font-size: 13px; color: var(--mute-d); white-space: nowrap; }
+.mini-ph:first-of-type i { left: 0; } .mini-ph:last-of-type i { right: 0; }
+.mini-ph em { position: relative; font-style: normal; font: 700 11px/1.1 var(--sans); color: var(--ink); background: var(--go); padding: 3px 4px; border-radius: 2px; opacity: 0; transform: scale(.6); transition: .3s cubic-bezier(.2, 1.6, .4, 1); text-align: center; width: 40px; }
 .mini-ph.got em { opacity: 1; transform: none; }
 .vc-trip::before { content: ""; position: absolute; left: 56px; right: 56px; top: 50%; border-top: 2px dashed #463A38; }
 .flyer { position: absolute; left: 10px; top: 22px; width: 28px; height: 30px; border-radius: 3px; background: var(--paper); box-shadow: inset 0 -8px 0 var(--pink); opacity: 0; }
@@ -308,6 +317,7 @@ details p { margin-top: 10px; color: var(--mute-l); max-width: 36em; }
 .tg-link .pal { position: absolute; z-index: 0; }
 .toygrid .card h3 { padding-right: 60px; }
 .pal-shot, .pal-io { width: 104px; top: -78px; right: 26px; }
+.pal-io { right: 72px; }
 .pal-shot > span, .pal-io > span { animation: bob 3.2s ease-in-out infinite; }
 .pal-pads { width: 124px; top: -96px; right: 52px; }
 .pal-pads > span { animation: bob 2.6s ease-in-out infinite; }
@@ -446,7 +456,7 @@ details p { margin-top: 10px; color: var(--mute-l); max-width: 36em; }
         <span class="flower" style="left:-14px;bottom:-12px" data-art="flower"></span>
         <span class="flower" style="left:52px;bottom:-24px;width:24px" data-art="flower"></span>
         <div class="list-hd"><h3>coming up</h3>
-          <div class="tabs" role="group" aria-label="Range"><button data-r="7" aria-pressed="false">week</button><button data-r="31" aria-pressed="true">month</button><button data-r="999" aria-pressed="false">all</button></div>
+          <div class="tabs" id="uptabs" role="group" aria-label="Range"><button data-r="7" aria-pressed="false">week</button><button data-r="31" aria-pressed="true">month</button><button data-r="999" aria-pressed="false">all</button></div>
         </div>
         <div id="upcoming"></div>
         <div class="legend" id="legend"></div>
@@ -513,6 +523,7 @@ details p { margin-top: 10px; color: var(--mute-l); max-width: 36em; }
           <button type="button" aria-pressed="false" data-p="paste">paste a list</button>
           <button type="button" aria-pressed="false" data-p="files">contacts &amp; files</button>
         </div>
+        <div class="io-panes">
         <div class="io-pane" data-pane="shot">
           <ol class="io-steps">
             <li><b>1</b>screenshot the birthday list in snapchat, instagram or facebook</li>
@@ -541,6 +552,7 @@ Dev 31 Feb</textarea></div>
         <div class="src"><svg viewBox="0 0 30 30" aria-hidden="true"><rect x="3" y="6" width="24" height="21" rx="2" fill="var(--ink)"/><rect x="3" y="6" width="24" height="6" fill="var(--alarm)"/><rect x="8" y="2" width="3" height="7" fill="var(--ink)"/><rect x="19" y="2" width="3" height="7" fill="var(--ink)"/><rect x="8" y="16" width="5" height="4" fill="var(--butter)"/></svg><b>.ics file</b><span>a calendar export with birthdays in it</span></div>
       </div>
           <p class="note">a .vcf from another bloop keeps everything: the occasion, who they are to you, their number, email and instagram.</p>
+        </div>
         </div>
       </article>
 
@@ -608,7 +620,7 @@ Dev 31 Feb</textarea></div>
 
 <section class="band priv" id="private">
   <span class="star" style="top:40px;left:12%" data-art="sparkle"></span>
-  <span class="star" style="top:90px;right:18%;width:22px" data-art="sparkle"></span>
+  <span class="star" style="top:26px;right:18%;width:22px" data-art="sparkle"></span>
   <span class="star" style="bottom:60px;left:46%;width:12px" data-art="sparkle" data-color="#fff"></span>
   <div class="wrap">
     <h2 class="t-h1">their day, every year, with the photos.</h2>
@@ -777,16 +789,17 @@ Dev 31 Feb</textarea></div>
   ];
   const art = (a, o) => B.art[a](o || {});
   const up = document.getElementById('upcoming');
-  const showList = r => {
-    up.innerHTML = people.filter(p => p.d <= r).map(p => {
+  /* every row stays put; the ones outside the range fade, so the card never changes size */
+  const listHtml = r => people.map(p => {
       const dt = at(p.d);
       const when = p.d === 1 ? 'tonight' : `${WD[dt.getDay()]} ${dt.getDate()} ${MON[dt.getMonth()]}`;
       const sub = p.d === 1 ? '<span class="soon">ping 12:00 am</span>' : `<span>in ${p.d} days</span>`;
-      return `<div class="row"><span class="tile ${REL_T[p.r]}">${art(OCC[p.o], { calm: 1 })}</span><div class="who"><b>${p.n}</b><span>${p.s}</span></div><div class="when"><b>${when}</b>${sub}</div></div>`;
+      return `<div class="row${p.d > r ? ' later" aria-hidden="true' : ''}"><span class="tile ${REL_T[p.r]}">${art(OCC[p.o], { calm: 1 })}</span><div class="who"><b>${p.n}</b><span>${p.s}</span></div><div class="when"><b>${when}</b>${sub}</div></div>`;
     }).join('');
-  };
-  document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => {
-    document.querySelectorAll('.tabs button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  const showList = r => (up.innerHTML = listHtml(r));
+  const uptabs = document.querySelectorAll('#uptabs button');
+  uptabs.forEach(b => b.addEventListener('click', () => {
+    uptabs.forEach(x => x.setAttribute('aria-pressed', x === b));
     showList(+b.dataset.r);
   }));
   showList(31);
@@ -831,15 +844,16 @@ Dev 31 Feb</textarea></div>
   };
   pills('rel', [['partner', 'partner'], ['family', 'family'], ['friend', 'friend'], ['work', 'colleague']], 'rel');
   pills('tone', [['sweet', 'sweet'], ['funny', 'funny'], ['short', 'short'], ['hype', 'hype'], ['formal', 'formal']], 'tone');
-  wn.addEventListener('input', renderWish);
   document.getElementById('wshuf').addEventListener('click', () => { st.i++; renderWish(); });
   const copyBtn = document.getElementById('wcopy');
   copyBtn.addEventListener('click', async () => {
     try { await navigator.clipboard.writeText(wish.textContent); copyBtn.textContent = 'copied'; }
-    catch (e) { copyBtn.textContent = 'select and copy'; }
+    catch (e) { copyBtn.textContent = 'try again'; }
     setTimeout(() => copyBtn.textContent = 'copy', 1800);
   });
   renderWish();
+  const holdWish = B.steady(document.querySelector('.phone .scr'), () => [BASE, ...Object.values(REL)].flatMap(x => Object.values(x).flat()).map(f => esc(f(wn.value.trim() || 'friend'))), '#wish');
+  wn.addEventListener('input', () => { renderWish(); holdWish(); });
 
   /* paste a list: same formats the app reads */
   const MI = s => MON.indexOf(s.slice(0, 3).toLowerCase());
@@ -882,7 +896,6 @@ Dev 31 Feb</textarea></div>
     const b = e.target.closest('button'); if (!b) return;
     intabs.querySelectorAll('button').forEach(x => { const on = x === b; x.setAttribute('aria-pressed', on); x.setAttribute('aria-pressed', on); });
     document.querySelectorAll('.io-pane').forEach(p => (p.hidden = p.dataset.pane !== b.dataset.p));
-    if (B.fit) B.fit();
   });
 
   /* in and out: a live contact card, a real .vcf, and the trip to another phone */

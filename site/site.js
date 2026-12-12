@@ -65,6 +65,23 @@
     });
   });
 
+  /* Nothing on the page may jump when a toy is used. A box whose content swaps reserves room for its tallest state:
+     each state is laid out once in a hidden copy, and the tallest becomes the box's min-height.
+     states: array (or a function returning one) of html strings, or functions that edit the copy. sel: the part that swaps. */
+  const steadies = [];
+  const measure = ({ host, states, sel }) => {
+    const cs = getComputedStyle(host), c = host.cloneNode(true);
+    if (!parseFloat(cs.width)) return;
+    c.style.cssText += `;position:absolute;inset:0 auto auto 0;visibility:hidden;pointer-events:none;min-height:0;height:auto;width:${cs.width}`;
+    host.after(c);
+    const t = sel ? c.querySelector(sel) : c;
+    let h = 0;
+    (typeof states === 'function' ? states() : states).forEach(s => { if (typeof s === 'function') s(t); else t.innerHTML = s; h = Math.max(h, parseFloat(getComputedStyle(c).height)); });
+    c.remove();
+    host.style.minHeight = Math.ceil(h) + 'px';
+  };
+  B.steady = (host, states, sel) => { const s = { host, states, sel }; steadies.push(s); measure(s); if (B.fit) B.fit(); return () => measure(s); };
+
   B.esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   /* screenshot reader toy: <div class="js-shot"></div> */
@@ -85,25 +102,30 @@
     const plus = d => { const x = new Date(today); x.setDate(x.getDate() + d); return `${x.getDate()} ${MON[x.getMonth()]}`; };
     const toSun = (7 - today.getDay()) % 7;
     const found = [['aman', plus(0), 'today'], ['riya kapoor', plus(1), 'tomorrow'], ['dev', plus(toSun), toSun ? `in ${toSun} days` : 'today'], ['neha s', '20 dec', 'birthday'], ['zoe', '3 jan', 'birthday']];
+    const result = () => found.map(([n, d, s], i) => `<div class="row" style="--i:${i}"><span class="tile t-pink">${B.art.wick({ calm: 1 })}</span><div class="who"><b>${n}</b><span>${s}</span></div><div class="when"><b>${d}</b></div></div>`).join('') + '<p class="small" style="padding:8px 0;font-weight:700">5 found. add 5 people</p>';
+    B.steady(out, () => [result()]);
     host.querySelector('button').addEventListener('click', () => {
-      shot.classList.remove('reading'); void shot.offsetWidth; shot.classList.add('reading');
+      shot.classList.remove('reading', 'done'); void shot.offsetWidth; shot.classList.add('reading');
       out.innerHTML = '<p class="empty">reading…</p>';
       const rows = [...shot.querySelectorAll('.ss .r')];
       rows.forEach((r, i) => setTimeout(() => { rows.forEach(x => x.classList.remove('hl')); r.classList.add('hl'); }, 200 + i * 230));
       setTimeout(() => {
         rows.forEach(x => x.classList.remove('hl'));
-        out.innerHTML = found.map(([n, d, s], i) => `<div class="row" style="--i:${i}"><span class="tile t-pink">${B.art.wick({ calm: 1 })}</span><div class="who"><b>${n}</b><span>${s}</span></div><div class="when"><b>${d}</b></div></div>`).join('') + '<p class="small" style="padding:8px 0;font-weight:700">5 found. add 5 people</p>';
+        out.innerHTML = result(); shot.classList.add('done');
         if (B.sound) B.sound('pop');
       }, 1450);
     });
   });
 
-  /* Fit each section to the screen. Sections taller than the window are scaled down (CSS zoom on
-     their .wrap) until they fit. Laptops and tablets only: on phones that would make text too small,
-     so long sections there scroll as usual. A section opts out with data-nofit. */
+  /* Fit each section to the screen. A section slightly taller than the window is scaled down (CSS zoom
+     on its .wrap) until it fits. Mouse-driven laptops and desktops only, and never below 88%: past that
+     the text gets too small to read, so the section keeps its full size and scrolls as usual.
+     A section opts out with data-nofit. */
+  const FIT_MIN = .88;
+  const mouse = matchMedia('(hover: hover) and (pointer: fine)');
   const fitAll = () => {
+    steadies.forEach(measure);
     const W = innerWidth, H = innerHeight;
-    const min = W >= 900 ? .58 : W >= 700 ? .7 : 1;
     document.querySelectorAll('body > header.band, main > section.band, body > section.band, body > section.duel, main > section.duel').forEach(sec => {
       if (sec.hasAttribute('data-nofit')) return;
       // Sections without a .wrap (a full-bleed split) scale as a whole.
@@ -113,16 +135,17 @@
       const wrap = (nav && full.querySelector(':scope > .ph-grid')) || full;
       wrap.style.zoom = '';
       wrap.setAttribute('data-fit-wrap', '');
-      if (min >= 1) return;
+      if (W < 900 || !mouse.matches) return;
       const cs = getComputedStyle(sec);
       const room = wrap === sec ? H : H - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - (wrap === full || !nav ? 0 : nav.offsetHeight);
       let h = wrap.getBoundingClientRect().height;
       if (h <= room + 1) return;
-      let z = Math.max(min, room / h);
+      let z = room / h;
+      if (z < FIT_MIN) return;
       wrap.style.zoom = z;
       // Zoom lets text reflow into wider lines, so measure once more and settle.
       h = wrap.getBoundingClientRect().height;
-      if (h > room + 1 && z > min) { z = Math.max(min, z * room / h); wrap.style.zoom = z; }
+      if (h > room + 1) { z *= room / h; wrap.style.zoom = z < FIT_MIN ? '' : z; }
     });
   };
   let fitT = 0;
@@ -131,6 +154,5 @@
   addEventListener('resize', B.fit);
   addEventListener('load', B.fit);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(B.fit);
-  // Toys change their own height (a list fills in, a calendar tidies up): refit after a click settles.
-  document.addEventListener('click', () => setTimeout(B.fit, 700));
+  // Only the window's own size triggers a refit. Never a click: rescaling a section under someone's finger makes the page jump.
 })();

@@ -107,6 +107,10 @@
 .scoreboard { display: grid; gap: 12px; }
 .timer { font: 700 clamp(56px, 6vw, 76px)/.9 var(--pixel); font-variant-numeric: tabular-nums; }
 .timer.done { color: var(--go); }
+/* both buttons hold their place before they appear */
+.sb-act { display: grid; align-items: start; justify-items: start; }
+.sb-act > .btn { grid-area: 1 / 1; white-space: normal; }
+.sb-act > .btn[hidden] { display: inline-flex !important; visibility: hidden; }
 .scoreboard .card p { margin-top: 8px; color: var(--mute-d); font-size: 15px; line-height: 1.45; }
 .whys { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 40px; }
 .whys .card h3 { font-size: 24px; letter-spacing: -.04em; }
@@ -249,8 +253,8 @@
           <div class="timer" id="timer">0.0<small style="font-size:.45em">s</small></div>
           <p id="verdict">and that's when you're actively looking. on a busy tuesday, you aren't.</p>
         </div>
-        <button type="button" class="btn ink wide" id="tidy" hidden>now let bloop tidy it</button>
-        <button type="button" class="btn cream small" id="again" hidden>play again</button>
+        <div class="sb-act"><button type="button" class="btn ink wide" id="tidy" hidden>now let bloop tidy it</button>
+        <button type="button" class="btn cream small" id="again" hidden>play again</button></div>
       </div>
     </div>
 
@@ -326,6 +330,7 @@
     [100, 'you are me', 'okay, you need this more than anyone. <a href="https://github.com/Viral-Sachde/bloop-bday/releases/latest">get bloop</a>.'],
   ];
   const confs = $('confs'), bars = [...$('bar').children], face = $('face');
+  B.steady(document.querySelector('.meter'), LV.map(l => c => { c.querySelector('#lvl').textContent = l[1]; c.querySelector('#rx').innerHTML = l[2]; c.querySelector('#pct').textContent = l[0]; }));
   confs.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true');
@@ -364,6 +369,12 @@
   month.querySelectorAll('.ev').forEach(e => { e.style.setProperty('--fx', ((rnd() - .5) * 80).toFixed(0) + 'px'); e.style.setProperty('--fr', ((rnd() - .5) * 40).toFixed(0) + 'deg'); e.setAttribute('tabindex', '-1'); });
 
   const cal = $('cal'), timer = $('timer'); let t0 = 0, raf = 0, playing = false;
+  B.steady($('verdict'), [
+    "and that's when you're actively looking. on a busy tuesday, you aren't.",
+    "88.8 seconds. fast! and you'd still have to set the reminder yourself.",
+    '88.8 seconds of squinting. now imagine doing that every single day.',
+    'one list. just people. and the ping comes at midnight, with the wish ready.',
+  ]);
   const show = s => (timer.innerHTML = `${s.toFixed(1)}<small style="font-size:.45em">s</small>`);
   const tick = () => { show((performance.now() - t0) / 1000); raf = requestAnimationFrame(tick); };
   $('go').addEventListener('click', () => {
@@ -381,11 +392,12 @@
     $('tidy').hidden = false;
   });
   $('tidy').addEventListener('click', () => {
+    cal.style.minHeight = getComputedStyle(cal).height; // the tidy list is shorter: keep the card's size
     cal.classList.add('cleaning'); $('tidy').hidden = true;
     setTimeout(() => { cal.classList.add('clean-on'); $('clean').setAttribute('aria-hidden', 'false'); $('verdict').textContent = 'one list. just people. and the ping comes at midnight, with the wish ready.'; $('again').hidden = false; if (B.sound) B.sound('twinkle'); }, 450);
   });
   $('again').addEventListener('click', () => {
-    cal.classList.remove('cleaning', 'clean-on'); $('clean').setAttribute('aria-hidden', 'true');
+    cal.classList.remove('cleaning', 'clean-on'); cal.style.minHeight = ''; $('clean').setAttribute('aria-hidden', 'true');
     month.querySelectorAll('.found').forEach(e => e.classList.remove('found'));
     timer.classList.remove('done'); show(0); $('again').hidden = true; $('blur').hidden = false;
     $('verdict').textContent = "and that's when you're actively looking. on a busy tuesday, you aren't.";

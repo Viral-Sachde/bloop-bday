@@ -87,8 +87,8 @@
 .step .num span { font-weight: 700; font-size: 15px; color: var(--mute-l); }
 .step.ink .num span { color: var(--mute-d); }
 .step h2 { font-size: clamp(30px, 3.6vw, 46px); }
-.step p { margin-top: 14px; color: var(--mute-l); font-size: 18px; line-height: 1.45; }
-.step.ink p { color: var(--mute-d); }
+.step .inner p { margin-top: 14px; color: var(--mute-l); font-size: 18px; line-height: 1.45; }
+.step.ink .inner p { color: var(--mute-d); }
 .step .tryit { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
 
 /* the phone and its scenes */
@@ -141,7 +141,7 @@
 .scal .grp { background: #fff; margin: 8px 12px; border-radius: 10px; }
 .scal .f { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; font-size: 14px; border-top: 1px solid #ECECF0; }
 .scal .f:first-child { border-top: 0; }
-.scal .f span { color: #8A8A95; } .scal .f b { font-weight: 600; }
+.scal .f span { color: #8A8A95; white-space: nowrap; } .scal .f:has(.ampm) { gap: 6px; } .scal .f:has(.ampm) > span { font-size: 13px; letter-spacing: -.02em; } .scal .f b { font-weight: 600; }
 .scal .tg { width: 36px; height: 22px; border-radius: 99px; background: #34C759; position: relative; flex: none; }
 .scal .tg::after { content: ""; position: absolute; right: 2px; top: 2px; width: 18px; height: 18px; border-radius: 50%; background: #fff; }
 .scal .ampm { display: inline-flex; background: #ECECF0; border-radius: 7px; padding: 2px; font-size: 12px; font-weight: 700; }
@@ -159,11 +159,11 @@
 
 .s2 { background: #121019; color: #F2EEF8; }
 .s2 .hd { padding: 44px 16px 8px; font-weight: 800; font-size: 20px; letter-spacing: -.03em; }
-.s2 .hd small { display: block; font-weight: 500; font-size: 12px; opacity: .6; letter-spacing: 0; }
+.s2 .hd small { display: block; font-weight: 500; font-size: 13px; opacity: .7; letter-spacing: 0; }
 .s2 .r { display: flex; align-items: center; gap: 10px; padding: 9px 16px; position: relative; }
 .s2 .r > div { flex: 1; }
 .s2 .r .av { width: 34px; height: 34px; border-radius: 50%; flex: none; }
-.s2 .r b { display: block; font-size: 15px; } .s2 .r span { font-size: 12px; opacity: .6; }
+.s2 .r b { display: block; font-size: 15px; } .s2 .r span { font-size: 13px; opacity: .7; }
 .s2 .r .ok { margin-left: auto; width: 22px; height: 22px; border-radius: 50%; background: var(--go); display: grid; place-items: center; transform: scale(0); }
 .s2 .r .ok::after { content: ""; width: 7px; height: 4px; border: solid var(--ink); border-width: 0 0 2px 2px; transform: rotate(-45deg); margin-top: -2px; }
 .s2.on .r .ok { animation: popin .3s cubic-bezier(.2, 1.6, .4, 1) forwards; animation-delay: calc(1.2s + var(--i) * .25s); }
@@ -181,22 +181,22 @@
 .s3 .top small { font-weight: 600; font-size: 13px; opacity: .9; }
 .s3 .hero { background: var(--ink); color: var(--cream); border-radius: 3px; padding: 12px; margin-top: 8px; }
 .s3 .hero b { font-size: 16px; } .s3 .hero .n { font: 850 38px/1 var(--sans); letter-spacing: -.06em; margin-top: 4px; }
-.s3 .hero .n small { font-size: 16px; color: var(--mute-d); letter-spacing: -.02em; }
+.s3 .hero .n small { white-space: nowrap; font-size: 14px; color: var(--mute-d); letter-spacing: -.02em; }
 .s3 .li { padding: 6px 14px; }
 .s3 .li .row { padding: 9px 0; gap: 10px; }
 .s3 .li .row .tile { width: 34px; height: 34px; }
-.s3 .li .row .who b { font-size: 15px; } .s3 .li .row .who span { font-size: 12px; }
-.s3 .li .row .when b { font-size: 13px; } .s3 .li .row .when span { font-size: 11px; }
+.s3 .li .row .who b { font-size: 15px; } .s3 .li .row .who span { font-size: 12.5px; }
+.s3 .li .row .when b { font-size: 14px; } .s3 .li .row .when span { font-size: 12.5px; }
 .s3.on .row { animation: slidein .4s backwards; animation-delay: calc(var(--i) * .08s); }
 @keyframes slidein { from { opacity: 0; transform: translateX(30px); } }
 
 .s4, .s5 { background: var(--sky-night); }
-.notif { position: absolute; left: 10px; right: 10px; top: 170px; background: rgba(251, 248, 242, .96); color: var(--ink); border-radius: 14px; padding: 12px; transform: translateY(-260px); }
+.notif { text-align: left; position: absolute; left: 10px; right: 10px; top: 170px; background: rgba(251, 248, 242, .96); color: var(--ink); border-radius: 14px; padding: 12px; transform: translateY(calc(-100% - 180px)); }
 .scr.on .notif { animation: drop .6s .25s cubic-bezier(.2, 1.4, .4, 1) forwards; }
 @keyframes drop { to { transform: translateY(0); } }
-.notif .nh { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; color: var(--mute-l); }
+.notif .nh { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--mute-l); }
 .notif .nh .tile { width: 18px; height: 18px; border-radius: 4px; }
-.notif .nh span { margin-left: auto; font-family: var(--pixel); }
+.notif .nh span:last-child { margin-left: auto; font-family: var(--pixel); }
 .notif b { display: block; margin-top: 6px; font-size: 16px; letter-spacing: -.02em; }
 .notif p { font-size: 14px; color: var(--mute-l); margin-top: 2px; line-height: 1.35; }
 .notif .acts { display: flex; gap: 6px; margin-top: 10px; }
@@ -225,7 +225,7 @@
 .s7 .card7 { margin: 46px 16px 0; aspect-ratio: 4 / 5; border-radius: 3px; overflow: hidden; position: relative; background: var(--sky-night); display: grid; align-content: end; padding: 14px; }
 .s7 .card7 .g { position: absolute; top: 10%; left: 50%; width: 130px; margin-left: -65px; }
 .s7.on .card7 .g { animation: bob 2.4s ease-in-out infinite; }
-.s7 .card7 small { color: #E9E0FF; font-weight: 600; font-size: 12px; position: relative; }
+.s7 .card7 small { color: #E9E0FF; font-weight: 600; font-size: 13px; position: relative; }
 .s7 .card7 b { position: relative; font-size: 17px; line-height: 1.25; letter-spacing: -.02em; margin-top: 4px; }
 .s7 .card7 .wm { position: relative; font-size: 15px; margin-top: 10px; color: var(--paper); }
 .s7 .dest { display: flex; flex-wrap: wrap; gap: 6px; padding: 12px; }
@@ -239,7 +239,7 @@
 .s8 .ch .tile { width: 30px; height: 30px; border-radius: 50%; }
 .s8 .msgs { padding: 12px; display: grid; gap: 8px; }
 .s8 .m { background: var(--paper); border-radius: 12px 12px 12px 3px; padding: 8px 10px; font-size: 13.5px; max-width: 82%; line-height: 1.35; }
-.s8 .m small { display: block; font-size: 11px; color: var(--mute-l); margin-top: 2px; font-family: var(--pixel); }
+.s8 .m small { display: block; font-size: 12.5px; color: var(--mute-l); margin-top: 2px; font-family: var(--pixel); }
 .s8 .m.me { background: #CDEFD9; justify-self: end; border-radius: 12px 12px 3px 12px; position: relative; }
 .s8 .m.me .first { position: absolute; left: -16px; top: -12px; background: var(--pink); color: var(--paper); font: 800 14px/1 var(--sans); padding: 6px 7px; border-radius: 2px; transform: rotate(-10deg) scale(0); }
 .s8.on .m.me .first { animation: stamp .4s .5s cubic-bezier(.2, 1.8, .4, 1) forwards; }
@@ -251,22 +251,24 @@
 .outro .cta { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 34px; }
 
 /* progress dots on the rail */
-.prog { position: absolute; right: -40px; top: 50%; transform: translateY(-50%); display: grid; gap: 8px; z-index: 3; }
-.prog a { width: 10px; height: 10px; border-radius: 50%; background: rgba(255, 255, 255, .35); display: block; transition: background .2s, transform .2s; }
-.prog a.on { background: var(--go); transform: scale(1.4); }
+.prog { position: absolute; right: -40px; top: 50%; transform: translateY(-50%); display: grid; gap: 0; z-index: 3; }
+/* small dot, 24px target */
+.prog a { width: 24px; height: 24px; display: grid; place-items: center; }
+.prog a::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: rgba(255, 255, 255, .35); transition: background .2s, transform .2s; }
+.prog a.on::before { background: var(--go); transform: scale(1.4); }
 
 @media (max-width: 1100px) { .clock { left: -150px; width: 130px; } .clock .face i { transform: rotate(calc(var(--n) * 30deg)) translateY(-46px); } .clock .h { height: 30px; } .clock .m { height: 44px; } }
 /* desktop: the clock sits to the right of the phone, away from the chapter cards, with the dots under it */
-@media (min-width: 861px) {
+@media (min-width: 861px) and (min-height: 501px) {
   .pinwrap { grid-template-columns: auto auto; grid-template-areas: "dev clock" "dev prog"; column-gap: clamp(20px, 2.4vw, 36px); align-items: center; }
   .pinwrap .device { grid-area: dev; }
   .clock { grid-area: clock; position: relative; left: auto; top: auto; align-self: end; }
-  .prog { grid-area: prog; position: static; transform: none; align-self: start; grid-auto-flow: column; justify-content: center; margin-top: 26px; }
-  .device.tall { width: min(300px, 22vw, calc((100svh - 60px) / 2.15)); }
+  .prog { grid-area: prog; position: static; transform: none; align-self: start; grid-template-columns: repeat(5, 24px); justify-content: center; margin-top: 18px; }
+  .device.tall { width: min(300px, 26vw, calc((100svh - 60px) / 2.15)); }
 }
 .tbar { display: none; }
 .step .scene { display: none; }
-@media (max-width: 860px) {
+@media (max-width: 860px), (max-height: 500px) {
   .sgrid { grid-template-columns: minmax(0, 1fr); padding: 0 max(5vw, 18px); }
   .rail { display: none; }
   .tbar { display: flex; position: sticky; top: 0; z-index: 6; align-items: center; justify-content: space-between; gap: 12px; padding: calc(10px + env(safe-area-inset-top, 0px)) 18px 10px; background: var(--ink); color: var(--cream); font-weight: 700; font-size: 15px; }
@@ -276,13 +278,20 @@
   .step { min-height: 0; display: grid; justify-items: center; gap: 14px; padding: 0 0 56px; scroll-margin-top: 64px; }
   .step .inner { opacity: 1; transform: none; max-width: 470px; width: 100%; }
   .step .scene { display: block; }
-  .step .scene.device { width: min(264px, 100%); border-radius: 30px; padding: 9px; }
+  .step .scene.device { width: min(284px, 100%); border-radius: 30px; padding: 9px; }
   .step .scene .screen { border-radius: 22px; }
-  .step .scene .scr { opacity: 1; zoom: .84; }
+  .step .scene .scr { opacity: 1; zoom: .95; }
+  /* chapter 3 opens on a blue screen: its status bar turns dark only once that has swiped away */
+  .scene .screen:has(.s1) .sbar { color: var(--paper); }
+  .scene .screen:has(.s1.on) .sbar { color: var(--ink); transition: color .2s 1.2s; }
   .outro { padding-top: 24px; }
   .intro .cloud { display: none; }
 }
-@media (max-width: 340px) { .step .scene .scr { zoom: .74; } .step .scene.device { width: 236px; } }
+@media (max-width: 340px) { .step .scene .scr { zoom: .84; } .step .scene.device { width: 256px; } }
+/* phone on its side, small tablets: the drawn phone sits beside its chapter */
+@media (min-width: 600px) and (max-width: 860px), (min-width: 560px) and (max-height: 500px) {
+  .step { grid-template-columns: 284px minmax(0, 470px); justify-content: center; align-items: center; gap: 28px; }
+}
 @media (prefers-reduced-motion: reduce) { .scr *, .scr { animation: none !important; } .s1 .swipe { display: none; } .s2 .r .ok, .s5 .burst, .s8 .m.me .first { transform: none; } .notif { transform: none; } .s2 .found { transform: none; } .form .in .typed { width: auto; } .scal .huh p { opacity: 1; } }
 </style>
 <link rel="stylesheet" href="/mobile.css">
@@ -564,8 +573,8 @@
   const fmt = m => { const t = 21 * 60 + m, h = Math.floor(t / 60) % 24, mm = Math.floor(t % 60); const h12 = h % 12 || 12; return [`${h12}:${String(mm).padStart(2, '0')}`, h >= 12 && h < 24 ? 'pm' : 'am']; };
   /* on phones each scene moves into its own chapter; on wide screens they share the pinned phone */
   const screen = document.getElementById('screen'), tbt = document.getElementById('tbt'), tbc = document.getElementById('tbc');
-  const narrow = matchMedia('(max-width: 860px)');
-  const DARK = [1, 2, 4, 7, 9];
+  const narrow = matchMedia('(max-width: 860px), (max-height: 500px)');
+  const DARK = [1, 2, 9]; // scenes with a light top; the rest have a sky behind the status bar
   const times = steps.map(s => s.querySelector('.num b').textContent);
   const scenes = steps.map((step, i) => {
     const d = document.createElement('div');
@@ -577,7 +586,12 @@
     return d;
   });
   const play = (s, on) => { s.classList.remove('on'); if (on) { void s.offsetWidth; s.classList.add('on'); } };
-  const seen = new IntersectionObserver(es => es.forEach(e => { if (narrow.matches) play(scrs[scenes.indexOf(e.target)], e.isIntersecting); }), { threshold: .45 });
+  const seen = new IntersectionObserver(es => es.forEach(e => { if (!narrow.matches) return;
+    const s = scrs[scenes.indexOf(e.target)], on = s.classList.contains('on');
+    // starts once it is properly in view, rewinds only when fully gone, so nobody sees a half-reset phone
+    if (!on && e.intersectionRatio >= .4) play(s, true);
+    else if (on && !e.isIntersecting) play(s, false);
+  }), { threshold: [0, .4] });
   scenes.forEach(d => seen.observe(d));
   const place = () => {
     scrs.forEach((s, i) => (narrow.matches ? scenes[i].firstElementChild : screen).append(s));

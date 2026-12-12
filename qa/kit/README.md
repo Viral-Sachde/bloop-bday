@@ -19,3 +19,15 @@ npm run qa:devices -- --only home,how-we-work --sizes 320,390,768 --shots .shots
 Common flags: `--base <url>`, `--only home,about,services/ai-agents` (names without a leading slash, so Git Bash does not rewrite them), `--limit <n>`, `--sitemap <file-or-url>`. Set `CHROME_PATH` to use a specific Edge or Chrome. Lighthouse defaults to the first five sitemap pages; pass `--only` to choose.
 
 Run all three before every deploy. Fix anything below 90, and anything the devices script flags that is not intentional.
+
+## Before every deploy
+
+```bash
+npm i --no-save playwright-core && npx playwright-core install chromium webkit firefox   # once
+npm run site                                        # in another terminal
+node qa/kit/layout.mjs                              # 8 pages x 27 screens x 3 browser engines
+node qa/kit/taps.mjs                                # the same checks after using each toy
+node qa/kit/shift.mjs                               # clicks every control: nothing may scroll, rescale or resize
+```
+
+All three must end with no findings. A box whose content swaps must hold its size: register it with `B.steady` (site/site.js). `--shots .shots` on `layout.mjs` also saves full-page pictures: look at them, a script cannot judge taste.

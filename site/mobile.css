@@ -44,7 +44,7 @@ body { min-height: 100vh; }
 .board li.in { opacity: 1; }
 
 .step .num b { white-space: nowrap; flex: none; }
-@media (max-width: 860px) {
+@media (max-width: 860px), (max-height: 500px) {
   .skybox .moon { display: none; }
   .step .scene .scal .f { padding-block: 6px; }
   .step .scene .scal .grp { margin-block: 5px; }
@@ -56,7 +56,7 @@ body { min-height: 100vh; }
 }
 
 /* calendar game on phones and small tablets: 7px bars could not be read or tapped, so it becomes a scrolling agenda */
-@media (max-width: 860px) {
+@media (max-width: 860px), (pointer: coarse) {
   .cal .dow, .cal .day.dim { display: none; }
   .cal .month { grid-template-columns: minmax(0, 1fr); max-height: 380px; overflow-y: auto; overscroll-behavior: contain; align-content: start; }
   .cal .day { min-height: 0; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 4px; padding: 6px; }
@@ -111,4 +111,76 @@ body { min-height: 100vh; }
 .pd-burst svg { width: 100%; height: auto; }
 .pd-spark { position: absolute; width: 22px; }
 .pd-spark.s1 { top: 36px; left: 8%; width: 30px; } .pd-spark.s2 { top: 4px; left: 42%; width: 16px; } .pd-spark.s3 { top: 128px; right: -4px; }
-@media (max-width: 860px) { .podium { justify-self: start; max-width: 340px; padding-top: 96px; } .podium .step { height: 64px; } .podium .p1 .step { height: 92px; } .podium .p3 .step { height: 48px; } }
+@media (max-width: 860px) { .podium { justify-self: start; max-width: 340px; padding-top: 96px; } .podium .step { height: 78px; } .podium .p1 .step { height: 108px; } .podium .p3 .step { height: 66px; } }
+
+/* ---------- device pass ---------- */
+/* notches and rounded corners: full-bleed blocks keep clear of them when the phone is on its side */
+.duel > div { padding-left: max(4vw, 18px, env(safe-area-inset-left, 0px)); padding-right: max(4vw, 18px, env(safe-area-inset-right, 0px)); }
+.duel .tag { left: max(4vw, 18px, env(safe-area-inset-left, 0px)); }
+.sgrid, .tbar, .nextup, nav.bar { padding-left: max(5vw, 18px, env(safe-area-inset-left, 0px)); padding-right: max(5vw, 18px, env(safe-area-inset-right, 0px)); }
+
+/* clouds never drift behind white words */
+@media (max-width: 1340px), (max-height: 600px) { .meadow > .cloud { display: none; } }
+
+/* one gap between a stacked heading and its intro, not two */
+@media (max-width: 860px) { .strip .wrap, .meadow .head { gap: 0; } .list-wrap { margin-top: 32px; } }
+
+/* the month game's bars stay readable on laptops */
+@media (min-width: 861px) and (pointer: fine) { .cal .ev { font-size: 11.5px; } }
+
+@media (max-width: 600px) {
+  .io .tabs { gap: 2px; }
+  .io .tabs button { flex: 1 1 auto; padding-inline: 2px; font-size: clamp(12px, 3.6vw, 15px); }
+}
+@media (max-width: 340px) {
+  .tk-who .name { white-space: normal; }
+  .feat .tabs button, .occ button { font-size: 12px; letter-spacing: -.03em; }
+}
+
+/* a tap leaves :hover stuck on touch screens, so cards must not stay lifted */
+@media (hover: none) {
+  .tg-link:hover, .confs button:hover, .opp button:hover, .nextup:hover .arrow { transform: none; }
+  .btn:hover { filter: none; }
+}
+/* folded phones, about 280px wide */
+@media (max-width: 340px) {
+  .panel { padding: 18px 12px; }
+  .comp { padding: 18px; }
+}
+@media (max-width: 300px) {
+  .occ { flex-wrap: wrap; }
+  .occ button { flex: 1 1 40%; }
+  #parts .row { grid-template-columns: auto minmax(0, 1fr); }
+  #parts .row .when { grid-column: 2; text-align: left; }
+}
+@media (max-width: 340px) {
+  #cast .g4 { grid-template-columns: minmax(0, 1fr); }
+  .comp .row .who b { font-size: 17px; } .comp .row { gap: 12px; }
+}
+.feat .shot .out p { color: var(--mute-l); }
+
+/* ---------- nothing jumps when you use it ---------- */
+/* boxes reserve their own room (B.steady in site.js), so the browser must not "correct" the scroll position as well */
+html { overflow-anchor: none; }
+/* hold to send: the button is always wide enough for its "sent" label */
+.hold { flex-direction: column; gap: 0; }
+.hold::after { content: attr(data-done); height: 0; overflow: hidden; visibility: hidden; }
+.shot .out { display: flow-root; }
+#cp { min-width: 9em; }
+
+/* phones: the names land where the screenshot was, so the toy stays one screen tall and the button never moves */
+@media (max-width: 520px) {
+  .shot > .ss, .shot > .out { grid-area: 1 / 1; transition: opacity .25s; }
+  .shot:not(.done) > .out { opacity: 0; visibility: hidden; }
+  .shot.done > .ss { opacity: 0; visibility: hidden; }
+}
+/* the tidy list fits in the card the messy month was in */
+@media (max-width: 860px) {
+  .cal.clean-on .clean { gap: 8px; }
+  .cal.clean-on .clean .hero { padding: 12px 14px; }
+}
+@media (max-width: 860px), (pointer: coarse) { .cal.clean-on .lrow:nth-last-of-type(-n+2) { display: none; } }
+@media (max-width: 340px) { .cal.clean-on .lrow:nth-last-of-type(-n+3) { display: none; } }
+@media (max-width: 600px) {
+  .cal.clean-on .done-note { margin-top: 2px; font-size: 15px; }
+}

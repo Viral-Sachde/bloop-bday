@@ -56,7 +56,7 @@
 .b-remember { background: var(--cream); }
 .b-bring { background: var(--butter); }
 .b-send { background: var(--pink); color: var(--paper); }
-.b-send .lede { color: #FFE3F0; }
+.b-send .lede { color: var(--paper); }
 .b-keep { background: var(--sky-night); color: var(--paper); }
 .b-keep .lede { color: #EDE4FF; }
 
@@ -120,7 +120,7 @@
 .swatches button[aria-pressed="true"] { border-color: var(--paper); box-shadow: 0 0 0 2px var(--ink); }
 .dests { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 16px; }
 .dests button { border: 0; border-radius: var(--r); background: var(--ink); color: var(--cream); padding: 12px; text-align: left; font-weight: 700; font-size: 15px; cursor: pointer; display: grid; gap: 2px; }
-.dests button small { font-weight: 500; color: var(--mute-d); font-size: 12px; }
+.dests button small { font-weight: 500; color: var(--mute-d); font-size: 13px; }
 .dests button.sent { background: var(--go); color: var(--ink); }
 .dests button.sent small { color: var(--ink); }
 @media (max-width: 680px) { .maker { grid-template-columns: minmax(0, 1fr); } .wcard { max-width: 320px; } }
@@ -368,15 +368,20 @@
     n2.classList.remove('pop'); void n2.offsetWidth; n2.classList.add('pop');
   });
 
+  B.steady(n2, N.map(([t, h, p]) => c => { c.querySelector('b').textContent = h; c.querySelector('p').textContent = p; }));
+
   /* 02 stepper */
   let mins = 23 * 60 + 55;
   const fmt = m => { m = (m + 1440) % 1440; const h = Math.floor(m / 60), mm = m % 60; return `${h % 12 || 12}:${String(mm).padStart(2, '0')} ${h < 12 ? 'am' : 'pm'}`; };
   const step = d => { mins = Math.min(23 * 60 + 55, Math.max(20 * 60, mins + d)); $('tv').textContent = fmt(mins); $('tl').textContent = mins === 23 * 60 + 55 ? 'the night before, for everyone' : mins <= 22 * 60 ? "early. perfect for mom." : 'the night before, just for them'; };
+  B.steady($('tl'), ['the night before, for everyone', 'early. perfect for mom.', 'the night before, just for them']);
   $('tm').addEventListener('click', () => step(-5)); $('tp').addEventListener('click', () => step(5));
 
   /* 03 occasion */
   const OCC = { birthday: 'aman turns 25.', anniversary: 'riya & kabir, 5 years.', custom: "zoe's first day at the new job." };
   pressGroup($('occ'), b => ($('occout').textContent = OCC[b.dataset.o]));
+
+  B.steady($('occout'), Object.values(OCC));
 
   /* 07 swipe strip */
   const panes = $('panes'), tm = $('tabsmini');
@@ -397,12 +402,15 @@
   ft.innerHTML = Object.keys(T).map(k => `<button class="pill" type="button" aria-pressed="${k === 'hype'}" data-t="${k}">${k}</button>`).join('');
   pressGroup(ft, b => { $('fwish').textContent = T[b.dataset.t]; $('wcardtxt').textContent = T[b.dataset.t]; });
   $('fwish').textContent = T.hype;
+  B.steady($('fwish'), Object.values(T));
+  B.steady($('wcard'), Object.values(T), '#wcardtxt');
 
   /* 09 wish card */
   pressGroup($('sw'), b => ($('wcard').className = 'wcard ' + b.dataset.b));
   $('dests').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     const sm = b.querySelector('small'), old = sm.textContent;
+    b.style.minHeight = getComputedStyle(b).height;
     b.classList.add('sent'); sm.textContent = 'sent!';
     setTimeout(() => { b.classList.remove('sent'); sm.textContent = old; }, 1600);
   });
@@ -419,7 +427,9 @@
   stack.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); shuffle(); } });
 
   /* 12 airplane */
-  $('air').addEventListener('change', e => ($('airout').textContent = e.target.checked ? 'still works. nothing to upload, nothing to sync.' : 'all good. reminders are on this phone.'));
+  const AIR = ['all good. reminders are on this phone.', 'still works. nothing to upload, nothing to sync.'];
+  $('air').addEventListener('change', e => ($('airout').textContent = AIR[+e.target.checked]));
+  B.steady($('airout'), AIR);
 
   /* 13 search */
   const people = [['aman', 'birthday · friend', 't-pink', 'wick'], ['riya & kabir', 'anniversary · friend', 't-pink', 'pair'], ['mom', 'birthday · family', 't-peach', 'wick'], ['zoe', 'new job · work', 't-sky', 'star'], ['sam', 'anniversary · partner', 't-red', 'pair'], ['nani', 'birthday · family', 't-peach', 'wick']];
@@ -431,6 +441,7 @@
   };
   $('sq').addEventListener('input', search);
   search();
+  B.steady(sres, [sres.innerHTML]);
 }
 </script>
 </body>

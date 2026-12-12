@@ -42,7 +42,7 @@
 .race-top { display: flex; flex-wrap: wrap; gap: 16px 24px; align-items: center; margin-top: clamp(18px, 3.4vh, 36px); }
 .race-clock { font: 700 clamp(44px, 5vw, 64px)/1 var(--pixel); font-variant-numeric: tabular-nums; color: var(--paper); min-width: 5.2em; }
 .race-clock small { font-size: .45em; color: var(--mute-d); margin-left: 6px; }
-.race-top .btn { margin-left: auto; }
+.race-top .btn { margin-left: auto; min-width: 9.2em; }
 .track { margin-top: 24px; position: relative; display: grid; gap: 8px; }
 .track .scale { display: grid; grid-template-columns: 168px minmax(0, 1fr); font: 600 12px/1 var(--sans); color: var(--mute-d); }
 .track .scale div { position: relative; height: 18px; }
@@ -298,15 +298,18 @@
   placeMarks();
 
   const head = $('head'), rclock = $('rclock'), board = $('board');
-  const drawBoard = (upTo) => {
+  const boardHtml = upTo => {
     const order = [...LANES].sort((a, b) => a.at - b.at);
-    board.innerHTML = order.map((l, i) => {
+    return order.map((l, i) => {
       const done = l.at <= upTo || (upTo >= SPAN);
       const when = l.at === Infinity ? 'dnf' : l.at > SPAN ? 'after 10 am' : clock(l.at).join(' ');
       return `<li class="${done ? 'in' : ''}"><b>${l.at === Infinity ? 'x' : i + 1 + (['st', 'nd', 'rd'][i] || 'th')}</b><span>${esc(l.name)}</span><small>${when} · ${esc(l.note)}</small></li>`;
     }).join('');
   };
+  const drawBoard = upTo => (board.innerHTML = boardHtml(upTo));
   drawBoard(-1);
+  const mem = LANES.find(l => l.id === 'mem');
+  B.steady(board, () => { const keep = [mem.at, mem.note]; const all = MEM.map(r => { mem.at = r[0]; mem.note = r[3]; return boardHtml(SPAN); }); [mem.at, mem.note] = keep; return all; });
   let speed = 1, raf = 0, running = false;
   $('speed').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $('speed').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); speed = +b.dataset.s; });
   const setT = m => {
@@ -356,13 +359,12 @@
   const opp = $('opp'), vs = $('vs');
   opp.innerHTML = OPP.map((o, i) => `<button type="button" data-i="${i}" aria-pressed="${i === 0}"><span class="tile ${o.tile}" data-art="${o.art}"></span><span>${o.name}<small>${o.sub}</small></span><span class="sc">${Q.length}–${score(o)}</span></button>`).join('');
   B.paint(opp);
-  const render = o => {
-    vs.innerHTML = `<div class="vs-hd"><div><div class="label">bloop vs. ${o.name}</div><div class="score"><em>${Q.length}</em>–${score(o)}</div><div class="vs-key">in each row, the first mark is bloop, the second is ${o.name}</div></div><div class="col"><span class="tile t-go" data-art="mikan"></span>bloop</div><div class="col"><span class="tile ${o.tile}" data-art="${o.art}"></span>${o.name.split(' ').pop()}</div></div>
+  const vsHtml = o => `<div class="vs-hd"><div><div class="label">bloop vs. ${o.name}</div><div class="score"><em>${Q.length}</em>–${score(o)}</div><div class="vs-key">in each row, the first mark is bloop, the second is ${o.name}</div></div><div class="col"><span class="tile t-go" data-art="mikan"></span>bloop</div><div class="col"><span class="tile ${o.tile}" data-art="${o.art}"></span>${o.name.split(' ').pop()}</div></div>
       <ul>${Q.map((q, i) => `<li style="animation-delay:${i * 40}ms"><div><b>${q[0]}</b><small>${q[1]}</small></div><div class="cell"><i class="mk yes" aria-label="yes"></i></div><div class="cell"><i class="mk ${mk[o.v[i]]}" aria-label="${{ Y: 'yes', M: 'sort of', N: 'no' }[o.v[i]]}"></i>${o.n[i] ? `<span>${o.n[i]}</span>` : ''}</div></li>`).join('')}</ul>
       <div class="foot">half a point for "sort of". based on how these usually work out of the box; your phone may differ.</div>`;
-    B.paint(vs);
-  };
+  const render = o => { vs.innerHTML = vsHtml(o); B.paint(vs); };
   render(OPP[0]);
+  B.steady(vs, OPP.map(vsHtml));
   opp.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; opp.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); render(OPP[+b.dataset.i]); if (B.sound) B.sound('pop'); });
 }
 </script>
