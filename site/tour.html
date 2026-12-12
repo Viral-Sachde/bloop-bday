@@ -95,6 +95,7 @@
 .device.tall { width: min(320px, 78vw); }
 .device .scr { position: absolute; inset: 0; opacity: 0; transition: opacity .35s ease; pointer-events: none; }
 .device .scr.on { opacity: 1; pointer-events: auto; }
+#screen .scr { zoom: var(--fit, 1); } /* narrow laptops: the screen scales with the phone */
 .lock { display: grid; justify-items: center; align-content: start; padding-top: 64px; color: var(--paper); text-align: center; }
 .lock .t { font: 800 72px/1 var(--sans); letter-spacing: -.06em; }
 .lock .d { font-weight: 600; font-size: 15px; margin-top: 6px; opacity: .9; }
@@ -218,7 +219,7 @@
 .s6 .tones span.sel { background: var(--ink); color: var(--cream); }
 .s6 .wbub { margin: 12px 14px; background: var(--paper); border-radius: 14px 14px 14px 3px; padding: 12px; font-size: 15px; line-height: 1.4; min-height: 96px; }
 .s6 .wbtn { display: flex; gap: 6px; padding: 0 14px; }
-.s6 .wbtn span { flex: 1; text-align: center; padding: 10px 6px; border-radius: 3px; font-weight: 700; font-size: 13px; white-space: nowrap; }
+.s6 .wbtn span { flex: 1 1 auto; text-align: center; padding: 10px 4px; border-radius: 3px; font-weight: 700; font-size: 13px; white-space: nowrap; }
 
 .s7 { background: var(--ink); color: var(--cream); }
 .s7 .card7 { margin: 46px 16px 0; aspect-ratio: 4 / 5; border-radius: 3px; overflow: hidden; position: relative; background: var(--sky-night); display: grid; align-content: end; padding: 14px; }
@@ -227,8 +228,8 @@
 .s7 .card7 small { color: #E9E0FF; font-weight: 600; font-size: 12px; position: relative; }
 .s7 .card7 b { position: relative; font-size: 17px; line-height: 1.25; letter-spacing: -.02em; margin-top: 4px; }
 .s7 .card7 .wm { position: relative; font-size: 15px; margin-top: 10px; color: var(--paper); }
-.s7 .dest { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 12px 16px; }
-.s7 .dest span { background: #3A302E; border-radius: 3px; padding: 9px 8px; font-weight: 700; font-size: 12.5px; display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.s7 .dest { display: flex; flex-wrap: wrap; gap: 6px; padding: 12px; }
+.s7 .dest span { flex: 1 1 auto; background: #3A302E; border-radius: 3px; padding: 9px 8px; font-weight: 700; font-size: 12.5px; display: flex; align-items: center; gap: 6px; white-space: nowrap; }
 .s7 .dest span i { width: 10px; height: 10px; border-radius: 50%; flex: none; }
 .s7.on .dest span.hot { animation: hot 1s 1s ease-in-out infinite; }
 @keyframes hot { 50% { background: var(--pink); color: var(--paper); } }
@@ -491,7 +492,7 @@
 
               <div class="scr s7">
                 <div class="card7"><span class="g" data-art="gang"></span><small>aman's birthday</small><b>happy birthday aman!!! cake, chaos and zero responsibilities today.</b><span class="js-wm"></span></div>
-                <div class="dest"><span><i style="background:var(--go)"></i>whatsapp chat</span><span><i style="background:var(--go-hi)"></i>whatsapp status</span><span class="hot"><i style="background:var(--pink)"></i>insta story</span><span><i style="background:var(--lilac)"></i>insta dm</span></div>
+                <div class="dest"><span><i style="background:var(--go)"></i>whatsapp</span><span><i style="background:var(--go-hi)"></i>whatsapp status</span><span class="hot"><i style="background:var(--butter)"></i>insta story</span><span><i style="background:var(--lilac)"></i>insta dm</span></div>
               </div>
 
               <div class="scr s8">
@@ -540,6 +541,8 @@
   const story = document.getElementById('story');
   const steps = [...document.querySelectorAll('.step')];
   const scrs = [...document.querySelectorAll('.scr')];
+  const screenEl = document.getElementById('screen');
+  new ResizeObserver(() => screenEl.style.setProperty('--fit', Math.min(1, screenEl.clientWidth / 262))).observe(screenEl);
   const face = document.getElementById('face'), dig = document.getElementById('dig'), sbt = document.getElementById('sbt');
   const sbar = document.getElementById('sbar'), pin = document.getElementById('pinwrap');
 

@@ -1,9 +1,9 @@
-// Finds text that lands on other text. node qa/kit/overlap.mjs --base http://localhost:4173 --pages /,/tour
+// Finds text that lands on other text, or runs out of the box it is drawn on. node qa/kit/overlap.mjs --base http://localhost:4173 --pages /,/tour
 import { chromium } from 'playwright-core';
 const arg = (k, d) => { const i = process.argv.indexOf(`--${k}`); return i > 0 ? process.argv[i + 1] : d; };
 const base = arg('base', 'http://localhost:4173');
 const pages = arg('pages', '/,/tour,/features,/compare,/about,/privacy,/404.html,/brand').split(',');
-const widths = arg('widths', '320,360,393,412,430,768,1280,1440').split(',').map(Number);
+const widths = arg('widths', '320,360,393,412,430,768,900,1024,1280,1440,1920').split(',').map(Number);
 
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH });
 let total = 0;
@@ -39,6 +39,25 @@ for (const path of pages) {
         }
       }
       const out = [];
+      // Text wider than its own button, chip or card.
+      const seen = new Set();
+      const tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      for (let n; (n = tw.nextNode());) {
+        const el = n.parentElement;
+        if (!n.textContent.trim() || el.closest('svg,script,style,[aria-hidden="true"]') || !el.checkVisibility()) continue; // faded-out scenes count too
+        if (getComputedStyle(el).position === 'absolute') continue; // captions placed outside on purpose
+        let box = el, scrolls = false;
+        while (box && box !== document.body) {
+          const s = getComputedStyle(box);
+          if (/auto|scroll/.test(s.overflowX)) scrolls = true;
+          if (s.display !== 'inline' && (s.backgroundColor !== 'rgba(0, 0, 0, 0)' || parseFloat(s.borderLeftWidth) > 0)) break;
+          box = box.parentElement;
+        }
+        if (!box || box === document.body || scrolls || seen.has(n)) continue;
+        const r = document.createRange(); r.selectNodeContents(n);
+        const t = r.getBoundingClientRect(), b = box.getBoundingClientRect();
+        if (t.width && (t.right > b.right + 1 || t.left < b.left - 1)) { seen.add(n); out.push(`OUT OF BOX "${n.textContent.trim().slice(0, 30)}" by ${Math.round(Math.max(t.right - b.right, b.left - t.left))}px`); }
+      }
       for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
         const a = boxes[i], b = boxes[j];
         if (a.n === b.n) continue;
@@ -47,7 +66,7 @@ for (const path of pages) {
       }
       return [...new Set(out)];
     });
-    if (hits.length) { total += hits.length; console.log(`${path} @${w}: ${hits.slice(0, 8).join(' | ')}`); }
+    if (hits.length) { total += hits.length; console.log(`${path} @${w}: ${hits.slice(0, 12).join(' | ')}`); }
     await page.close();
   }
 }

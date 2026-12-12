@@ -9,9 +9,6 @@ body { min-height: 100vh; }
   .meadow > .cloud, .priv > .star, .board > .star, .b-keep .star { display: none; }
   .pal-io { display: none; }
 
-  /* hero countdown stays inside its card */
-  #cd { font-size: clamp(46px, 16.5vw, 72px); }
-
   .card { padding: 20px 18px; }
   .stats { grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 10px; }
   .stat .label { font-size: 13px; white-space: nowrap; }
@@ -46,7 +43,7 @@ body { min-height: 100vh; }
 .board li { opacity: .6; }
 .board li.in { opacity: 1; }
 
-.step .num b { white-space: nowrap; }
+.step .num b { white-space: nowrap; flex: none; }
 @media (max-width: 860px) {
   .skybox .moon { display: none; }
   .step .scene .scal .f { padding-block: 6px; }
@@ -83,10 +80,15 @@ body { min-height: 100vh; }
 .confs button::before { top: calc(50% - 11px); }
 .confs button[aria-pressed="true"]::after { top: calc(50% - 5px); }
 
+/* every page's nav starts at the same height as the home page's */
+.phead { padding-top: max(22px, env(safe-area-inset-top, 0px)); }
+
 /* on laptops the opening section fills the screen */
 @media (min-width: 861px) {
-  .phead { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; justify-content: center; }
-  .phead > .wrap { width: 100%; }
+  .phead { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; }
+  /* nav stays at the top at full size; the rest sits in the middle */
+  .phead > .wrap { width: 100%; flex: 1; display: flex; flex-direction: column; }
+  .phead > .wrap > .ph-grid { margin-block: auto; padding-top: 24px; }
 }
 
 /* compare opening: butter yellow, ink type, a winners' podium */

@@ -39,19 +39,30 @@
    PICTURE the midnight-check card with Mikan peeking over it, live countdown and a hold-to-send button
    COLOUR  day sky to peach, night violet, ink cards, pop pink actions, go green and alarm red
    TYPE    Geist 800 tight + Geist; Pixelify Sans on drawn screens
-   LAYOUT  laptop: headline left, card right in the sky; phone: headline, card, then buttons */
+   LAYOUT  one poster line across the sky, a wide countdown ticket along the bottom; phone: two huge lines, buttons, ticket */
 
-.hero { padding-top: max(22px, env(safe-area-inset-top, 0px)); overflow: hidden; }
-.hero-grid { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr); gap: clamp(28px, 5vw, 72px); align-items: center; padding-top: clamp(40px, 6vw, 84px); position: relative; z-index: 2; }
-.hero h1 { color: var(--paper); }
-.hero .lede { margin-top: 26px; color: #FFF4F0; }
-.cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
-.fine { margin-top: 18px; font-size: 15px; color: #FFE9E4; }
-.stage { position: relative; padding-top: 96px; max-width: 470px; justify-self: end; width: 100%; }
-.stage .peek { top: 6px; right: 34px; width: 150px; }
+/* Opening: full-size nav, one poster line across the page, and a wide countdown ticket along the bottom.
+   Nothing here is scaled to fit; sizes follow the width and height of the window. */
+.hero { overflow: hidden; display: flex; flex-direction: column; min-height: 100vh; min-height: 100svh; padding-top: max(22px, env(safe-area-inset-top, 0px)); padding-bottom: clamp(20px, 4vh, 44px); }
+.hero > .wrap { position: relative; width: 100%; flex: 1; display: flex; flex-direction: column; z-index: 2; }
+.hero-top { margin-block: auto; padding-block: clamp(20px, 4vh, 48px); }
+.hero h1 { color: var(--paper); font-size: clamp(60px, min(11.2vw, 17.4vh), 180px); line-height: .94; letter-spacing: -.055em; margin-left: -.04em; }
+.hero .lede { margin-top: clamp(16px, 3vh, 28px); color: #FFF4F0; max-width: 34em; }
+.cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: clamp(18px, 3.4vh, 32px); }
+.fine { margin-top: 14px; font-size: 15px; color: #FFE9E4; }
+.ticket-stage { position: relative; }
+.ticket-stage .peek { top: auto; bottom: calc(100% - clamp(34px, 4vw, 62px)); right: 5%; width: clamp(170px, min(20vw, 34vh), 280px); }
+.ticket { position: relative; z-index: 2; display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; align-items: center; gap: clamp(22px, 3vw, 44px); padding: clamp(18px, 3vh, 28px) clamp(20px, 2.4vw, 32px); }
+.tk-who { display: flex; align-items: center; gap: 16px; }
+.tk-who > div { display: grid; gap: 4px; }
+.tk-who .tile { width: 64px; height: 64px; flex: none; }
+.tk-who .name { font-weight: 800; font-size: 24px; letter-spacing: -.03em; white-space: nowrap; }
+.tk-who .status { margin: 0; justify-self: start; }
+.tk-cd { border-left: 2px dashed rgba(244, 238, 227, .22); padding-left: clamp(22px, 3vw, 44px); }
+.hero #cd { font-size: clamp(52px, 6vw, 80px); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.tk-chart .matrix { margin-top: 10px; }
 .cloud { position: absolute; z-index: 1; pointer-events: none; }
 .cloud svg { width: 100%; }
-#cd { font-size: clamp(64px, 7.4vw, 100px); }
 .cd-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-top: 6px; }
 
 .strip { background: var(--cream); padding-bottom: 48px; }
@@ -146,7 +157,7 @@ details p { margin-top: 10px; color: var(--mute-l); max-width: 36em; }
 .faq { margin-top: 28px; }
 
 .board { overflow: hidden; }
-.bstage { position: relative; padding-top: 110px; max-width: 980px; margin: 0 auto; }
+.bstage { position: relative; padding-top: 158px; max-width: 980px; margin: 0 auto; }
 .bstage .peek { top: 4px; right: 8%; width: 150px; }
 .bfoot { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 32px; align-items: end; margin-top: clamp(40px, 6vw, 72px); color: var(--paper); }
 .bfoot .lede { color: #EDE4FF; }
@@ -213,6 +224,25 @@ details p { margin-top: 10px; color: var(--mute-l); max-width: 36em; }
   .toys .toygrid { align-items: stretch; }
   .toys .tg-pads { align-self: stretch; display: flex; flex-direction: column; }
   .toys .tg-pads .pads { flex: 1; grid-auto-rows: 1fr; }
+}
+@media (max-width: 1120px) {
+  .ticket { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .tk-chart { display: none; }
+}
+@media (max-width: 860px) {
+  .hero h1 { font-size: min(17.4vw, 150px); }
+  .ticket { grid-template-columns: minmax(0, 1fr) auto; row-gap: 16px; }
+  .ticket .hold { grid-column: 1 / -1; width: 100%; }
+  .tk-cd { border: 0; padding: 0; }
+}
+@media (max-width: 600px) {
+  .hero .cta { gap: 8px; }
+  .hero .cta .btn { flex: 1 1 auto; padding-inline: 8px; font-size: clamp(15px, 4.3vw, 18px); white-space: nowrap; }
+  .ticket { grid-template-columns: minmax(0, 1fr); row-gap: 12px; }
+  .tk-who .tile { width: 52px; height: 52px; }
+  .hero #cd { font-size: min(18.6vw, 84px); }
+  .ticket-stage { margin-top: 64px; }
+  .ticket-stage .peek { width: 132px; right: 14px; bottom: calc(100% - 30px); }
 }
 @media (max-width: 960px) {
   .io-head, .io { grid-template-columns: minmax(0, 1fr); }
@@ -294,16 +324,12 @@ details p { margin-top: 10px; color: var(--mute-l); max-width: 36em; }
   .list-wrap { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 860px) {
-  .hero-grid, .strip .wrap, .meadow .head, .wishes .wrap, .import .wrap, .priv .grid2, .help .wrap { grid-template-columns: minmax(0, 1fr); }
-  .stage { justify-self: center; }
+  .strip .wrap, .meadow .head, .wishes .wrap, .import .wrap, .priv .grid2, .help .wrap { grid-template-columns: minmax(0, 1fr); }
   .c-top { display: none; }
   .duel { grid-template-columns: minmax(0, 1fr); }
   .strip .wrap { gap: 16px; }
 }
 @media (max-width: 600px) {
-  .hero-grid { padding-top: 32px; }
-  .stage { padding-top: 84px; }
-  .stage .peek { width: 124px; right: 22px; }
   .sources { grid-template-columns: minmax(0, 1fr); }
   .src { grid-template-columns: 30px minmax(0, 1fr); align-items: center; column-gap: 12px; }
   .src span { grid-column: 2; }
@@ -315,7 +341,8 @@ details p { margin-top: 10px; color: var(--mute-l); max-width: 36em; }
   .duel .stats b { font-size: 18px; }
   .mini { width: 100%; }
   .bfoot { grid-template-columns: minmax(0, 1fr); }
-  .bstage .peek { width: 110px; top: 20px; }
+  .bstage { padding-top: 132px; }
+  .bstage .peek { width: 112px; top: 18px; }
   .wishes .gangfly { width: 96px; top: -70px; right: -6px; }
 }
 </style>
@@ -323,9 +350,8 @@ details p { margin-top: 10px; color: var(--mute-l); max-width: 36em; }
 </head>
 <body>
 
-<header class="band sky-day hero" id="top">
-  <div class="cloud c-top" style="width:300px;top:120px;left:-70px"><span data-art="cloud"></span></div>
-  <div class="cloud" style="width:240px;top:46%;right:-60px"><span data-art="cloud"></span></div>
+<header class="band sky-day hero" id="top" data-nofit>
+  <div class="cloud c-top" style="width:min(24vw,340px);top:17%;right:9%"><span data-art="cloud"></span></div>
   <div class="cloud" style="width:340px;bottom:-30px;left:34%"><span data-art="cloud"></span></div>
   <div class="cloud" style="width:180px;bottom:6%;left:-40px"><span data-art="cloud"></span></div>
   <div class="wrap">
@@ -334,34 +360,23 @@ details p { margin-top: 10px; color: var(--mute-l); max-width: 36em; }
       <div class="links"><a href="/tour">the tour</a><a href="/features">features</a><a href="/compare">compare</a><a href="/about">about</a></div>
       <a class="btn cream small" href="https://github.com/Viral-Sachde/bloop-bday/releases/latest">download</a>
     </nav>
-    <div class="hero-grid">
-      <div>
-        <h1 class="t-poster">never miss a midnight.</h1>
-        <p class="lede">bloop pings you at 11:55 pm and again at 12:00 am sharp, with the wish already written. so yours lands first, not thirty-first.</p>
-        <div class="cta">
-          <a class="btn" href="https://github.com/Viral-Sachde/bloop-bday/releases/latest">get it for android</a>
-          <a class="btn line" href="/tour">take the tour</a>
-        </div>
-        <p class="fine">free, no account. android 7 and up; iphone is on the way.</p>
+    <div class="hero-top">
+      <h1>never miss<br> a midnight.</h1>
+      <p class="lede">bloop pings you at 11:55 pm and again at 12:00 am sharp, with the wish already written. so yours lands first, not thirty-first.</p>
+      <div class="cta">
+        <a class="btn" href="https://github.com/Viral-Sachde/bloop-bday/releases/latest">get it for android</a>
+        <a class="btn line" href="/tour">take the tour</a>
       </div>
-      <div class="stage">
-        <span class="peek" data-art="mikan"></span>
-        <article class="card lift" aria-label="Midnight check for Aman">
-          <div class="card-hd"><span class="tile t-pink" data-art="wick" data-calm="1"></span><span class="name">aman turns 25</span><span class="status">midnight check</span></div>
-          <hr class="rule">
-          <div class="label">ping in</div>
-          <div class="cd-row"><div class="big" id="cd">00:00:00</div><span class="chip">wish ready</span></div>
-          <div class="label" style="margin-top:22px">wishes in the group chat · 11:50 pm to 12:20 am</div>
-          <div class="matrix" id="mx-hero" style="margin-top:12px;--rows:7" aria-hidden="true"></div>
-          <hr class="rule">
-          <div class="stats">
-            <div class="stat"><span class="label">heads-up</span><b>11:55 pm</b></div>
-            <div class="stat"><span class="label">ping</span><b>12:00 am</b></div>
-            <div class="stat"><span class="label">tone</span><b>hype</b></div>
-          </div>
-          <button class="btn wide hold" style="margin-top:22px" data-done="sent · you were first"><span>hold to send</span></button>
-        </article>
-      </div>
+      <p class="fine">free, no account. android 7 and up; iphone is on the way.</p>
+    </div>
+    <div class="ticket-stage">
+      <span class="peek" data-art="mikan"></span>
+      <article class="card ticket" aria-label="Midnight check for Aman">
+        <div class="tk-who"><span class="tile t-pink" data-art="wick" data-calm="1"></span><div><span class="name">aman turns 25</span><span class="status">midnight check</span></div></div>
+        <div class="tk-cd"><div class="label">ping in</div><div class="big" id="cd">00:00:00</div></div>
+        <div class="tk-chart"><div class="label">wishes in the group chat</div><div class="matrix" id="mx-hero" style="--rows:7" aria-hidden="true"></div></div>
+        <button class="btn hold" data-done="sent · you were first"><span>hold to send</span></button>
+      </article>
     </div>
   </div>
 </header>

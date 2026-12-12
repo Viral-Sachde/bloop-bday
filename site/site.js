@@ -107,12 +107,15 @@
     document.querySelectorAll('body > header.band, main > section.band, body > section.band, body > section.duel, main > section.duel').forEach(sec => {
       if (sec.hasAttribute('data-nofit')) return;
       // Sections without a .wrap (a full-bleed split) scale as a whole.
-      const wrap = sec.querySelector(':scope > .wrap') || sec;
+      // An opening section scales only its content, so the nav is the same size on every page.
+      const full = sec.querySelector(':scope > .wrap') || sec;
+      const nav = full.querySelector(':scope > .nav');
+      const wrap = (nav && full.querySelector(':scope > .ph-grid')) || full;
       wrap.style.zoom = '';
       wrap.setAttribute('data-fit-wrap', '');
       if (min >= 1) return;
       const cs = getComputedStyle(sec);
-      const room = wrap === sec ? H : H - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+      const room = wrap === sec ? H : H - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - (wrap === full || !nav ? 0 : nav.offsetHeight);
       let h = wrap.getBoundingClientRect().height;
       if (h <= room + 1) return;
       let z = Math.max(min, room / h);
