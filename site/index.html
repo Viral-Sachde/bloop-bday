@@ -161,6 +161,11 @@ details p { margin-top: 10px; color: var(--mute-l); max-width: 36em; }
 .bstage .peek { top: 4px; right: 8%; width: 150px; }
 .bfoot { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 32px; align-items: end; margin-top: clamp(40px, 6vw, 72px); color: var(--paper); }
 .bfoot .lede { color: #EDE4FF; }
+.tally { display: flex; flex-wrap: wrap; gap: 16px 48px; margin: 36px 0 0; padding-top: 24px; border-top: 1px solid #ffffff38; color: var(--paper); }
+.tally[hidden], .tally > [hidden] { display: none; }
+.tally > div { display: flex; flex-direction: row-reverse; align-items: baseline; gap: 10px; }
+.tally dt { font-size: 17px; color: #EDE4FF; }
+.tally dd { margin: 0; font-size: 40px; font-weight: 800; letter-spacing: -.045em; font-variant-numeric: tabular-nums; }
 .legend { display: flex; flex-wrap: wrap; gap: 10px 18px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--sand); font-size: 14px; color: var(--mute-l); }
 .legend span { display: inline-flex; align-items: center; gap: 7px; }
 .legend .lg { width: 26px; height: 26px; background: var(--sand); }
@@ -377,7 +382,7 @@ details p { margin-top: 10px; color: var(--mute-l); max-width: 36em; }
         <a class="btn" href="https://github.com/Viral-Sachde/bloop-bday/releases/latest">get it for android</a>
         <a class="btn line" href="/tour">take the tour</a>
       </div>
-      <p class="fine">free, no account. android 7 and up; iphone is on the way.</p>
+      <p class="fine">free, no account. android 7 and up; iphone is on the way.<br>want screenshot import, wish cards and new sounds now? <a href="https://github.com/Viral-Sachde/bloop-bday/releases/tag/v1.3-beta.1">try the 1.3 beta</a>.</p>
     </div>
     <div class="ticket-stage">
       <span class="peek" data-art="mikan"></span>
@@ -664,6 +669,7 @@ Dev 31 Feb</textarea></div>
         <li><div><b>allow two permissions</b><span>notifications, and alarms & reminders. the second one makes the 12:00 am ping exact.</span></div></li>
       </ol>
       <a class="btn" style="margin-top:28px" href="https://github.com/Viral-Sachde/bloop-bday/releases/latest">download bloop.apk</a>
+      <p style="margin-top:16px">or <a href="https://github.com/Viral-Sachde/bloop-bday/releases/tag/v1.3-beta.1">try the 1.3 beta</a>: screenshot import, wish cards, reminder sounds and quick add. tap bloop-1.3-beta.apk under assets. it installs over 1.2 and keeps your people.</p>
     </div>
     <div>
       <h2 class="t-h2">questions.</h2>
@@ -696,6 +702,7 @@ Dev 31 Feb</textarea></div>
       <div><p class="lede">birthday and anniversary reminders for android. free, no account.</p>
       <div class="cta"><a class="btn" href="https://github.com/Viral-Sachde/bloop-bday/releases/latest">get bloop</a><a class="btn line" href="#faq">install help</a></div></div>
     </div>
+    <dl class="tally" id="tally" hidden><div hidden><dt>downloads</dt><dd data-n="downloads"></dd></div><div hidden><dt>visitors</dt><dd data-n="visitors"></dd></div></dl>
   </div>
 </section>
 
@@ -704,7 +711,7 @@ Dev 31 Feb</textarea></div>
   <div class="wrap">
     <div><a class="brand" href="#top"><span class="tile t-go js-mark" style="width:52px;height:52px"></span><span class="js-wm"></span></a><p>birthday and anniversary reminders timed for midnight, with the wish already written.</p></div>
     <nav aria-label="Footer">
-      <a href="/tour">the tour</a><a href="https://github.com/Viral-Sachde/bloop-bday/releases/latest">download</a>
+      <a href="/tour">the tour</a><a href="https://github.com/Viral-Sachde/bloop-bday/releases/latest">download</a><a href="https://github.com/Viral-Sachde/bloop-bday/releases/tag/v1.3-beta.1">1.3 beta</a>
       <a href="/features">features</a><a href="https://github.com/Viral-Sachde/bloop-bday">source on github</a>
       <a href="/compare">compare</a><a href="https://github.com/Viral-Sachde/bloop-bday/issues">report a problem</a>
       <a href="/about">about</a><a href="/brand">brand kit</a><a href="/privacy">privacy</a>

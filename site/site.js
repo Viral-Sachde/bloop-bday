@@ -155,4 +155,30 @@
   addEventListener('load', B.fit);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(B.fit);
   // Only the window's own size triggers a refit. Never a click: rescaling a section under someone's finger makes the page jump.
+
+  /* Counters. Downloads: every .apk on every GitHub release. Visitors: one anonymous +1 per browser, live site only.
+     A number shows only once it has really loaded. */
+  const COUNTER = 'https://abacus.jasoncameron.dev', KEY = 'b7f20c9e41/visitors';
+  const keep = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); return true; } catch { return false; } } };
+  const json = u => fetch(u, { referrerPolicy: 'no-referrer' }).then(r => (r.ok ? r.json() : Promise.reject(r.status)));
+  const show = (name, n) => {
+    const el = document.querySelector(`#tally [data-n="${name}"]`);
+    if (!el || !Number.isFinite(n)) return;
+    el.textContent = n.toLocaleString('en');
+    el.parentElement.hidden = false;
+    el.closest('#tally').hidden = false;
+  };
+  const board = document.getElementById('tally');
+  /* a browser that cannot remember it was counted is not counted, so nobody counts twice */
+  const fresh = location.hostname === 'bloop-bday.vercel.app' && !keep.get('bloop-counted') && keep.set('bloop-counted', '1');
+  if (fresh || board) json(`${COUNTER}/${fresh ? 'hit' : 'get'}/${KEY}`).then(d => show('visitors', d.value)).catch(() => {});
+  if (board) {
+    const [at, n] = (keep.get('bloop-downloads') || '').split(':').map(Number);
+    if (n && Date.now() - at < 36e5) show('downloads', n);
+    else json('https://api.github.com/repos/Viral-Sachde/bloop-bday/releases?per_page=100').then(rs => {
+      const sum = rs.flatMap(r => r.assets).filter(a => a.name.endsWith('.apk')).reduce((t, a) => t + a.download_count, 0);
+      keep.set('bloop-downloads', `${Date.now()}:${sum}`);
+      show('downloads', sum);
+    }).catch(() => {});
+  }
 })();
