@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.4 (beta)
+## 1.4 (2026-12-21)
 
 ### Added
 - Midnight alarm: on the day, Bloop opens full screen over the lock screen and rings on the alarm stream (also on silent) until you stop it or send the wish. Seven designs, picked at random from the ones that fit the person and the occasion. Turn it off in settings ("ring like an alarm").
