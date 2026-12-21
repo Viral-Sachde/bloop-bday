@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.4 (beta)
+
+### Added
+- Midnight alarm: on the day, Bloop opens full screen over the lock screen and rings on the alarm stream (also on silent) until you stop it or send the wish. Seven designs, picked at random from the ones that fit the person and the occasion. Turn it off in settings ("ring like an alarm").
+- "Ring a test alarm" in settings, and a full-screen permission check for Android 14 and up.
+
+### Changed
+- The tab bar follows your finger: the open tab slides and the labels cross-fade as you swipe.
+- Launch hands over from Android's splash without a gap, and the icon morphs into the logo.
+
 ## 1.3 (2026-12-21)
 
 ### Added

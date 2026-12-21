@@ -46,4 +46,6 @@ export interface Settings {
   premiumWishesUntil: number;
   /** What a reminder sounds like. */
   sound: SoundId;
+  /** On-the-day reminders (12:00 am by default) ring full screen like an alarm until stopped. */
+  alarmMode: boolean;
 }

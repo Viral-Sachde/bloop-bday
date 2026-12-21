@@ -256,7 +256,169 @@ class BloopNativeModule(private val ctx: ReactApplicationContext) : ReactContext
     }
   }
 
+  /**
+   * The midnight alarm's channel. Made here, not through notifee, because only a native channel can
+   * play on the alarm stream: it rings at alarm volume, also with the phone on silent, and loops
+   * (notifee's loopSound) until it is stopped. "default" uses the phone's own alarm tone.
+   * Channel sound is fixed at creation, so each sound gets its own channel id.
+   */
+  @ReactMethod
+  fun ensureAlarmChannel(id: String, name: String, sound: String, promise: Promise) {
+    try {
+      if (Build.VERSION.SDK_INT < 26) return promise.resolve(id)
+      val nm = ctx.getSystemService(android.app.NotificationManager::class.java)
+      if (nm.getNotificationChannel(id) != null) return promise.resolve(id)
+      val uri =
+        if (sound == "default") android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_ALARM)
+          ?: android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_RINGTONE)
+        else Uri.parse("android.resource://${ctx.packageName}/${ctx.resources.getIdentifier(sound, "raw", ctx.packageName)}")
+      val ch = android.app.NotificationChannel(id, name, android.app.NotificationManager.IMPORTANCE_HIGH).apply {
+        description = "The 12:00 am alarm: full screen, rings until you stop it"
+        setSound(uri, AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build())
+        enableVibration(true)
+        vibrationPattern = longArrayOf(0, 700, 500, 700, 500, 700, 1200)
+        enableLights(true)
+        lightColor = 0xFFEE4FA8.toInt()
+        lockscreenVisibility = android.app.Notification.VISIBILITY_PUBLIC
+        setBypassDnd(true)
+      }
+      nm.createNotificationChannel(ch)
+      promise.resolve(id)
+    } catch (e: Exception) {
+      promise.reject("alarm_channel", e.message, e)
+    }
+  }
+
+  /** The JS splash has drawn its first frame: let the system splash go (see MainActivity). */
+  @ReactMethod
+  fun splashReady() {
+    SplashGate.ready = true
+    ctx.currentActivity?.let { a -> a.runOnUiThread { a.findViewById<android.view.View>(android.R.id.content)?.invalidate() } }
+  }
+
+  /** Android 14+ asks the person before an app may open full screen over the lock screen. */
+  @ReactMethod
+  fun canFullScreen(promise: Promise) {
+    if (Build.VERSION.SDK_INT < 34) return promise.resolve(true)
+    val nm = ctx.getSystemService(android.app.NotificationManager::class.java)
+    promise.resolve(nm.canUseFullScreenIntent())
+  }
+
+  @ReactMethod
+  fun openFullScreenSettings() {
+    if (Build.VERSION.SDK_INT < 34) return
+    try {
+      val i = Intent(android.provider.Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, Uri.parse("package:${ctx.packageName}"))
+      i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+      ctx.startActivity(i)
+    } catch (e: ActivityNotFoundException) {
+      val i = Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${ctx.packageName}"))
+      i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+      ctx.startActivity(i)
+    }
+  }
+
+  /**
+   * While the alarm screen is up, Bloop shows over the lock screen and keeps the screen on.
+   * Only then: the rest of the app never shows while the phone is locked.
+   */
+  @ReactMethod
+  fun setAlarmWindow(on: Boolean) {
+    val activity = ctx.currentActivity ?: return
+    activity.runOnUiThread {
+      if (Build.VERSION.SDK_INT >= 27) {
+        activity.setShowWhenLocked(on)
+        activity.setTurnScreenOn(on)
+      } else {
+        @Suppress("DEPRECATION")
+        val flags = android.view.WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED or android.view.WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON
+        if (on) activity.window.addFlags(flags) else activity.window.clearFlags(flags)
+      }
+      val keep = android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
+      if (on) activity.window.addFlags(keep) else activity.window.clearFlags(keep)
+    }
+  }
+
+  private var alarmPlayer: MediaPlayer? = null
+  private val alarmStop = android.os.Handler(android.os.Looper.getMainLooper())
+
+  private fun vibrator(): android.os.Vibrator? =
+    if (Build.VERSION.SDK_INT >= 31) ctx.getSystemService(android.os.VibratorManager::class.java)?.defaultVibrator
+    else @Suppress("DEPRECATION") ctx.getSystemService(android.content.Context.VIBRATOR_SERVICE) as? android.os.Vibrator
+
+  /**
+   * Once the alarm screen is up, Bloop rings itself (alarm stream, looped, with vibration) so the
+   * loud notification can step down to a quiet one and its heads-up stops covering the screen.
+   * Stops on its own after maxMs, like a clock app.
+   */
+  @ReactMethod
+  fun startAlarmSound(sound: String, maxMs: Double, promise: Promise) {
+    try {
+      stopAlarmNow()
+      val uri =
+        if (sound == "default") android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_ALARM)
+          ?: android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_RINGTONE)
+        else Uri.parse("android.resource://${ctx.packageName}/${ctx.resources.getIdentifier(sound, "raw", ctx.packageName)}")
+      alarmPlayer = MediaPlayer().apply {
+        setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build())
+        setDataSource(ctx, uri)
+        isLooping = true
+        prepare()
+        start()
+      }
+      val pattern = longArrayOf(0, 700, 500, 700, 500, 700, 1200)
+      vibrator()?.let { v ->
+        if (Build.VERSION.SDK_INT >= 26) v.vibrate(android.os.VibrationEffect.createWaveform(pattern, 0))
+        else @Suppress("DEPRECATION") v.vibrate(pattern, 0)
+      }
+      alarmStop.postDelayed({ stopAlarmNow() }, maxMs.toLong())
+      promise.resolve(true)
+    } catch (e: Exception) {
+      stopAlarmNow()
+      promise.resolve(false)
+    }
+  }
+
+  private fun stopAlarmNow() {
+    alarmStop.removeCallbacksAndMessages(null)
+    alarmPlayer?.let { try { it.stop() } catch (_: Exception) {}; it.release() }
+    alarmPlayer = null
+    vibrator()?.cancel()
+  }
+
+  @ReactMethod
+  fun stopAlarmSound() = stopAlarmNow()
+
+  /**
+   * "Send the wish" from a locked phone: asks for the unlock, and resolves true once the phone is
+   * open (at once when it is not locked) or false if the person cancels. The alarm window must
+   * stay over the lock screen until this settles, or Android drops the request.
+   */
+  @ReactMethod
+  fun dismissKeyguard(promise: Promise) {
+    val activity = ctx.currentActivity ?: return promise.resolve(true)
+    val km = ctx.getSystemService(android.app.KeyguardManager::class.java)
+    if (km == null || !km.isKeyguardLocked || Build.VERSION.SDK_INT < 26) return promise.resolve(true)
+    activity.runOnUiThread {
+      km.requestDismissKeyguard(activity, object : android.app.KeyguardManager.KeyguardDismissCallback() {
+        override fun onDismissSucceeded() { promise.resolve(true) }
+        override fun onDismissCancelled() { promise.resolve(false) }
+        override fun onDismissError() { promise.resolve(false) }
+      })
+    }
+  }
+
+  /** After the alarm is stopped on a locked phone, go back to the lock screen like a clock app does. */
+  @ReactMethod
+  fun leaveIfLocked(promise: Promise) {
+    val km = ctx.getSystemService(android.app.KeyguardManager::class.java)
+    val locked = km?.isKeyguardLocked == true
+    if (locked) ctx.currentActivity?.let { a -> a.runOnUiThread { a.moveTaskToBack(true) } }
+    promise.resolve(locked)
+  }
+
   override fun invalidate() {
+    stopAlarmNow()
     player?.release()
     player = null
     super.invalidate()

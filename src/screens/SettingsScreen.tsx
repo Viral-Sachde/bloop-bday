@@ -10,7 +10,7 @@ import { Button, Chip, IconButton, SectionLabel, Tap } from '../components/ui';
 import { DEFAULT_RULES, describeRule, upsertRule } from '../lib/reminders';
 import { TONES } from '../lib/wishes';
 import { SOUNDS } from '../lib/sounds';
-import { hasNative, previewSound } from '../services/native';
+import { canFullScreen, hasNative, openFullScreenSettings, previewSound } from '../services/native';
 import { shareCards } from '../services/cards';
 import {
   hasExactAlarmPermission,
@@ -66,6 +66,7 @@ export function SettingsScreen() {
 
   const [notifOk, setNotifOk] = useState(true);
   const [alarmOk, setAlarmOk] = useState(true);
+  const [fullOk, setFullOk] = useState(true);
   const [galleryOk, setGalleryOk] = useState(true);
   const [sheet, setSheet] = useState<{ open: boolean; editing?: ReminderRule }>({ open: false });
   const [confirmReset, setConfirmReset] = useState(false);
@@ -76,6 +77,7 @@ export function SettingsScreen() {
         try {
           setNotifOk(await hasNotificationPermission());
           setAlarmOk(await hasExactAlarmPermission());
+          setFullOk(await canFullScreen());
           setGalleryOk(await hasGalleryPermission());
         } catch {
           // Status rows simply stay as they were.
@@ -117,6 +119,19 @@ export function SettingsScreen() {
                 trackColor={{ false: colors.sand, true: colors.go }}
                 thumbColor={settings.notificationsEnabled ? colors.ink : colors.paper}
                 testID="switch-notifications"
+              />
+            }
+          />
+          <Row
+            title="ring like an alarm"
+            body={settings.alarmMode ? 'on the day, bloop opens full screen and rings until you stop it' : 'on the day, a normal notification'}
+            right={
+              <Switch
+                value={settings.alarmMode}
+                onValueChange={v => updateSettings({ alarmMode: v })}
+                trackColor={{ false: colors.sand, true: colors.go }}
+                thumbColor={settings.alarmMode ? colors.ink : colors.paper}
+                testID="switch-alarm"
               />
             }
           />
@@ -181,6 +196,15 @@ export function SettingsScreen() {
             onPress={alarmOk ? undefined : () => openExactAlarmSettings()}
             testID="perm-alarms"
           />
+          {settings.alarmMode ? (
+            <Row
+              title="full-screen alarm"
+              body={fullOk ? 'the alarm opens over the lock screen' : 'needed for the alarm screen. tap to allow'}
+              right={<Status ok={fullOk} label={fullOk ? 'on' : 'off'} />}
+              onPress={fullOk ? undefined : () => openFullScreenSettings()}
+              testID="perm-fullscreen"
+            />
+          ) : null}
           <Row
             title="photos"
             body={galleryOk ? undefined : 'tap to allow memories from your gallery'}
@@ -200,7 +224,7 @@ export function SettingsScreen() {
 
         <SectionLabel style={{ marginTop: spacing.xxl }}>try it</SectionLabel>
         <Button
-          label="send me a test bloop in 5 seconds"
+          label={settings.alarmMode ? 'ring a test alarm in 5 seconds' : 'send me a test bloop in 5 seconds'}
           icon="bell"
           kind="outline"
           testID="send-test"
@@ -209,8 +233,8 @@ export function SettingsScreen() {
               showToast('turn on notifications first');
               return;
             }
-            await sendTestBloop(events[0], 5, settings.sound);
-            showToast('test bloop on its way. lock your phone!');
+            await sendTestBloop(events[0], 5, settings.sound, settings.alarmMode);
+            showToast(settings.alarmMode ? 'test alarm in 5 seconds. lock your phone!' : 'test bloop on its way. lock your phone!');
           }}
         />
 
@@ -231,7 +255,7 @@ export function SettingsScreen() {
           <LogoTile size={44} />
           <Wordmark height={26} />
           <Text style={[type.small, { textAlign: 'center', marginTop: 4 }]}>
-            version 1.3 · made for midnight people{adsOn ? '\nfree, kept running by a few ads' : ADS_ENABLED ? '\nno ads in your first week' : ''}
+            version 1.4 · made for midnight people{adsOn ? '\nfree, kept running by a few ads' : ADS_ENABLED ? '\nno ads in your first week' : ''}
           </Text>
         </View>
       </ScrollView>

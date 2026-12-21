@@ -29,14 +29,18 @@ jest.mock('@notifee/react-native', () => {
     getInitialNotification: jest.fn(async () => null),
     onForegroundEvent: jest.fn(() => () => {}),
     onBackgroundEvent: jest.fn(),
+    getDisplayedNotifications: jest.fn(async () => []),
+    cancelDisplayedNotification: jest.fn(async () => {}),
+    displayNotification: jest.fn(async () => 'id'),
   };
   return {
     __esModule: true,
     default: notifee,
-    AndroidImportance: { HIGH: 4 },
+    AndroidImportance: { HIGH: 4, LOW: 2 },
+    AndroidCategory: { ALARM: 'alarm' },
     AndroidVisibility: { PUBLIC: 1 },
     AndroidNotificationSetting: { ENABLED: 1, DISABLED: 0, NOT_SUPPORTED: -1 },
-    EventType: { DELIVERED: 3, PRESS: 1, ACTION_PRESS: 2 },
+    EventType: { DISMISSED: 0, DELIVERED: 3, PRESS: 1, ACTION_PRESS: 2 },
     TriggerType: { TIMESTAMP: 0 },
   };
 });

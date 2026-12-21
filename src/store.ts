@@ -13,6 +13,7 @@ export const DEFAULT_SETTINGS: Settings = {
   defaultTone: 'sweet',
   premiumWishesUntil: 0,
   sound: 'default',
+  alarmMode: true,
 };
 
 interface Persisted {
