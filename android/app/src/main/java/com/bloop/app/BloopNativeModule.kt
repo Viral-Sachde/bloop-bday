@@ -60,6 +60,17 @@ class BloopNativeModule(private val ctx: ReactApplicationContext) : ReactContext
     }
   }
 
+  /** The installed versionName, e.g. "1.5". */
+  @ReactMethod
+  fun appVersion(promise: Promise) {
+    try {
+      @Suppress("DEPRECATION")
+      promise.resolve(ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName ?: "")
+    } catch (e: Exception) {
+      promise.resolve("")
+    }
+  }
+
   /** file:// paths become FileProvider content:// uris other apps can read; content:// passes through. */
   private fun shareable(raw: String): Uri {
     val uri = Uri.parse(raw)

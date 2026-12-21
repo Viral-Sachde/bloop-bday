@@ -25,6 +25,13 @@ export const REMOTE_CONFIG_URL = 'https://bloop-bday.vercel.app/api/config';
 export const REMOTE_EVERY_MS = 10 * 60 * 1000;
 
 /**
+ * Daily check-in (random install id, app version, phone make, Android version) so the site can
+ * count unique installs and see versions and devices. See services/checkIn.ts.
+ */
+export const CHECK_IN_URL = 'https://bloop-bday.vercel.app/api/installs';
+export const CHECK_IN_EVERY_MS = 24 * 3600 * 1000;
+
+/**
  * Instagram asks apps that open its story composer to name a Facebook App ID
  * (developers.facebook.com, free). Leave it empty and Bloop still shares to
  * Instagram, falling back to Instagram's own "share to" picker (story, feed, chats).

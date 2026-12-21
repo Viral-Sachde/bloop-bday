@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ad switch · Bloop</title>
+<title>Admin · Bloop</title>
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..900&display=swap">
@@ -11,6 +11,9 @@
 <style>
 body { margin: 0; min-height: 100vh; min-height: 100svh; display: grid; place-items: center; background: var(--sky-night); color: var(--paper); font-family: var(--sans); padding: 24px; box-sizing: border-box; }
 main { width: 100%; max-width: 440px; }
+main.wide { max-width: 860px; }
+main.wide #panel { max-width: 440px; }
+body.in { place-items: start center; }
 .kicker { font: 700 12px/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; opacity: .75; }
 h1 { font: 850 clamp(40px, 9vw, 60px)/.95 var(--sans); letter-spacing: -.06em; margin: 10px 0 0; }
 .card { background: var(--ink); border-radius: var(--r); padding: 22px; margin-top: 24px; box-shadow: 0 10px 30px rgba(0,0,0,.25); }
@@ -33,12 +36,31 @@ button[disabled] { opacity: .45; cursor: default; }
 .err { color: var(--alarm); font-size: 14px; margin-top: 10px; min-height: 1em; }
 .out { all: unset; cursor: pointer; font-size: 13px; color: var(--mute-d); text-decoration: underline; margin-top: 14px; display: inline-block; }
 [hidden] { display: none !important; }
+h2 { font: 800 26px/1 var(--sans); letter-spacing: -.04em; margin: 36px 0 0; }
+.kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
+.kpi { background: var(--ink); border-radius: var(--r); padding: 16px; }
+.kpi b { display: block; font: 850 34px/1 var(--sans); letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
+.kpi span { display: block; font-size: 13px; color: var(--mute-d); margin-top: 6px; }
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 10px; }
+.list { background: var(--ink); border-radius: var(--r); padding: 16px 16px 10px; }
+.list h3 { font: 700 12px/1 var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--mute-d); margin: 0 0 10px; }
+.row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; align-items: baseline; padding: 6px 0; font-size: 15px; }
+.row .n { font-weight: 750; font-variant-numeric: tabular-nums; }
+.row .n small { font-weight: 500; color: var(--mute-d); font-size: 12px; margin-left: 6px; }
+.row .bar { grid-column: 1 / -1; height: 4px; border-radius: 2px; background: var(--ink-2); overflow: hidden; }
+.row .bar i { display: block; height: 100%; background: var(--go); border-radius: 2px; }
+.empty { color: var(--mute-d); font-size: 14px; padding: 4px 0 8px; }
+.days { display: flex; justify-content: flex-end; align-items: flex-end; gap: 3px; height: 90px; margin-top: 4px; }
+.days i { flex: 1; max-width: 26px; background: var(--go); border-radius: 2px 2px 0 0; min-height: 2px; }
+.days-x { display: flex; justify-content: space-between; font-size: 12px; color: var(--mute-d); margin-top: 6px; }
+.refresh { all: unset; cursor: pointer; font-size: 13px; color: var(--mute-d); text-decoration: underline; margin-left: 10px; font-weight: 500; letter-spacing: 0; }
+@media (max-width: 640px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .grid { grid-template-columns: minmax(0, 1fr); } }
 </style>
 </head>
 <body>
 <main>
   <div class="kicker">bloop · admin</div>
-  <h1>ad switch</h1>
+  <h1 id="title">ad switch</h1>
 
   <form class="card" id="login">
     <label for="key">admin key</label>
@@ -54,6 +76,24 @@ button[disabled] { opacity: .45; cursor: default; }
     <p class="note">applies to every installed bloop app (1.5 and later). phones pick it up the next time the app opens or comes back to the front, usually within a few minutes. new installs still get their ad-free first week. while ads are paused, the premium wish pack is open to everyone.</p>
     <button class="out" id="out" type="button">sign out</button>
   </section>
+
+  <section id="installs" hidden>
+    <h2>installs <button class="refresh" id="reload" type="button">refresh</button></h2>
+    <div class="kpis">
+      <div class="kpi"><b id="k-dl">–</b><span>people downloaded</span></div>
+      <div class="kpi"><b id="k-in">–</b><span>installs (1.5+)</span></div>
+      <div class="kpi"><b id="k-a7">–</b><span>active, 7 days</span></div>
+      <div class="kpi"><b id="k-a30">–</b><span>active, 30 days</span></div>
+    </div>
+    <div class="list" style="margin-top:10px"><h3>new installs per day</h3><div id="days"></div></div>
+    <div class="grid">
+      <div class="list"><h3>bloop version</h3><div id="by-version"></div></div>
+      <div class="list"><h3>android version</h3><div id="by-android"></div></div>
+      <div class="list"><h3>phone brand</h3><div id="by-brand"></div></div>
+      <div class="list"><h3>phone model</h3><div id="by-model"></div></div>
+    </div>
+    <p class="note" id="since-note" style="color:var(--paper);opacity:.85"></p>
+  </section>
 </main>
 <script>
 (() => {
@@ -61,8 +101,8 @@ button[disabled] { opacity: .45; cursor: default; }
   let key = sessionStorage.getItem('bloopAdminKey') || '';
   let ads = null;
 
-  async function api(method, body) {
-    const res = await fetch('/api/ads', {
+  async function api(method, body, query = '') {
+    const res = await fetch('/api/ads' + query, {
       method,
       headers: { 'x-admin-key': key, 'content-type': 'application/json' },
       body: body ? JSON.stringify(body) : undefined,
@@ -70,6 +110,40 @@ button[disabled] { opacity: .45; cursor: default; }
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw Object.assign(new Error(data.hint || data.detail || data.error || res.status), { status: res.status });
     return data;
+  }
+
+  const esc = v => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const num = n => Number(n || 0).toLocaleString('en');
+
+  function bars(el, rows) {
+    if (!rows.length) { el.innerHTML = '<div class="empty">nothing yet</div>'; return; }
+    const top = Math.max(...rows.map(r => r.installs));
+    el.innerHTML = rows.map(r => `<div class="row"><span>${esc(r.name)}</span><span class="n">${num(r.installs)}<small>${num(r.active30)} active</small></span><span class="bar"><i style="width:${(r.installs / top) * 100}%"></i></span></div>`).join('');
+  }
+
+  async function loadInstalls() {
+    try {
+      const d = await api('GET', null, '?view=installs');
+      $('k-dl').textContent = num(d.downloads);
+      $('k-in').textContent = num(d.installs);
+      $('k-a7').textContent = num(d.active7);
+      $('k-a30').textContent = num(d.active30);
+      bars($('by-version'), d.byVersion);
+      bars($('by-android'), d.byAndroid);
+      bars($('by-brand'), d.byBrand);
+      bars($('by-model'), d.byModel);
+      const days = d.newByDay;
+      if (!days.length) $('days').innerHTML = '<div class="empty">nothing yet</div>';
+      else {
+        const top = Math.max(...days.map(x => x.installs));
+        $('days').innerHTML = `<div class="days">${days.map(x => `<i title="${esc(x.name)}: ${x.installs}" style="height:${(x.installs / top) * 100}%"></i>`).join('')}</div><div class="days-x"><span>${esc(days[0].name)}</span><span>${esc(days[days.length - 1].name)}</span></div>`;
+      }
+      $('since-note').textContent = (d.since ? 'counting since ' + new Date(d.since).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) + '. ' : '') + 'downloads: unique people using the site\'s download buttons. installs: each bloop 1.5+ install, once, from its daily check-in. active: checked in within the window.';
+      $('installs').hidden = false;
+    } catch (e) {
+      $('installs').hidden = false;
+      $('since-note').textContent = 'install numbers did not load: ' + e.message;
+    }
   }
 
   function when(t) {
@@ -96,6 +170,10 @@ button[disabled] { opacity: .45; cursor: default; }
       sessionStorage.setItem('bloopAdminKey', key);
       $('login').hidden = true;
       $('panel').hidden = false;
+      document.body.classList.add('in');
+      document.querySelector('main').classList.add('wide');
+      $('title').textContent = 'bloop admin';
+      loadInstalls();
     } catch (e) {
       sessionStorage.removeItem('bloopAdminKey');
       $('login').hidden = false;
@@ -128,8 +206,14 @@ button[disabled] { opacity: .45; cursor: default; }
     key = '';
     $('key').value = '';
     $('panel').hidden = true;
+    $('installs').hidden = true;
     $('login').hidden = false;
+    document.body.classList.remove('in');
+    document.querySelector('main').classList.remove('wide');
+    $('title').textContent = 'ad switch';
   });
+
+  $('reload').addEventListener('click', loadInstalls);
 
   if (key) open();
 })();

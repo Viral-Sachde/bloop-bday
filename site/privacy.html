@@ -41,7 +41,7 @@
       <li><b>contacts</b> (optional): to import the people and birthdays you pick. read on your phone.</li>
       <li><b>photos</b> (optional): to show pictures taken on someone's date and to put one on a wish card.</li>
       <li><b>notifications, alarms and reminders, start after restart</b>: to ring on time.</li>
-      <li><b>internet</b>: to load ads, and to ask this website whether ads are switched on. that check is a plain request with nothing about you or your birthdays in it.</li>
+      <li><b>internet</b>: to load ads, and to ask this website whether ads are switched on. that check is a plain request with nothing about you or your birthdays in it. about once a day the app also checks in so we can count installs and see which versions and phones are in use. it sends a random id made on the phone when bloop was installed, bloop's version, the phone's make and model, and the android version. nothing about you, your contacts or your birthdays. uninstalling deletes the id.</li>
     </ul>
     <p>reading a screenshot happens on your phone with Google ML Kit. the picture is not uploaded. ML Kit may send Google technical diagnostics about how the feature performed.</p>
 
@@ -52,7 +52,7 @@
     <p>a wish, card or contact file leaves your phone only when you send it, through the app you choose, such as WhatsApp or Instagram. that app's own policy then applies.</p>
 
     <h2>this website</h2>
-    <p>no cookies set by us, no ad tracking on this site. we count visitors with one anonymous +1 per browser, kept by a free counter service (abacus), and your browser remembers that it was counted. the download count comes from GitHub. both services see your IP address when the number loads. fonts load from Google Fonts and the site is hosted on Vercel; both see your IP address as any web host does. the app download comes from GitHub.</p>
+    <p>no cookies set by us, no ad tracking on this site. we count visitors with one anonymous +1 per browser, kept by a free counter service (abacus), and your browser remembers that it was counted; abacus sees your IP address when the number loads. download buttons go through this site first, so each person counts once: your browser keeps a random id for that, or, without one, your IP address and browser name are hashed with a secret key. the hash is folded into a running total and never stored on its own, so nobody can be looked up in it. fonts load from Google Fonts and the site is hosted on Vercel; both see your IP address as any web host does. the app file itself downloads from GitHub, which sees your IP address.</p>
 
     <h2>deleting your data</h2>
     <p>delete a person in the app, erase everything from settings, or uninstall. there is no copy anywhere else, and android cloud backup is switched off for the app.</p>

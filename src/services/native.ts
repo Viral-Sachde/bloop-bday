@@ -4,6 +4,7 @@ import { NativeModules, Platform, Share } from 'react-native';
 interface BloopNativeApi {
   isInstalled(pkg: string): Promise<boolean>;
   firstInstallTime(): Promise<number>;
+  appVersion(): Promise<string>;
   shareImage(uri: string, text: string | null, target: ShareTarget, phone: string | null, fbAppId: string | null): Promise<'ok' | 'missing'>;
   consumeSharedImages(): Promise<string[]>;
   saveBase64Image(data: string): Promise<string>;
@@ -148,4 +149,13 @@ export function stopAlarmSound(): void {
 /** Releases the system splash once the JS splash (drawn to match it) is laid out. */
 export function splashReady(): void {
   mod?.splashReady();
+}
+
+/** The installed version name ("1.5"), or "" if unknown. */
+export async function appVersion(): Promise<string> {
+  try {
+    return (await mod?.appVersion()) ?? '';
+  } catch {
+    return '';
+  }
 }

@@ -1,7 +1,8 @@
 // /api/ads: the switch behind /admin. Needs the ADMIN_KEY env var, sent as `x-admin-key`.
-// GET reads the state, POST { ads: true|false } sets it.
+// GET reads the state, POST { ads: true|false } sets it, GET ?view=installs gives the install breakdown.
 const crypto = require('crypto');
 const { readAds, writeAds, hasStore } = require('./_lib/store');
+const { insights } = require('./_lib/count');
 
 function allowed(req) {
   const want = process.env.ADMIN_KEY || '';
@@ -20,6 +21,7 @@ module.exports = async (req, res) => {
   }
   if (!hasStore()) return res.status(500).json({ error: 'store', hint: 'connect an Upstash Redis store to this project in Vercel' });
   try {
+    if (req.method === 'GET' && req.query && req.query.view === 'installs') return res.status(200).json(await insights());
     if (req.method === 'GET') return res.status(200).json(await readAds());
     if (req.method === 'POST') {
       let body = req.body;

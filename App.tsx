@@ -8,6 +8,7 @@ import { AlarmScreen } from './src/screens/AlarmScreen';
 import { SplashScreen } from './src/screens/SplashScreen';
 import { initAds, preloadInterstitial } from './src/services/ads';
 import { refreshAdGate } from './src/services/adGate';
+import { checkIn } from './src/services/checkIn';
 import { consumeSharedImages, dismissKeyguard, leaveIfLocked, setAlarmWindow } from './src/services/native';
 import {
   ensureChannel,
@@ -68,8 +69,13 @@ function App() {
         if (live) initAds().then(preloadInterstitial);
       });
     startAds();
+    checkIn();
     // The free week can end while the app sits in the background.
-    const sub = AppState.addEventListener('change', s => s === 'active' && startAds());
+    const sub = AppState.addEventListener('change', s => {
+      if (s !== 'active') return;
+      startAds();
+      checkIn();
+    });
     return () => sub.remove();
   }, []);
 

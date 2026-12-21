@@ -4,6 +4,7 @@
 
 ### Added
 - Remote ad switch: ads can be paused or started for every install from the site's /admin page, without an app update. The app checks on launch and when it comes back to the front (every 10 minutes at most) and keeps the last answer offline. While paused, the premium wish pack is open to everyone.
+- Unique counts: the site's download buttons go through /download, which counts each person once (browser id, else a keyed hash of address and browser, folded into a HyperLogLog). The app checks in about once a day and after each update with a random install id, its version, the phone's make and model and the Android version, so /admin shows unique installs, active installs and a breakdown by version and device.
 
 ## 1.4 (2026-12-21)
 
