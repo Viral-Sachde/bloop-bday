@@ -1,5 +1,7 @@
 User-agent: *
 Allow: /
 Disallow: /og/_card
+Disallow: /admin
+Disallow: /api/
 
 Sitemap: https://bloop-bday.vercel.app/sitemap.xml

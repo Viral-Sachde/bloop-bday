@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ad switch · Bloop</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..900&display=swap">
+<link rel="stylesheet" href="/bloop.css">
+<style>
+body { margin: 0; min-height: 100vh; min-height: 100svh; display: grid; place-items: center; background: var(--sky-night); color: var(--paper); font-family: var(--sans); padding: 24px; box-sizing: border-box; }
+main { width: 100%; max-width: 440px; }
+.kicker { font: 700 12px/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; opacity: .75; }
+h1 { font: 850 clamp(40px, 9vw, 60px)/.95 var(--sans); letter-spacing: -.06em; margin: 10px 0 0; }
+.card { background: var(--ink); border-radius: var(--r); padding: 22px; margin-top: 24px; box-shadow: 0 10px 30px rgba(0,0,0,.25); }
+label { display: block; font-size: 14px; color: var(--mute-d); margin-bottom: 8px; }
+input { width: 100%; box-sizing: border-box; font: 600 16px var(--sans); padding: 14px; border: 2px solid var(--ink-2); border-radius: var(--r); background: var(--ink-2); color: var(--paper); }
+input:focus { outline: none; border-color: var(--go); }
+button { all: unset; box-sizing: border-box; cursor: pointer; display: block; width: 100%; text-align: center; font: 750 17px/1 var(--sans); letter-spacing: -.01em; padding: 16px; border-radius: var(--r); margin-top: 12px; transition: transform .12s, opacity .15s; }
+button:active { transform: scale(.98); }
+button[disabled] { opacity: .45; cursor: default; }
+.unlock { background: var(--cream); color: var(--ink); }
+.state { display: flex; align-items: center; gap: 14px; }
+.dot { width: 18px; height: 18px; border-radius: 50%; background: var(--mute-d); flex: none; }
+.on .dot { background: var(--go); box-shadow: 0 0 0 6px rgba(34,211,107,.18); }
+.off .dot { background: var(--alarm); box-shadow: 0 0 0 6px rgba(242,69,110,.18); }
+.state b { font-size: 26px; letter-spacing: -.04em; display: block; }
+.state small { color: var(--mute-d); font-size: 14px; }
+.flip.pause { background: var(--alarm); color: var(--paper); }
+.flip.start { background: var(--go); color: var(--ink); }
+.note { font-size: 14px; line-height: 1.45; color: var(--mute-d); margin: 16px 0 0; }
+.err { color: var(--alarm); font-size: 14px; margin-top: 10px; min-height: 1em; }
+.out { all: unset; cursor: pointer; font-size: 13px; color: var(--mute-d); text-decoration: underline; margin-top: 14px; display: inline-block; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <div class="kicker">bloop · admin</div>
+  <h1>ad switch</h1>
+
+  <form class="card" id="login">
+    <label for="key">admin key</label>
+    <input id="key" type="password" autocomplete="current-password" required>
+    <button class="unlock" type="submit">open</button>
+    <div class="err" id="loginErr"></div>
+  </form>
+
+  <section class="card" id="panel" hidden>
+    <div class="state" id="state"><span class="dot"></span><div><b id="label">checking…</b><small id="since"></small></div></div>
+    <button class="flip" id="flip" type="button" disabled>…</button>
+    <div class="err" id="err"></div>
+    <p class="note">applies to every installed bloop app (1.5 and later). phones pick it up the next time the app opens or comes back to the front, usually within a few minutes. new installs still get their ad-free first week. while ads are paused, the premium wish pack is open to everyone.</p>
+    <button class="out" id="out" type="button">sign out</button>
+  </section>
+</main>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  let key = sessionStorage.getItem('bloopAdminKey') || '';
+  let ads = null;
+
+  async function api(method, body) {
+    const res = await fetch('/api/ads', {
+      method,
+      headers: { 'x-admin-key': key, 'content-type': 'application/json' },
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw Object.assign(new Error(data.hint || data.detail || data.error || res.status), { status: res.status });
+    return data;
+  }
+
+  function when(t) {
+    if (!t) return 'never changed';
+    const d = new Date(t);
+    return 'since ' + d.toLocaleString(undefined, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+  }
+
+  function show(s) {
+    ads = s.ads;
+    $('state').className = 'state ' + (ads ? 'on' : 'off');
+    $('label').textContent = ads ? 'ads are on' : 'ads are paused';
+    $('since').textContent = when(s.updatedAt);
+    const f = $('flip');
+    f.disabled = false;
+    f.className = 'flip ' + (ads ? 'pause' : 'start');
+    f.textContent = ads ? 'pause ads for everyone' : 'start ads for everyone';
+  }
+
+  async function open() {
+    $('loginErr').textContent = '';
+    try {
+      show(await api('GET'));
+      sessionStorage.setItem('bloopAdminKey', key);
+      $('login').hidden = true;
+      $('panel').hidden = false;
+    } catch (e) {
+      sessionStorage.removeItem('bloopAdminKey');
+      $('login').hidden = false;
+      $('panel').hidden = true;
+      $('loginErr').textContent = e.status === 401 ? 'that key did not work.' : 'could not reach the switch: ' + e.message;
+    }
+  }
+
+  $('login').addEventListener('submit', e => {
+    e.preventDefault();
+    key = $('key').value.trim();
+    open();
+  });
+
+  $('flip').addEventListener('click', async () => {
+    const next = !ads;
+    if (!confirm(next ? 'Start showing ads to everyone?' : 'Pause ads for everyone?')) return;
+    $('flip').disabled = true;
+    $('err').textContent = '';
+    try {
+      show(await api('POST', { ads: next }));
+    } catch (e) {
+      $('err').textContent = 'did not change: ' + e.message;
+      $('flip').disabled = false;
+    }
+  });
+
+  $('out').addEventListener('click', () => {
+    sessionStorage.removeItem('bloopAdminKey');
+    key = '';
+    $('key').value = '';
+    $('panel').hidden = true;
+    $('login').hidden = false;
+  });
+
+  if (key) open();
+})();
+</script>
+</body>
+</html>

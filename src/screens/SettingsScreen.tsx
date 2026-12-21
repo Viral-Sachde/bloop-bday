@@ -255,7 +255,7 @@ export function SettingsScreen() {
           <LogoTile size={44} />
           <Wordmark height={26} />
           <Text style={[type.small, { textAlign: 'center', marginTop: 4 }]}>
-            version 1.4 · made for midnight people{adsOn ? '\nfree, kept running by a few ads' : ADS_ENABLED ? '\nno ads in your first week' : ''}
+            version 1.5 · made for midnight people{adsOn ? '\nfree, kept running by a few ads' : ADS_ENABLED ? '\nno ads in your first week' : ''}
           </Text>
         </View>
       </ScrollView>

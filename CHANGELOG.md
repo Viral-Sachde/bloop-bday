@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.5 (unreleased)
+
+### Added
+- Remote ad switch: ads can be paused or started for every install from the site's /admin page, without an app update. The app checks on launch and when it comes back to the front (every 10 minutes at most) and keeps the last answer offline. While paused, the premium wish pack is open to everyone.
+
 ## 1.4 (2026-12-21)
 
 ### Added

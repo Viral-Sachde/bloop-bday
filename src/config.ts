@@ -16,6 +16,15 @@ export const ADS_ENABLED = true;
 export const AD_FREE_DAYS = 7;
 
 /**
+ * Remote ad switch, flipped from the web at /admin on the Bloop site. The app asks on launch
+ * and when it comes back to the front (at most every REMOTE_EVERY_MS), and keeps the last
+ * answer, so it works offline. Nothing is sent: a plain GET with no id. Never fetched yet,
+ * or the site is down: ads stay on, as before.
+ */
+export const REMOTE_CONFIG_URL = 'https://bloop-bday.vercel.app/api/config';
+export const REMOTE_EVERY_MS = 10 * 60 * 1000;
+
+/**
  * Instagram asks apps that open its story composer to name a Facebook App ID
  * (developers.facebook.com, free). Leave it empty and Bloop still shares to
  * Instagram, falling back to Instagram's own "share to" picker (story, feed, chats).
