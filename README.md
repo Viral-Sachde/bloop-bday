@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="landing/icon.svg" width="96" height="96" alt="Bloop logo">
+  <img src="docs/logo.svg" width="112" height="112" alt="Bloop logo: a pink balloon with a clock face stuck at 12:00, on a green square">
 </p>
 
 <h1 align="center">Bloop</h1>
@@ -8,7 +8,7 @@
 
 <p align="center">
   <a href="https://github.com/Viral-Sachde/bloop-bday/releases/latest"><b>Download for Android</b></a> ·
-  <a href="https://github.com/Viral-Sachde/bloop-bday/releases">Try the 1.3 beta</a> ·
+  <a href="CHANGELOG.md">What's new in 1.3</a> ·
   <a href="https://bloop-bday.vercel.app">Website</a> ·
   <a href="CONTRIBUTING.md">Contribute</a>
 </p>
@@ -53,7 +53,7 @@ A calendar makes you build the reminder: title, date, all-day or not, start time
 3. If Play Protect says it doesn't recognise the app, tap **More details → Install anyway**. Bloop isn't on the Play Store yet.
 4. On first launch, allow **notifications**. On Android 12 also keep **Alarms & reminders** on, so the 12:00 AM ping is exact.
 
-Want the newest features early? Pre-releases are on the [releases page](https://github.com/Viral-Sachde/bloop-bday/releases). Some features above are in the 1.3 beta and not yet in the latest release; see the [changelog](CHANGELOG.md).
+Version 1.3 installs over 1.1, 1.2 and the 1.3 beta and keeps your people. See the [changelog](CHANGELOG.md) for what's new.
 
 Requires Android 7.0 or later. An iPhone version is in the works.
 

@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.3 (beta)
+## 1.3 (2026-12-21)
 
 ### Added
 - Import from a screenshot: names and dates are read on the phone.
